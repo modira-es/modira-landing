@@ -1,0 +1,155 @@
+# Claude Code — modira-landing-clean
+
+## Alcance
+
+Este directorio es la web pública de Modira: home comercial, servicios, guías, autenticación pública, cookies, contenidos legales, captación, IA y checkout. El portal privado de clientes pertenece a `modira-client`.
+
+Lee primero `..\CLAUDE.md` y después este archivo. No activar en esta aplicación las rutas privadas que aparecen comentadas en `client/src/App.tsx` sin una decisión de arquitectura.
+
+## Comandos
+
+Desde `modira-landing-clean`:
+
+```powershell
+npm install
+npm run dev
+npm run check
+npm run build
+npm run start
+npm test
+npm run format
+```
+
+El desarrollo usa `tsx watch server/_core/index.ts`. `build` combina Vite y esbuild. `db:push` solo informa de que se deben usar migraciones Supabase.
+
+## Arquitectura
+
+```text
+client/src/main.tsx
+client/src/App.tsx                  router público y composición global
+client/src/pages/                   home, auth, guías y documentos legales
+client/src/components/              header, chat, cookies, legal y UI
+client/src/contexts/                auth y tema
+client/src/lib/                     Supabase, legal y utilidades
+client/src/components/ui/            primitives Radix/shadcn
+client/public/Images/               imágenes, logos y vídeo
+client/public/Fonts/                tipografías
+server/_core/                        Express/Vite/tRPC
+server/routers.ts y routers/         backend auxiliar
+supabase/functions/                 checkout, IA, Stripe, documentos
+supabase/migrations/                 historial de esquema y seguridad
+```
+
+## Rutas activas
+
+`client/src/App.tsx` contiene:
+
+- `/` → `pages/Home.tsx`.
+- `/auth` → `pages/Auth.tsx`.
+- `/como-trabajamos` → `pages/HowWeWorkGuide.tsx`.
+- `/servicios` → `pages/ServicesGuide.tsx`.
+- `/quienes-somos` → `pages/WhoWeAre.tsx`.
+- `/guia-usuario` → `pages/UserGuide.tsx`.
+- `/condiciones-auditoria-gratuita` → `pages/AuditConditions.tsx`.
+- `/politica-privacidad` → `pages/PrivacyPolicy.tsx`.
+- `/politica-cookies` → `pages/CookiePolicy.tsx`.
+- `/terminos` → `pages/TermsOfService.tsx`.
+- `/aviso-legal` → `pages/LegalNotice.tsx`.
+- `/404` y fallback → `pages/NotFound.tsx`.
+
+La recuperación de contraseña y las rutas de área de cliente están comentadas en el router actual. No documentarlas ni activarlas como funcionalidad disponible.
+
+## Frontend prioritario
+
+```text
+client/src/pages/Home.tsx
+client/src/pages/Auth.tsx
+client/src/pages/HowWeWorkGuide.tsx
+client/src/pages/ServicesGuide.tsx
+client/src/pages/WhoWeAre.tsx
+client/src/pages/UserGuide.tsx
+client/src/pages/AuditConditions.tsx
+client/src/pages/PrivacyPolicy.tsx
+client/src/pages/CookiePolicy.tsx
+client/src/pages/TermsOfService.tsx
+client/src/pages/LegalNotice.tsx
+client/src/components/Header.tsx
+client/src/components/HowWeWork.tsx
+client/src/components/AIChatBot.tsx
+client/src/components/AIChatBox.tsx
+client/src/components/CookieBanner.tsx
+client/src/components/LegalDocumentContent.tsx
+client/src/contexts/AuthContext.tsx
+client/src/lib/legalDocuments.ts
+client/src/index.css
+```
+
+## Auth, legal y cookies
+
+`client/src/contexts/AuthContext.tsx` usa Supabase Auth. Antes de cambiar login, registro, confirmación de email, captcha o recuperación, revisar también `client/src/lib/supabase.ts` y `supabase/config.toml`.
+
+Los componentes legales principales son `CookieBanner.tsx`, `LegalDocumentContent.tsx`, `lib/legalDocuments.ts` y las páginas legales. Las versiones/aceptaciones de documentos deben coordinarse con RPC, RLS y migraciones, no solo con una modificación visual.
+
+## Supabase, Stripe y funciones
+
+```text
+supabase/config.toml
+supabase/functions/deno.json
+supabase/functions/create-checkout-session/index.ts
+supabase/functions/generate-project-scope-document/index.ts
+supabase/functions/get-stripe-payment-receipt/index.ts
+supabase/functions/maintenance-stripe/index.ts
+supabase/functions/modira-ai/index.ts
+supabase/functions/process-account-deletion/index.ts
+supabase/functions/set-invoice-document-hash/index.ts
+supabase/functions/set-quotation-document-hash/index.ts
+supabase/functions/stripe-webhook/index.ts
+supabase/migrations/
+```
+
+Configuración crítica actual:
+
+- JWT para funciones autenticadas.
+- `stripe-webhook` validado por firma HMAC, no por JWT de usuario.
+- Site URL de producción `https://modira.es` y redirects configurados.
+- Confirmación de email.
+- Cloudflare Turnstile mediante secreto de entorno.
+- RLS y validación server-side para operaciones sensibles.
+
+No poner secretos en componentes, assets públicos, README ni logs. Antes de tocar checkout, revisar la función de sesión, el webhook, Stripe, las tablas de pagos y las migraciones.
+
+## Estilo de código y contenido
+
+- Mantener componentes funcionales y composición con Wouter.
+- Reutilizar primitives existentes y clases Tailwind actuales.
+- Preservar responsive design, accesibilidad, SEO básico y consistencia de marca.
+- No cambiar copy legal o comercial de forma aislada si afecta a formularios, consentimientos o claims de producto.
+- Mantener estados de carga, error, consentimiento y fallback.
+- No importar el portal privado desde la landing.
+- No introducir otra librería de UI o router.
+- Los assets pesados deben referenciarse desde `client/public` y no duplicarse sin necesidad.
+
+## Backend y despliegue
+
+```text
+server/_core/index.ts
+server/_core/context.ts
+server/_core/env.ts
+server/_core/trpc.ts
+server/_core/systemRouter.ts
+server/routers.ts
+server/routers/admin.ts
+server/routers/stripe.ts
+server/lib/supabase.ts
+vercel.json
+vite.config.ts
+supabase/config.toml
+```
+
+## Validación
+
+1. `npm run check`.
+2. `npm run build` después de cambios de rutas, assets, configuración o server.
+3. Revisar manualmente las rutas públicas, auth, cookie banner, enlaces legales y responsive.
+4. Si cambia un formulario, comprobar captcha, RPC, errores y consentimiento.
+5. Verificar que no se han introducido secretos ni activado accidentalmente rutas privadas.
