@@ -1,0 +1,78 @@
+---
+import Logo from "./Logo.astro";
+import { CLIENT_PORTAL_URL, LEGAL, SECTORS, SERVICES, SITE } from "../data/site";
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="wrap stack" style="gap:48px">
+    <div class="cols">
+      <div class="stack brand-col">
+        <Logo size={28} />
+        <p class="muted claim">{SITE.claim}</p>
+        <a href={`mailto:${SITE.email}`} class="mail">{SITE.email}</a>
+      </div>
+      <nav aria-label="Servicios" class="col">
+        <span class="mono eyebrow">Servicios</span>
+        {SERVICES.map((s) => <a class="flink" href={`/servicios/${s.slug}`}>{s.area}</a>)}
+      </nav>
+      <nav aria-label="Sectores" class="col">
+        <span class="mono eyebrow">Sectores</span>
+        {SECTORS.map((s) => <a class="flink" href={`/sectores/${s.slug}`}>{s.name}</a>)}
+        <a class="flink" href="/diagnostico">Otro sector</a>
+      </nav>
+      <nav aria-label="Empresa" class="col">
+        <span class="mono eyebrow">Empresa</span>
+        <a class="flink" href="/como-trabajamos">Cómo trabajamos</a>
+        <a class="flink" href="/precios">Precios</a>
+        <a class="flink" href="/sobre-modira">Sobre MODIRA</a>
+        <a class="flink" href="/contacto">Contacto</a>
+        <a class="flink" href="/recursos/calculadora-de-ahorro">Calculadora de ahorro</a>
+        <a class="flink" href={CLIENT_PORTAL_URL} rel="noopener" data-track="client_area_click" data-track-cta-location="footer">Área de clientes</a>
+      </nav>
+      <nav aria-label="Síguenos" class="col">
+        <span class="mono eyebrow">Síguenos</span>
+        <a class="flink" href={SITE.social.linkedin} rel="noopener me" target="_blank">LinkedIn<span class="sr-only"> (se abre en una pestaña nueva)</span></a>
+        <a class="flink" href={SITE.social.instagram} rel="noopener me" target="_blank">Instagram<span class="sr-only"> (se abre en una pestaña nueva)</span></a>
+      </nav>
+    </div>
+
+    <div class="legal-row">
+      <p class="muted id">
+        MODIRA · {SITE.legalName} · NIF {SITE.nif} · {SITE.address.street}, {SITE.address.postalCode} {SITE.address.locality} ({SITE.address.region}) · © {year}
+      </p>
+      <nav aria-label="Legal" class="legal-links">
+        <a class="flink sm" href={LEGAL.aviso}>Aviso legal</a>
+        <a class="flink sm" href={LEGAL.privacidad}>Privacidad</a>
+        <a class="flink sm" href={LEGAL.cookies}>Cookies</a>
+        <a class="flink sm" href={LEGAL.terminos}>Términos</a>
+        <a class="flink sm" href={LEGAL.ia}>Uso de IA</a>
+        <button type="button" class="flink sm linklike" data-open-cookies>Configurar cookies</button>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer { border-top: 1px solid rgba(var(--lnA), 0.08); padding: 64px 0 40px; background: var(--foot); }
+  @media (max-width: 960px) { .site-footer { padding-bottom: 104px; } }
+  .cols { display: grid; grid-template-columns: 1.4fr repeat(4, 1fr); gap: 32px; }
+  @media (max-width: 960px) { .cols { grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); } }
+  .brand-col { gap: 14px; color: var(--fg); }
+  .claim { font-size: 14px; max-width: 26ch; }
+  .mail { font-size: 15px; font-weight: 600; align-self: flex-start; }
+  .col { display: flex; flex-direction: column; gap: 4px; }
+  .col .eyebrow { margin-bottom: 8px; }
+  .flink { color: var(--fg2b); text-decoration: none; font-size: 15px; font-weight: 500; padding: 6px 0; align-self: flex-start; }
+  .flink:hover { color: var(--hi); text-decoration: underline; }
+  .flink.sm { font-size: 13px; }
+  .linklike { background: none; border: 0; cursor: pointer; font: inherit; font-size: 13px; font-weight: 500; }
+  .legal-row { display: flex; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; border-top: 1px solid rgba(var(--lnA), 0.08); padding-top: 24px; }
+  .id { font-size: 13px; max-width: 70ch; }
+  .legal-links { display: flex; gap: 4px 20px; flex-wrap: wrap; }
+</style>
+
+<script>
+  import { openCookieSettings } from "../lib/consent";
+  document.querySelectorAll("[data-open-cookies]").forEach((b) => b.addEventListener("click", openCookieSettings));
+</script>

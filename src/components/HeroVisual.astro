@@ -1,0 +1,133 @@
+---
+/**
+ * Objeto 3D del hero de cada página: tarjeta de metal esmerilado (mismo
+ * material que la tarjeta Modira Care) que sigue al cursor, con brillo
+ * arcoíris, y chips de estado flotando en capas de profundidad.
+ * El movimiento lo aplica src/scripts/motion.ts ([data-tilt3d], [data-depth]).
+ * Es ilustrativo: lleva role="img" con una descripción y su contenido no se lee dos veces.
+ */
+import Logo from "./Logo.astro";
+
+type Dot = "on" | "wait" | "sched";
+interface Props {
+  label: string; // descripción accesible
+  tag: string; // esquina superior derecha
+  rows: { dot?: Dot; text: string; meta?: string }[];
+  foot?: { k: string; v: string };
+  foot2?: { k: string; v: string };
+  chips?: { dot: Dot; text: string }[];
+  big?: string; // cifra o palabra grande opcional
+  bigNote?: string;
+}
+const { label, tag, rows, foot, foot2, chips = [], big, bigNote } = Astro.props;
+const POS = ["c-tl", "c-br", "c-bl"];
+---
+
+<div class="hv" data-parallax="0.1">
+  <div class="hv-stage">
+    <div class="hv-card" data-tilt3d="16" data-rest="rotateX(7deg) rotateY(-12deg)" role="img" aria-label={label}>
+      <div class="hv-glare" aria-hidden="true"></div>
+      <div class="hv-sheen" aria-hidden="true"></div>
+      <div class="hv-in" aria-hidden="true">
+        <div class="hv-top">
+          <span class="hv-logo"><Logo size={20} /></span>
+          <span class="mono hv-c2">{tag}</span>
+        </div>
+        {
+          big && (
+            <div class="hv-big">
+              <span class="num">{big}</span>
+              {bigNote && <span class="mono hv-c3">{bigNote}</span>}
+            </div>
+          )
+        }
+        <ul class="hv-rows">
+          {rows.map((r) => (
+            <li>
+              <span class:list={["dot", r.dot ?? "on"]} />
+              <span class="hv-t">{r.text}</span>
+              {r.meta && <span class="mono hv-c3 hv-meta">{r.meta}</span>}
+            </li>
+          ))}
+        </ul>
+        {
+          (foot || foot2) && (
+            <div class="hv-foot">
+              {foot && (
+                <div>
+                  <span class="mono hv-c3 xs">{foot.k}</span>
+                  <span class="hv-c1 fv">{foot.v}</span>
+                </div>
+              )}
+              {foot2 && (
+                <div class="r">
+                  <span class="mono hv-c3 xs">{foot2.k}</span>
+                  <span class="mono hv-c1">{foot2.v}</span>
+                </div>
+              )}
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </div>
+  {
+    chips.map((c, i) => (
+      <div class:list={["hv-chip", POS[i % 3]]} data-depth={String(18 + i * 14)} aria-hidden="true">
+        <span class:list={["dot", c.dot]} />
+        <span>{c.text}</span>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .hv { position: relative; inline-size: 100%; max-inline-size: clamp(320px, 30vw, 540px); margin-inline: auto; padding: 28px 12px; }
+  .hv-stage { perspective: 1200px; }
+  .hv-card {
+    position: relative; border-radius: var(--r-xl); overflow: hidden; transform-style: preserve-3d;
+    transform: rotateX(7deg) rotateY(-12deg); transition: transform 0.35s var(--ease-out); will-change: transform;
+    border: 1px solid rgba(var(--lnA), 0.2); background: var(--metal); box-shadow: var(--card-shadow); color: var(--m-fg);
+  }
+  .hv-glare { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at var(--mx, 30%) var(--my, 20%), var(--glare), transparent 45%); }
+  .hv-sheen {
+    position: absolute; inset: 0; pointer-events: none; mix-blend-mode: var(--sheen-blend); opacity: var(--sheen-op);
+    background: linear-gradient(115deg, transparent 18%, rgba(255, 110, 190, 0.32) 32%, rgba(110, 200, 255, 0.36) 44%, rgba(120, 255, 170, 0.32) 55%, rgba(255, 225, 110, 0.28) 66%, transparent 82%);
+    background-size: 260% 260%; background-position: var(--mx, 30%) var(--my, 30%);
+  }
+  .hv-in { position: relative; padding: clamp(18px, 2vw, 26px); display: flex; flex-direction: column; gap: clamp(14px, 1.6vw, 20px); }
+  .hv-top { display: flex; justify-content: space-between; align-items: center; }
+  .hv-logo :global(.wordmark) { font-size: 12px !important; }
+  .hv-c1 { color: var(--m-fg); }
+  .hv-c2 { color: var(--m-fg2); font-size: 11px; }
+  .hv-c3 { color: var(--m-fg3); font-size: 10px; }
+  .xs { font-size: 9.5px; }
+  .hv-big { display: flex; flex-direction: column; gap: 6px; }
+  .hv-big .num { font-size: clamp(34px, 3.4vw, 52px); color: var(--m-fg); }
+  .hv-rows { list-style: none; margin: 0; padding: 12px; display: flex; flex-direction: column; gap: 10px; border-radius: 14px; background: rgba(0, 0, 0, 0.22); border: 1px solid rgba(var(--lnA), 0.14); }
+  :global(:root.light) .hv-rows { background: rgba(255, 255, 255, 0.45); }
+  .hv-rows li { display: flex; align-items: center; gap: 10px; min-inline-size: 0; }
+  .hv-t { flex: 1; min-inline-size: 0; font-size: clamp(13px, 0.8rem + 0.15vw, 15px); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hv-meta { flex: none; }
+  .hv-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+  .hv-foot > div { display: flex; flex-direction: column; gap: 4px; min-inline-size: 0; }
+  .hv-foot .r { align-items: flex-end; text-align: right; }
+  .fv { font-family: var(--font-disp); font-weight: 600; font-size: clamp(15px, 0.85rem + 0.3vw, 18px); text-transform: uppercase; letter-spacing: 0.02em; }
+
+  .hv-chip {
+    position: absolute; z-index: 2; display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 12px; border-radius: var(--r-pill); font-size: 12.5px; font-weight: 500; white-space: nowrap;
+    background: var(--surface); color: var(--fg); border: 1px solid rgba(var(--lnA), 0.14); box-shadow: var(--pop-shadow);
+    transition: translate 0.4s var(--ease-out);
+  }
+  .c-tl { top: 0; left: -4%; }
+  .c-br { bottom: 4px; right: -4%; }
+  .c-bl { bottom: 30%; left: -9%; }
+  @media (max-width: 1100px) { .c-bl { display: none; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .hv-chip { animation: chipFloat 6s var(--ease-in-out) infinite; }
+    .c-br { animation-delay: -2s; }
+    .c-bl { animation-delay: -4s; }
+  }
+  @keyframes chipFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+</style>

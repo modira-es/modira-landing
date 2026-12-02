@@ -1,0 +1,288 @@
+---
+/**
+ * Solicitud de diagnóstico (auditoría) gratuito.
+ *
+ * Backend existente, reutilizado sin cambios:
+ *   RPC public.submit_audit_request(p_nombre, p_email, p_empresa, p_empleados,
+ *       p_proceso, p_privacy_acknowledged, p_audit_terms_accepted) → uuid
+ *   - valida longitudes y formato de email;
+ *   - exige las dos casillas;
+ *   - registra en legal_acceptances la versión y el hash vigentes de
+ *     'privacy_information' y 'audit_terms' (con IP y user-agent observados);
+ *   - limita a 3 solicitudes/hora por IP (hash) y 30/hora en total;
+ *   - el trigger marketing_capture_audit_request_lead crea/actualiza el lead
+ *     en marketing_leads + marketing_lead_sources (CRM de Modira Employee).
+ * Antispam en cliente: campo trampa + tiempo mínimo de cumplimentación.
+ */
+import { EMPLOYEE_RANGES, LEGAL, SECTOR_OPTIONS, SITE } from "../data/site";
+
+interface Props {
+  location: string; // para analítica
+  compact?: boolean;
+  id?: string;
+}
+const { location, compact = false, id = "diagnostico-form" } = Astro.props;
+---
+
+<form class="card af" id={id} data-audit-form data-location={location} novalidate>
+  <div class="af-errors" role="alert" aria-live="assertive" data-af-summary hidden></div>
+
+  <div class="form-grid">
+    <div class="field">
+      <label for={`${id}-nombre`}>Nombre <span class="req" aria-hidden="true">*</span></label>
+      <input class="input" id={`${id}-nombre`} name="nombre" type="text" autocomplete="name" required maxlength="200" aria-describedby={`${id}-nombre-err`} />
+      <span class="field-error" id={`${id}-nombre-err`}></span>
+    </div>
+    <div class="field">
+      <label for={`${id}-email`}>Email de trabajo <span class="req" aria-hidden="true">*</span></label>
+      <input class="input" id={`${id}-email`} name="email" type="email" inputmode="email" autocomplete="email" required maxlength="320" spellcheck="false" aria-describedby={`${id}-email-err`} />
+      <span class="field-error" id={`${id}-email-err`}></span>
+    </div>
+  </div>
+
+  <div class="form-grid">
+    <div class="field">
+      <label for={`${id}-empresa`}>Empresa <span class="req" aria-hidden="true">*</span></label>
+      <input class="input" id={`${id}-empresa`} name="empresa" type="text" autocomplete="organization" required maxlength="200" aria-describedby={`${id}-empresa-err`} />
+      <span class="field-error" id={`${id}-empresa-err`}></span>
+    </div>
+    <div class="field">
+      <label for={`${id}-empleados`}>Personas en la empresa <span class="req" aria-hidden="true">*</span></label>
+      <select class="input" id={`${id}-empleados`} name="empleados" required aria-describedby={`${id}-empleados-err`}>
+        <option value="">Elige un rango</option>
+        {EMPLOYEE_RANGES.map((r) => <option value={r}>{r}</option>)}
+      </select>
+      <span class="field-error" id={`${id}-empleados-err`}></span>
+    </div>
+  </div>
+
+  {
+    !compact && (
+      <div class="field">
+        <label for={`${id}-sector`}>Sector <span class="opt">(opcional)</span></label>
+        <select class="input" id={`${id}-sector`} name="sector">
+          <option value="">Prefiero no indicarlo</option>
+          {SECTOR_OPTIONS.map((s) => <option value={s}>{s}</option>)}
+        </select>
+      </div>
+    )
+  }
+
+  <div class="field">
+    <label for={`${id}-proceso`}>¿Qué tarea te gustaría quitarle a tu equipo? <span class="req" aria-hidden="true">*</span></label>
+    <textarea class="input" id={`${id}-proceso`} name="proceso" rows={compact ? 3 : 4} required minlength="20" maxlength="3800" aria-describedby={`${id}-proceso-hint ${id}-proceso-err`}></textarea>
+    <span class="hint" id={`${id}-proceso-hint`}>Cuéntalo con tus palabras. Por ejemplo: «Pasamos a mano las facturas de proveedores a la contabilidad». Evita datos personales de terceros.</span>
+    <span class="field-error" id={`${id}-proceso-err`}></span>
+  </div>
+
+  <!-- Campo trampa: invisible para personas, atractivo para bots. -->
+  <div class="hp" aria-hidden="true">
+    <label for={`${id}-website`}>Web</label>
+    <input id={`${id}-website`} name="website" type="text" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <div class="stack" style="gap:14px">
+    <label class="check">
+      <input type="checkbox" name="privacy" required aria-describedby={`${id}-privacy-err`} />
+      <span>He leído la <a href={LEGAL.privacidad} target="_blank" rel="noopener">Información de Privacidad<span class="sr-only"> (se abre en una pestaña nueva)</span></a> y sé cómo se tratarán mis datos. <span class="req" aria-hidden="true">*</span></span>
+    </label>
+    <span class="field-error" id={`${id}-privacy-err`}></span>
+    <label class="check">
+      <input type="checkbox" name="terms" required aria-describedby={`${id}-terms-err`} />
+      <span>Acepto las <a href={LEGAL.auditoria} target="_blank" rel="noopener">Condiciones de la Auditoría Gratuita<span class="sr-only"> (se abre en una pestaña nueva)</span></a>. <span class="req" aria-hidden="true">*</span></span>
+    </label>
+    <span class="field-error" id={`${id}-terms-err`}></span>
+  </div>
+
+  <button class="btn btn-p af-submit" type="submit" data-af-submit>
+    <span class="spinner" aria-hidden="true"></span>
+    <span data-af-label>Reservar diagnóstico gratuito</span>
+  </button>
+
+  <details class="info-basica">
+    <summary class="mono">Información básica sobre protección de datos <span class="plus" aria-hidden="true">+</span></summary>
+    <dl>
+      <dt>Responsable</dt><dd>{SITE.legalName} (MODIRA), NIF {SITE.nif}.</dd>
+      <dt>Finalidad</dt><dd>Gestionar tu solicitud, analizar la necesidad que planteas y responderte.</dd>
+      <dt>Legitimación</dt><dd>Medidas precontractuales a petición tuya.</dd>
+      <dt>Conservación</dt><dd>12 meses.</dd>
+      <dt>Derechos</dt><dd>Acceso, rectificación, supresión y demás derechos en <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</dd>
+      <dt>Más información</dt><dd><a href={LEGAL.privacidad}>Información de Privacidad</a>. Pedir el diagnóstico no te suscribe a comunicaciones comerciales.</dd>
+    </dl>
+  </details>
+  <p class="mono-plain af-note"><span class="dot on" aria-hidden="true"></span> Este formulario es una automatización: tu solicitud entra directamente en nuestro CRM.</p>
+</form>
+
+<style>
+  .af { padding: clamp(22px, 3.5vw, 32px); display: flex; flex-direction: column; gap: 20px; position: relative; }
+  .req { color: var(--acc-t); }
+  .opt { color: var(--fg3); font-weight: 400; }
+  .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+  .af-errors { border: 1px solid var(--danger); border-radius: var(--r-md); padding: 14px 16px; font-size: 14px; background: color-mix(in srgb, var(--danger) 8%, transparent); }
+  .af-errors[hidden] { display: none; }
+  .af-errors ul { margin: 6px 0 0; padding-left: 18px; }
+  .af-errors a { color: var(--fg); }
+  .af-submit { width: 100%; position: relative; }
+  .spinner { width: 18px; height: 18px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; display: none; animation: spin 0.7s linear infinite; }
+  .af-submit[aria-busy="true"] .spinner { display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 1.6s !important; animation-iteration-count: infinite !important; } }
+  .info-basica { border-top: 1px solid rgba(var(--lnA), 0.1); padding-top: 14px; }
+  .info-basica summary { cursor: pointer; list-style: none; color: var(--fg2b); display: flex; justify-content: space-between; gap: 12px; min-height: 32px; align-items: center; }
+  .info-basica summary::-webkit-details-marker { display: none; }
+  .info-basica .plus { transition: transform var(--dur-2) var(--ease-out); color: var(--acc-t); font-size: 16px; }
+  .info-basica[open] .plus { transform: rotate(45deg); }
+  .info-basica dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 12px 0 0; font-size: 13.5px; line-height: 1.5; }
+  .info-basica dt { color: var(--fg3); }
+  .info-basica dd { margin: 0; color: var(--fg2b); }
+  @media (max-width: 480px) { .info-basica dl { grid-template-columns: 1fr; } .info-basica dd { margin-bottom: 6px; } }
+  .af-note { display: flex; align-items: center; gap: 10px; font-size: 12px; text-transform: none; }
+</style>
+
+<script>
+  import { ApiError, rpc } from "../lib/api";
+  import { track, watchFormAbandon } from "../lib/analytics";
+
+  const MIN_FILL_MS = 3000;
+  const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+  document.querySelectorAll<HTMLFormElement>("[data-audit-form]").forEach((form) => {
+    const loadedAt = Date.now();
+    const location = form.dataset.location ?? "unknown";
+    const summary = form.querySelector<HTMLElement>("[data-af-summary]")!;
+    const submitBtn = form.querySelector<HTMLButtonElement>("[data-af-submit]")!;
+    const label = form.querySelector<HTMLElement>("[data-af-label]")!;
+    const el = <T extends HTMLElement>(name: string) => form.elements.namedItem(name) as unknown as T | null;
+    let done = false;
+    let sending = false;
+
+    // Interés de plan desde /precios (?plan=growth) o servicio (?servicio=...).
+    const params = new URLSearchParams(window.location.search);
+    const plan = params.get("plan");
+    const proceso = el<HTMLTextAreaElement>("proceso");
+    if (plan && proceso && !proceso.value && /^(essential|growth|business|custom)$/.test(plan)) {
+      proceso.value = plan === "custom"
+        ? "Me interesa un plan de mantenimiento a medida (Modira Care Custom). "
+        : `Me interesa el plan Modira Care ${plan.charAt(0).toUpperCase() + plan.slice(1)}. `;
+    }
+
+    watchFormAbandon(form, "audit_request", () => done);
+
+    const rules: Record<string, (v: string, input: HTMLInputElement) => string> = {
+      nombre: (v) => (!v.trim() ? "Escribe tu nombre." : ""),
+      email: (v) => (!v.trim() ? "Escribe tu email para poder responderte." : !EMAIL.test(v.trim()) ? "Revisa el email: parece incompleto (ejemplo: nombre@empresa.es)." : ""),
+      empresa: (v) => (!v.trim() ? "Escribe el nombre de tu empresa." : ""),
+      empleados: (v) => (!v ? "Elige cuántas personas trabajan en tu empresa." : ""),
+      proceso: (v) => (v.trim().length < 20 ? "Cuéntanos un poco más (mínimo 20 caracteres): qué tarea es y cuánto tiempo os lleva." : ""),
+      privacy: (_v, i) => (!i.checked ? "Necesitamos que confirmes que has leído la Información de Privacidad." : ""),
+      terms: (_v, i) => (!i.checked ? "Necesitamos que aceptes las Condiciones de la Auditoría Gratuita." : ""),
+    };
+
+    const setError = (name: string, msg: string) => {
+      const input = el<HTMLInputElement>(name);
+      if (!input) return;
+      const err = form.querySelector<HTMLElement>(`#${input.getAttribute("aria-describedby")?.split(" ").find((x) => x.endsWith("-err"))}`);
+      input.setAttribute("aria-invalid", msg ? "true" : "false");
+      if (err) err.textContent = msg;
+    };
+
+    const validate = (name: string) => {
+      const input = el<HTMLInputElement>(name);
+      if (!input) return "";
+      const msg = rules[name](input.value, input);
+      setError(name, msg);
+      return msg;
+    };
+
+    Object.keys(rules).forEach((name) => {
+      const input = el<HTMLInputElement>(name);
+      input?.addEventListener("blur", () => { if (input.value || input.getAttribute("aria-invalid") === "true") validate(name); });
+      input?.addEventListener(input.type === "checkbox" || input.tagName === "SELECT" ? "change" : "input", () => {
+        if (input.getAttribute("aria-invalid") === "true") validate(name);
+      });
+    });
+
+    const showSummary = (html: string) => {
+      summary.innerHTML = html;
+      summary.hidden = false;
+      summary.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    };
+
+    const setBusy = (busy: boolean) => {
+      sending = busy;
+      submitBtn.setAttribute("aria-busy", String(busy));
+      label.textContent = busy ? "Enviando solicitud…" : "Reservar diagnóstico gratuito";
+    };
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (sending) return;
+      summary.hidden = true;
+
+      const errors = Object.keys(rules).map((n) => [n, validate(n)] as const).filter(([, m]) => m);
+      if (errors.length) {
+        const first = el<HTMLInputElement>(errors[0][0]);
+        first?.focus();
+        if (errors.length > 1) {
+          showSummary(`<strong>Revisa ${errors.length} campos:</strong><ul>${errors.map(([n, m]) => `<li><a href="#${el<HTMLInputElement>(n)?.id}">${m}</a></li>`).join("")}</ul>`);
+        }
+        track("form_error", { form_id: "audit_request", error_type: "validation", error_field: errors[0][0], form_location: location });
+        return;
+      }
+
+      const val = (n: string) => (el<HTMLInputElement>(n)?.value ?? "").trim();
+      // Antispam silencioso: el bot cree que ha enviado.
+      if (val("website") || Date.now() - loadedAt < MIN_FILL_MS) {
+        done = true;
+        window.location.assign("/diagnostico/gracias");
+        return;
+      }
+
+      const sector = val("sector");
+      let texto = val("proceso");
+      const extras: string[] = [];
+      if (sector) extras.push(`Sector: ${sector}`);
+      const interes = params.get("servicio") ?? params.get("sector");
+      if (interes && /^[a-z0-9-]{3,60}$/.test(interes)) extras.push(`Interés: ${interes}`);
+      if (plan && /^(essential|growth|business|custom)$/.test(plan)) extras.push(`Plan: ${plan}`);
+      extras.push(`Origen: web (${location})`);
+      texto = `${texto}\n\n— ${extras.join(" · ")}`.slice(0, 4000);
+
+      setBusy(true);
+      try {
+        const id = await rpc<string>("submit_audit_request", {
+          p_nombre: val("nombre"),
+          p_email: val("email"),
+          p_empresa: val("empresa"),
+          p_empleados: val("empleados"),
+          p_proceso: texto,
+          p_privacy_acknowledged: el<HTMLInputElement>("privacy")!.checked,
+          p_audit_terms_accepted: el<HTMLInputElement>("terms")!.checked,
+        });
+        done = true;
+        try { sessionStorage.setItem("modira_audit_submitted", typeof id === "string" ? id : "1"); } catch { /* noop */ }
+        track("generate_lead", { form_id: "audit_request", form_location: location, company_size: val("empleados"), sector: sector || "sin_indicar" });
+        window.location.assign("/diagnostico/gracias");
+      } catch (err) {
+        setBusy(false);
+        const e2 = err as ApiError;
+        let msg = "No hemos podido enviar tu solicitud. Inténtalo de nuevo en unos minutos o escríbenos a <a href=\"mailto:info@modira.es\">info@modira.es</a>.";
+        let type = "server";
+        if (/Demasiadas solicitudes/i.test(e2.message)) {
+          msg = "Hemos recibido varias solicitudes desde tu conexión en la última hora. Espera un poco o escríbenos a <a href=\"mailto:info@modira.es\">info@modira.es</a> y te atendemos igual.";
+          type = "rate_limited";
+        } else if (e2.status === 0) {
+          msg = e2.message === "timeout"
+            ? "El envío está tardando demasiado. Comprueba tu conexión e inténtalo de nuevo; tus datos siguen en el formulario."
+            : "No hay conexión. Comprueba tu red e inténtalo de nuevo; tus datos siguen en el formulario.";
+          type = "network";
+        } else if (/no válidos/i.test(e2.message)) {
+          msg = "Algún dato no tiene el formato esperado. Revisa el email y que ningún campo esté vacío.";
+          type = "invalid";
+        }
+        showSummary(msg);
+        track("form_error", { form_id: "audit_request", error_type: type, form_location: location });
+      }
+    });
+  });
+</script>

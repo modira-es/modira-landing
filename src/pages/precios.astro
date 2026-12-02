@@ -1,0 +1,286 @@
+---
+import Base from "../layouts/Base.astro";
+import HeroVisual from "../components/HeroVisual.astro";
+import PageHero from "../components/PageHero.astro";
+import FaqList from "../components/FaqList.astro";
+import CtaFinal from "../components/CtaFinal.astro";
+import { CARE_MATRIX, CARE_PLANS, SCOPES } from "../data/site";
+import { breadcrumb, careCatalog, faqPage, graph, webPage } from "../lib/seo";
+
+const title = "Precios de automatización y Modira Care | MODIRA";
+const description =
+  "Diagnóstico gratuito, implantación con precio cerrado y mantenimiento Modira Care desde 149 €/mes con IVA incluido. Qué cubre cada plan y qué va aparte.";
+const crumbs = [
+  { name: "Inicio", path: "/" },
+  { name: "Precios", path: "/precios" },
+];
+const FAQS = [
+  { q: "¿Por qué no publicáis el precio de la implantación?", a: "Porque depende de lo que haya que automatizar y de tus herramientas. Tras el diagnóstico gratuito te damos un precio cerrado por escrito, con pagos vinculados a hitos del proyecto." },
+  { q: "¿Qué plan de mantenimiento necesito?", a: "El plan mínimo depende de la complejidad de lo que mantenemos (alcance básico, estándar o avanzado). Las horas y el nivel de soporte deciden después cuánto servicio recibes cada mes." },
+  { q: "¿Las horas que no uso se acumulan?", a: "No. Las horas no consumidas no se acumulan ni pasan al mes siguiente." },
+  { q: "¿Qué pasa si falla algo que construisteis vosotros?", a: "Si es un error atribuible a nuestra implantación y estamos dentro del periodo de garantía, lo corregimos sin consumir horas de mantenimiento." },
+  { q: "¿Quién paga las herramientas de terceros?", a: "Tú, directamente y a tu nombre: plataforma de automatización, API de IA o WhatsApp Business. No les ponemos sobrecoste." },
+];
+const jsonLd = graph(webPage({ path: "/precios", title, description, crumbs }), breadcrumb("/precios", crumbs), careCatalog(), faqPage("/precios", FAQS));
+const MIN: Record<string, string> = { basico: "essential", estandar: "growth", avanzado: "business" };
+const INCLUDED = [
+  "Corregir un error existente",
+  "Cambiar una condición, un parámetro o un destinatario",
+  "Modificar un texto automático",
+  "Resolver incidencias y consultas técnicas",
+  "Ajustar y optimizar un flujo existente",
+  "Adaptar una integración cuando cambia una herramienta externa",
+  "Pequeñas mejoras funcionales",
+];
+const EXCLUDED = [
+  "Nuevas automatizaciones, integraciones o aplicaciones",
+  "Nuevos módulos o funcionalidades",
+  "Rediseños completos y migraciones",
+  "Cambios sustanciales de arquitectura",
+  "Nuevos sistemas de terceros o APIs nuevas",
+  "Ampliaciones que aumentan mucho el alcance contratado",
+];
+---
+
+<Base title={title} description={description} jsonLd={jsonLd}>
+  <PageHero
+    eyebrow="Precios · IVA incluido"
+    title="Precios claros desde el principio"
+    lead="El diagnóstico es gratis. La implantación tiene precio cerrado antes de empezar. Y el mantenimiento, una cuota mensual que sabes desde el primer día."
+    crumbs={crumbs}
+  >
+    <HeroVisual
+      slot="visual"
+      label="Ilustración: planes Modira Care desde 149 euros al mes con IVA incluido"
+      tag="Care"
+      big="149 €"
+      bigNote="Desde · al mes · IVA incluido"
+      rows={[
+        { dot: "on", text: "Essential", meta: "3 h/mes" },
+        { dot: "on", text: "Growth", meta: "6 h/mes" },
+        { dot: "on", text: "Business", meta: "12 h/mes" },
+      ]}
+      chips={[{ dot: "on", text: "Diagnóstico gratis" }, { dot: "sched", text: "Implantación a precio cerrado" }]}
+    />
+  </PageHero>
+
+  <section class="section" aria-labelledby="tres-pasos">
+    <div class="wrap section-body">
+      <h2 class="sr-only" id="tres-pasos">Cómo se paga</h2>
+      <ol class="steps" role="list">
+        <li class="card st" data-reveal>
+          <span class="mono eyebrow">01 · Diagnóstico</span>
+          <span class="num big">Gratis</span>
+          <p class="muted">30 minutos. Los tres procesos que más tiempo te quitan y una opinión honesta.</p>
+        </li>
+        <li class="card st" data-reveal style="--d:60ms">
+          <span class="mono eyebrow">02 · Implantación</span>
+          <span class="num big">Precio cerrado</span>
+          <p class="muted">Propuesta de una página con alcance, plazo y precio. Pagos por hitos, vinculados al avance real.</p>
+        </li>
+        <li class="card card--accent st" data-reveal style="--d:120ms">
+          <span class="mono accent">03 · Modira Care</span>
+          <span class="num big"><span class="pre">desde </span>149 €<span class="pre">/mes</span></span>
+          <p class="muted">Soporte, mantenimiento y evolución de lo que construimos.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--band" id="planes" aria-labelledby="planes-title">
+    <div class="wrap section-body">
+      <div class="section-head" data-reveal>
+        <span class="mono eyebrow">Modira Care</span>
+        <h2 class="disp h2" id="planes-title">¿Qué plan te corresponde?</h2>
+        <p class="lead">El plan mínimo depende de lo que mantenemos. Elige el alcance que más se parece a tu caso.</p>
+      </div>
+
+      <div class="picker" data-picker data-reveal>
+        <span class="mono eyebrow" id="scope-label">Alcance técnico</span>
+        <div class="seg scopes" role="group" aria-labelledby="scope-label">
+          {SCOPES.map((s, i) => (
+            <button type="button" class="tab tab--lg" data-scope={s.id} data-min={MIN[s.id]} aria-pressed={i === 1 ? "true" : "false"}>{s.label}</button>
+          ))}
+        </div>
+        <p class="scope-text" data-scope-text aria-live="polite">{SCOPES[1].text}</p>
+        <script type="application/json" data-scope-data set:html={JSON.stringify(Object.fromEntries(SCOPES.map((s) => [s.id, s.text])))} />
+      </div>
+
+      <div class="grid grid-3 plans" data-plans data-min="growth">
+        {CARE_PLANS.map((p, i) => (
+          <article class="card plan" data-plan={p.id} data-reveal style={`--d:${i * 60}ms`}>
+            <div class="plan-top">
+              <span class="mono eyebrow">{p.name}</span>
+              <span class="badge mono" data-badge hidden>Tu plan mínimo</span>
+              <span class="badge badge--off mono" data-off hidden>No disponible para este alcance</span>
+            </div>
+            <span class="num price">{p.price} €<span class="pre">/mes</span></span>
+            <span class="mono eyebrow">IVA incluido · hasta {p.hours} h/mes · revisión {p.review.toLowerCase()}</span>
+            <p class="muted">{p.pitch}</p>
+            <ul role="list" class="bul">{p.bullets.map((b) => <li>{b}</li>)}</ul>
+            <a class="btn btn-g plan-btn" href={`/diagnostico?plan=${p.id}`} data-track="plan_select" data-track-plan={p.id} data-track-location="precios">Empezar con {p.name}</a>
+          </article>
+        ))}
+      </div>
+      <div class="card card--dashed custom" data-reveal>
+        <div>
+          <span class="mono eyebrow">Custom · precio a medida</span>
+          <h3 class="h4">Más horas, SLA propio, sistemas críticos o varias empresas</h3>
+          <p class="muted">Para ecosistemas grandes, soporte fuera de horario, tiempos de respuesta específicos o requisitos de seguridad concretos. El precio depende del alcance, la criticidad y la dedicación.</p>
+        </div>
+        <a class="btn btn-g" href="/diagnostico?plan=custom" data-track="plan_select" data-track-plan="custom" data-track-location="precios">Hablar de un plan a medida</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="comparativa" aria-labelledby="comp-title">
+    <div class="wrap section-body">
+      <div class="section-head" data-reveal>
+        <span class="mono eyebrow">Comparativa</span>
+        <h2 class="disp h2" id="comp-title">Plan por plan</h2>
+      </div>
+      <div class="table-wrap" data-reveal tabindex="0" role="region" aria-labelledby="comp-title">
+        <table class="matrix">
+          <caption class="sr-only">Comparativa de los planes Modira Care. Precios con IVA incluido.</caption>
+          <thead>
+            <tr>
+              <th scope="col"><span class="sr-only">Prestación</span></th>
+              {CARE_PLANS.map((p) => <th scope="col">{p.name}<span class="th-price">{p.price} €/mes</span></th>)}
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Horas incluidas al mes</th>{CARE_PLANS.map((p) => <td>{p.hours} h</td>)}</tr>
+            <tr><th scope="row">Alcance técnico</th>{CARE_PLANS.map((p) => <td>{p.scope}</td>)}</tr>
+            {CARE_MATRIX.map((r) => (
+              <tr>
+                <th scope="row">{r.label}</th>
+                {r.values.map((v) => (
+                  <td>
+                    {v === "✓" ? (
+                      <><svg class="ic ok" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg><span class="sr-only">Incluido</span></>
+                    ) : v === "—" ? (
+                      <><span class="no" aria-hidden="true">—</span><span class="sr-only">No incluido</span></>
+                    ) : (
+                      v
+                    )}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="muted scroll-hint">Desliza la tabla para ver todos los planes.</p>
+    </div>
+  </section>
+
+  <section class="section section--band" aria-labelledby="cubre-title">
+    <div class="wrap section-body">
+      <div class="section-head" data-reveal>
+        <span class="mono eyebrow">Sin letra pequeña</span>
+        <h2 class="disp h2" id="cubre-title">Qué cubre y qué va aparte</h2>
+      </div>
+      <div class="grid grid-2">
+        <div class="card list" data-reveal>
+          <h3 class="h4"><span class="dot on" aria-hidden="true"></span> Incluido en el mantenimiento</h3>
+          <ul role="list">{INCLUDED.map((x) => <li>{x}</li>)}</ul>
+          <p class="muted sm">Siempre dentro del alcance contratado y de las horas del periodo.</p>
+        </div>
+        <div class="card list" data-reveal style="--d:60ms">
+          <h3 class="h4"><span class="dot sched" aria-hidden="true"></span> Se presupuesta aparte</h3>
+          <ul role="list" class="off">{EXCLUDED.map((x) => <li>{x}</li>)}</ul>
+          <p class="muted sm">Tener horas disponibles no convierte un proyecto nuevo en mantenimiento.</p>
+        </div>
+      </div>
+      <div class="grid grid-2">
+        <div class="card list" data-reveal>
+          <h3 class="h4">Garantía de implantación</h3>
+          <p class="muted">Si aparece un error atribuible a nuestra implantación durante el periodo de garantía, lo corregimos sin consumir horas de mantenimiento.</p>
+        </div>
+        <div class="card list" data-reveal style="--d:60ms">
+          <h3 class="h4">Herramientas de terceros</h3>
+          <p class="muted">Plataforma de automatización, API de IA o WhatsApp Business se contratan a tu nombre y las pagas directamente, sin sobrecoste.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <FaqList faqs={FAQS} title="Preguntas sobre precios" />
+
+  <CtaFinal title="Cuéntanos qué quieres automatizar y te damos un precio cerrado" location="precios" />
+</Base>
+
+<style>
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: var(--s6, 24px); }
+  .st { padding: 30px; display: flex; flex-direction: column; gap: 14px; }
+  .big { font-size: clamp(34px, 3.8vw, 46px); }
+  .pre { font-size: 17px; color: var(--fg2); font-weight: 600; letter-spacing: 0; }
+
+  .picker { display: flex; flex-direction: column; gap: 12px; }
+  .scope-text { color: var(--fg2b); min-height: 3em; max-width: 60ch; }
+  .plan { padding: 30px; display: flex; flex-direction: column; gap: 14px; transition: opacity var(--dur-3) var(--ease-out), border-color var(--dur-3) var(--ease-out); }
+  .plan-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 28px; }
+  .badge { font-size: 10.5px; padding: 5px 10px; border-radius: var(--r-pill); background: var(--ok-bg); color: var(--ok-fg); }
+  .badge--off { background: var(--chip); color: var(--fg3); }
+  .badge[hidden] { display: none; }
+  .price { font-size: clamp(42px, 4.6vw, 56px); }
+  .plan-btn { margin-top: auto; align-self: stretch; }
+  .plan.is-min { border-color: color-mix(in srgb, var(--acc) 55%, transparent); }
+  .plan.is-min .plan-btn { background: var(--cta); color: var(--cta-ink); border-color: transparent; }
+  .plan.is-off { border-style: dashed; background: transparent; }
+  .bul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 15px; }
+  .bul li { padding-left: 22px; position: relative; }
+  .bul li::before { content: ""; position: absolute; left: 2px; top: 0.6em; width: 8px; height: 8px; border-radius: 50%; background: var(--acc); }
+  .custom { padding: clamp(24px, 3vw, 32px); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px; }
+  .custom > div { max-width: 680px; display: flex; flex-direction: column; gap: 10px; }
+
+  .table-wrap { position: relative; overflow-x: auto; border: 1px solid rgba(var(--lnA), 0.1); border-radius: var(--r-xl); background: linear-gradient(90deg, var(--bg) 30%, transparent), linear-gradient(90deg, transparent, var(--bg) 70%) 100% 0, radial-gradient(farthest-side at 100% 50%, rgba(0,0,0,.35), transparent) 100% 0; background-repeat: no-repeat; background-size: 40px 100%, 40px 100%, 14px 100%; background-attachment: local, local, scroll; }
+  .matrix { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 15px; }
+  .matrix th, .matrix td { padding: 16px 20px; text-align: center; border-bottom: 1px solid rgba(var(--lnA), 0.08); }
+  .matrix tbody th { text-align: left; font-weight: 500; color: var(--fg2b); }
+  .matrix thead th { font-family: var(--font-disp); font-size: 18px; font-weight: 700; vertical-align: bottom; }
+  .th-price { display: block; font-family: var(--font-mono); font-size: 11px; color: var(--fg3); font-weight: 500; margin-top: 4px; }
+  .matrix tr:last-child th, .matrix tr:last-child td { border-bottom: 0; }
+  .ok { color: var(--acc-t); vertical-align: middle; }
+  .no { color: var(--fg3); }
+  .scroll-hint { display: none; font-size: 13px; }
+  @media (max-width: 720px) { .scroll-hint { display: block; } }
+
+  .list { padding: 30px; display: flex; flex-direction: column; gap: 14px; }
+  .list h3 { display: flex; align-items: center; gap: 10px; }
+  .list ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .list li { padding-left: 24px; position: relative; }
+  .list li::before { content: "+"; position: absolute; left: 0; color: var(--acc-t); font-weight: 700; }
+  .list .off li::before { content: "–"; color: var(--fg3); }
+  .sm { font-size: 14px; }
+</style>
+
+<script>
+  import { track } from "../lib/analytics";
+  const picker = document.querySelector<HTMLElement>("[data-picker]");
+  const plans = document.querySelector<HTMLElement>("[data-plans]");
+  if (picker && plans) {
+    const texts = JSON.parse(picker.querySelector("[data-scope-data]")!.textContent || "{}") as Record<string, string>;
+    const out = picker.querySelector<HTMLElement>("[data-scope-text]")!;
+    const order = ["essential", "growth", "business"];
+    const apply = (min: string) => {
+      const mi = order.indexOf(min);
+      plans.querySelectorAll<HTMLElement>("[data-plan]").forEach((p) => {
+        const i = order.indexOf(p.dataset.plan!);
+        p.classList.toggle("is-min", i === mi);
+        p.classList.toggle("is-off", i < mi);
+        p.querySelector<HTMLElement>("[data-badge]")!.hidden = i !== mi;
+        p.querySelector<HTMLElement>("[data-off]")!.hidden = i >= mi;
+      });
+    };
+    picker.querySelectorAll<HTMLButtonElement>("[data-scope]").forEach((b) =>
+      b.addEventListener("click", () => {
+        picker.querySelectorAll("[data-scope]").forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
+        out.textContent = texts[b.dataset.scope!] ?? "";
+        apply(b.dataset.min!);
+        track("scope_select", { scope: b.dataset.scope });
+      }),
+    );
+    apply("growth");
+  }
+</script>

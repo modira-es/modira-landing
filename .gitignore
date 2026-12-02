@@ -1,109 +1,48 @@
-# =========================================================
-# DEPENDENCIAS
-# =========================================================
-
+# Dependencias
 node_modules/
 
-
-# =========================================================
-# BUILDS / PRODUCCIÓN
-# =========================================================
-
+# Builds
 dist/
-build/
-out/
-
-# Vite
-.vite/
-
-# Vercel
+.astro/
 .vercel/
-
-# Coverage / testing
 coverage/
+test-results/
+playwright-report/
 
-
-# =========================================================
-# VARIABLES DE ENTORNO / SECRETOS
-# =========================================================
-
+# Variables de entorno / secretos
 .env
 .env.*
 !.env.example
 
-
-# =========================================================
-# SUPABASE - ARCHIVOS LOCALES / TEMPORALES
-# =========================================================
-
+# Supabase: archivos locales del CLI (incluyen secretos y URL del pooler)
 supabase/.temp/
 supabase/.branches/
 
-
-# =========================================================
-# BACKUPS LOCALES
-# =========================================================
-
+# Backups locales (copias de base de datos y funciones)
 backups/
-
-# Archivos de credenciales/contraseñas de backups
 **/backup-password.txt
 
+# Claude Code: ajustes locales de cada máquina
+.claude/settings.local.json
 
-# =========================================================
-# LOGS
-# =========================================================
-
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
-
-
-# =========================================================
-# CACHE
-# =========================================================
-
-.cache/
-.parcel-cache/
-.eslintcache/
-
-
-# =========================================================
-# TYPESCRIPT
-# =========================================================
-
-*.tsbuildinfo
-
-
-# =========================================================
-# SISTEMA OPERATIVO
-# =========================================================
-
-.DS_Store
-.DS_Store?
-Thumbs.db
-desktop.ini
-
-
-# =========================================================
-# EDITORES / IDE
-# =========================================================
-
+# Herramientas locales
+.playwright-mcp/
 .vscode/
 .idea/
 
-*.swp
-*.swo
-
-
-# =========================================================
-# ARCHIVOS TEMPORALES
-# =========================================================
-
+# Logs y temporales
+*.log
+npm-debug.log*
+*.tsbuildinfo
 *.tmp
 *.temp
 *.bak
 *.backup
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Material de referencia (no forma parte del despliegue)
+modira-landing-antiguo/

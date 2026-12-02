@@ -1,0 +1,105 @@
+---
+import "../styles/global.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import CookieConsent from "../components/CookieConsent.astro";
+import ModiraAI from "../components/ModiraAI.astro";
+import { BOOT_SCRIPT } from "../lib/boot";
+import { abs } from "../lib/seo";
+
+interface Props {
+  title: string;
+  description: string;
+  /** JSON-LD ya serializado (lib/seo.ts → graph()). */
+  jsonLd?: string;
+  noindex?: boolean;
+  /** Ruta canónica; por defecto la actual. */
+  canonicalPath?: string;
+  ogImage?: string;
+  ogType?: "website" | "article";
+  /** Ocultar el asistente (p. ej. en páginas legales no hace falta ocultarlo; se deja por si acaso). */
+  hideAi?: boolean;
+}
+
+const { title, description, jsonLd, noindex = false, canonicalPath, ogImage = "/og/modira-og.png", ogType = "website", hideAi = false } = Astro.props;
+// build.format "file" hace que pathname termine en .html: la URL pública es sin extensión.
+const path = canonicalPath ?? (Astro.url.pathname.replace(/\.html$/, "").replace(/\/index$/, "").replace(/\/$/, "") || "/");
+const canonical = abs(path);
+const ogUrl = ogImage.startsWith("http") ? ogImage : abs(ogImage);
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex, follow" /> : <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />}
+    {!noindex && <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content="#0A0C0F" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="author" content="MODIRA" />
+
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <link rel="preload" href="/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:site_name" content="MODIRA" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="MODIRA · Automatización que se nota. Y que se mantiene." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogUrl} />
+
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="Resumen de MODIRA para modelos de lenguaje" />
+
+    <script is:inline set:html={BOOT_SCRIPT} />
+    {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Saltar al contenido</a>
+    <div class="scroll-progress" aria-hidden="true"></div>
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <CookieConsent />
+    {!hideAi && <ModiraAI />}
+
+    <script>
+      import "../scripts/motion";
+      // Revelado al entrar en pantalla: una sola vez, opacidad + 16px (Sistema Señal).
+      const els = document.querySelectorAll<HTMLElement>("[data-reveal]");
+      if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        els.forEach((el) => el.classList.add("is-in"));
+      } else {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (e.isIntersecting) {
+                e.target.classList.add("is-in");
+                io.unobserve(e.target);
+              }
+            }
+          },
+          { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
+        );
+        els.forEach((el) => io.observe(el));
+      }
+    </script>
+  </body>
+</html>

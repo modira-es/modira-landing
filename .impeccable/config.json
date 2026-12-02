@@ -4,13 +4,10 @@
     "ignoreFiles": [],
     "ignoreValues": [
       {
-        "rule": "side-tab",
-        "value": "*",
-        "files": [
-          "client/src/index.css"
-        ],
-        "createdAt": "2026-12-01T12:55:00.870Z",
-        "reason": "Claude triage: L942 is .conduit__pulse::after, a 6px round light dot with no border; no side-tab accent exists in this file"
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-02T09:59:36.071Z",
+        "reason": "Brand spec: 'Identidad Visual Modira' (Sistema Señal) mandates Inter Tight as the body face alongside Schibsted Grotesk and Highway Gothic"
       }
     ]
   }

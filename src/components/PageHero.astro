@@ -1,0 +1,86 @@
+---
+/**
+ * Hero de las páginas interiores: ocupa la primera pantalla del dispositivo
+ * (.hero-full) y lleva a la derecha un objeto 3D que sigue al cursor
+ * (slot "visual", normalmente <HeroVisual />). En pantallas estrechas el
+ * visual se oculta para que todo el hero quepa al entrar.
+ */
+import type { Crumb } from "../lib/seo";
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  lead?: string;
+  crumbs?: Crumb[];
+  primary?: { href: string; label: string; id?: string };
+  secondary?: { href: string; label: string; id?: string };
+  status?: boolean;
+}
+const { eyebrow, title, lead, crumbs, primary, secondary, status = true } = Astro.props;
+const hasVisual = Astro.slots.has("visual");
+---
+
+<section class="ph hero-bg hero-full">
+  <div class="glow" aria-hidden="true"></div>
+  <div class:list={["wrap ph-in", { "ph-in--split": hasVisual }]}>
+    <div class="ph-copy">
+      {
+        crumbs && crumbs.length > 1 && (
+          <nav aria-label="Ruta de navegación" class="crumbs">
+            <ol role="list">
+              {crumbs.map((c, i) => (
+                <li>
+                  {i < crumbs.length - 1 ? <a href={c.path}>{c.name}</a> : <span aria-current="page">{c.name}</span>}
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )
+      }
+      <div class="status-pill">
+        {status && <span class="dot on" aria-hidden="true" />}
+        <span class="mono" style="color:var(--fg2b)">{eyebrow}</span>
+      </div>
+      <h1 class="disp h1-sm">{title}</h1>
+      {lead && <p class="lead">{lead}</p>}
+      <slot />
+      {
+        (primary || secondary) && (
+          <div class="btn-row">
+            {primary && (
+              <a class="btn btn-p" href={primary.href} data-magnetic data-track="cta_click" data-track-cta-id={primary.id ?? "diagnostico"} data-track-cta-location="page_hero">
+                {primary.label}
+              </a>
+            )}
+            {secondary && (
+              <a class="btn btn-g" href={secondary.href} data-track="cta_click" data-track-cta-id={secondary.id ?? "secundario"} data-track-cta-location="page_hero">
+                {secondary.label}
+              </a>
+            )}
+          </div>
+        )
+      }
+    </div>
+    {hasVisual && <div class="ph-visual"><slot name="visual" /></div>}
+  </div>
+</section>
+
+<style>
+  .ph { position: relative; overflow: hidden; border-bottom: 1px solid rgba(var(--lnA), 0.06); }
+  .glow { position: absolute; right: -12%; top: -30%; width: 720px; height: 720px; border-radius: 50%; background: radial-gradient(circle, rgba(61, 220, 132, 0.09), transparent 62%); pointer-events: none; }
+  .ph-in { position: relative; display: grid; gap: clamp(32px, 5vw, 80px); align-items: center; }
+  .ph-in--split { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+  .ph-copy { display: flex; flex-direction: column; gap: clamp(16px, 2.6svh, 24px); min-inline-size: 0; }
+  .ph-copy :global(h1) { max-width: 18ch; }
+  .ph-visual { min-inline-size: 0; }
+  @media (max-width: 899px) {
+    .ph-in--split { grid-template-columns: minmax(0, 1fr); }
+    .ph-visual { display: none; }
+  }
+  .crumbs ol { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
+  .crumbs li { display: flex; align-items: center; gap: 6px; color: var(--fg3); }
+  .crumbs li + li::before { content: "/"; color: var(--fg3); }
+  .crumbs a { color: var(--fg2); text-decoration: none; padding: 4px 0; }
+  .crumbs a:hover { color: var(--hi); text-decoration: underline; }
+  .crumbs [aria-current] { color: var(--fg2b); }
+</style>

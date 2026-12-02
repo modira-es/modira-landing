@@ -1,0 +1,39 @@
+---
+/** FAQ con <details> nativo: el texto está en el HTML (indexable y citable), sin depender de JS. */
+interface Props {
+  faqs: { q: string; a: string }[];
+  eyebrow?: string;
+  title?: string;
+  id?: string;
+}
+const { faqs, eyebrow = "Preguntas frecuentes", title = "Lo que nos suelen preguntar", id = "faq" } = Astro.props;
+const slug = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
+---
+
+<section class="section" id={id} aria-labelledby={`${id}-title`}>
+  <div class="wrap split">
+    <div class="section-head" data-reveal>
+      <span class="mono eyebrow">{eyebrow}</span>
+      <h2 class="disp h2" id={`${id}-title`}>{title}</h2>
+      <p class="muted">¿No está tu pregunta? <button type="button" class="ask-ai" data-ai-open data-ai-from="faq">Pregúntale a Modira AI</button> o escríbenos a <a href="mailto:info@modira.es">info@modira.es</a>.</p>
+    </div>
+    <div class="faq" data-reveal style="--d:80ms">
+      {
+        faqs.map((f) => (
+          <details data-track="faq_open" data-track-question-id={slug(f.q)}>
+            <summary>
+              <span>{f.q}</span>
+              <span class="plus" aria-hidden="true">+</span>
+            </summary>
+            <p class="answer">{f.a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .ask-ai { background: none; border: 0; padding: 0; font: inherit; color: var(--acc-t); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .ask-ai:hover { color: var(--acc-h); }
+</style>

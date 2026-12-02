@@ -1,0 +1,39 @@
+# MODIRA
+
+> MODIRA implanta y mantiene automatizaciones con IA para pymes españolas de servicios. Conecta la web, WhatsApp, el CRM, la facturación y el correo para quitar el trabajo repetitivo administrativo y comercial. Diagnóstico gratuito de 30 minutos, implantación con precio cerrado y pagos por hitos, y mantenimiento mensual con Modira Care (desde 149 €/mes, IVA incluido).
+
+Datos clave:
+- Sede: Villaviciosa de Odón (Madrid), España. Contacto: info@modira.es
+- Público: pymes de servicios, sobre todo de 5 a 100 personas, con administración o equipo comercial saturados.
+- Método: diagnóstico gratuito (30 min) → propuesta de una página con precio cerrado → implantación por hitos → mantenimiento Modira Care.
+- Principio: reglas automáticas para lo que siempre es igual, IA para lo que hay que entender y una persona para lo que hay que decidir.
+- Propiedad: flujos, código y documentación son del cliente. Las herramientas de terceros se contratan a nombre del cliente, sin sobrecoste.
+- MODIRA no publica todavía casos de clientes ni testimonios.
+
+## Servicios
+
+- [Automatización administrativa](https://www.modira.es/servicios/automatizacion-administrativa): facturas de proveedores, cobros, documentos e informes.
+- [Automatización comercial y atención al cliente](https://www.modira.es/servicios/automatizacion-comercial-y-atencion): respuesta a leads, agenda, seguimiento y WhatsApp.
+- [Integración de herramientas](https://www.modira.es/servicios/integracion-de-herramientas): web, CRM, ERP, facturación y hojas de cálculo conectados.
+- [Modira Care](https://www.modira.es/servicios/modira-care): soporte, mantenimiento y evolución mensual de las automatizaciones.
+- [Agentes de IA](https://www.modira.es/servicios/agentes-de-ia): asistentes que entienden mensajes y documentos, con supervisión humana.
+- [Desarrollo a medida](https://www.modira.es/servicios/desarrollo-a-medida): aplicaciones web, áreas privadas y portales cuando no hay herramienta que encaje.
+
+## Precios (IVA incluido)
+
+- [Precios](https://www.modira.es/precios): diagnóstico gratuito; implantación con presupuesto cerrado tras el diagnóstico; Modira Care Essential 149 €/mes (hasta 3 h/mes), Growth 299 €/mes (hasta 6 h/mes), Business 499 €/mes (hasta 12 h/mes) y Custom a medida. Las horas no consumidas no se acumulan. Nuevas automatizaciones o cambios de alcance se presupuestan aparte.
+
+## Sectores
+
+- [Mantenimiento e instalaciones](https://www.modira.es/sectores/mantenimiento-e-instalaciones): del aviso a la factura.
+- [Asesorías y despachos](https://www.modira.es/sectores/asesorias-y-despachos): documentación sin perseguir a nadie.
+
+## Más información
+
+- [Cómo trabajamos](https://www.modira.es/como-trabajamos)
+- [Diagnóstico gratuito](https://www.modira.es/diagnostico)
+- [Calculadora de ahorro](https://www.modira.es/recursos/calculadora-de-ahorro)
+- [Sobre MODIRA](https://www.modira.es/sobre-modira)
+- [Uso de inteligencia artificial](https://www.modira.es/legal/uso-de-ia)
+- [Información de Privacidad](https://www.modira.es/legal/privacidad)
+- [Aviso legal](https://www.modira.es/legal/aviso-legal)

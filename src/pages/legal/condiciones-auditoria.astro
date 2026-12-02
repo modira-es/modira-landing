@@ -1,0 +1,15 @@
+---
+import Legal from "../../layouts/Legal.astro";
+import { fetchLegalDoc, fmtDate, parseLegal } from "../../lib/legalDocs";
+const doc = await fetchLegalDoc("audit_terms");
+const blocks = parseLegal(doc.content, doc.title);
+---
+
+<Legal
+  title="Condiciones de la Auditoría Gratuita | MODIRA"
+  h1={doc.title}
+  description="Qué incluye y qué no la auditoría (diagnóstico) gratuita de MODIRA, cómo se solicita y qué ocurre después."
+  path="/legal/condiciones-auditoria"
+  blocks={blocks}
+  meta={{ version: doc.version, effective: fmtDate(doc.effective_from), hash: doc.content_hash, source: "Texto vigente publicado desde el registro de documentos legales de MODIRA. La huella identifica esta versión exacta." }}
+/>

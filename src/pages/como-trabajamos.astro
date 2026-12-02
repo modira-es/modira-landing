@@ -1,0 +1,141 @@
+---
+import Base from "../layouts/Base.astro";
+import HeroVisual from "../components/HeroVisual.astro";
+import PageHero from "../components/PageHero.astro";
+import LayersFlow from "../components/LayersFlow.astro";
+import FaqList from "../components/FaqList.astro";
+import CtaFinal from "../components/CtaFinal.astro";
+import { SERVICES } from "../data/site";
+import { breadcrumb, faqPage, graph, webPage } from "../lib/seo";
+
+const title = "Cómo trabajamos: diagnóstico, propuesta e implantación | MODIRA";
+const description =
+  "Diagnóstico gratuito de 30 minutos, propuesta de una página con precio cerrado, implantación por hitos y mantenimiento mensual con Modira Care.";
+const crumbs = [
+  { name: "Inicio", path: "/" },
+  { name: "Cómo trabajamos", path: "/como-trabajamos" },
+];
+const STEPS = [
+  {
+    n: "01", name: "Diagnóstico", tag: "Gratis · 30 min",
+    text: "Una conversación para entender cómo trabaja tu empresa. Repasamos las tareas que más tiempo os quitan y las herramientas que ya usáis.",
+    out: ["Los 3 procesos con más margen de mejora", "Una estimación de ahorro", "Una opinión honesta: si no merece la pena, te lo decimos"],
+  },
+  {
+    n: "02", name: "Propuesta de una página", tag: "Precio cerrado",
+    text: "Si encaja, te enviamos una propuesta breve y clara. Sin jerga ni anexos interminables.",
+    out: ["Alcance: qué se automatiza y qué no", "Plazo y precio cerrados", "Plan de pagos por hitos", "Plan de Modira Care recomendado"],
+  },
+  {
+    n: "03", name: "Implantación", tag: "Por hitos",
+    text: "Construimos dentro de tus herramientas, probamos con casos reales y formamos a tu equipo. Medimos el antes para poder comparar el después.",
+    out: ["Automatizaciones funcionando y documentadas", "Formación a las personas que las usan", "Medición de la línea base"],
+  },
+  {
+    n: "04", name: "Modira Care", tag: "Cada mes",
+    text: "Las herramientas cambian y los procesos evolucionan. Mantenemos lo que construimos para que siga funcionando y mejorando.",
+    out: ["Soporte e incidencias", "Revisión periódica según tu plan", "Ajustes y mejoras dentro de las horas del plan"],
+  },
+];
+const FAQS = [
+  { q: "¿Cuánto dura el diagnóstico y qué tengo que preparar?", a: "30 minutos. No hace falta preparar nada: basta con que nos cuentes qué tareas os quitan más tiempo y qué programas usáis." },
+  { q: "¿Tengo que cambiar mis programas?", a: "No. Trabajamos sobre las herramientas que ya usas, salvo que no tengan ninguna forma de conectarse. Si es así, te lo decimos en el diagnóstico." },
+  { q: "¿Cómo se paga la implantación?", a: "Con un precio cerrado y un plan de pagos por hitos, vinculado al avance real del proyecto. Lo verás por escrito en la propuesta antes de empezar." },
+  { q: "¿De quién es lo que construís?", a: "Tuyo: flujos, código y documentación. Las cuentas de herramientas de terceros están a tu nombre." },
+];
+const jsonLd = graph(webPage({ path: "/como-trabajamos", title, description, crumbs }), breadcrumb("/como-trabajamos", crumbs), faqPage("/como-trabajamos", FAQS));
+---
+
+<Base title={title} description={description} jsonLd={jsonLd}>
+  <PageHero
+    eyebrow="Método"
+    title="De la primera llamada a resultados medidos"
+    lead="Cuatro pasos. Sabes qué vas a recibir, cuánto cuesta y cómo vamos a medirlo antes de firmar nada."
+    crumbs={crumbs}
+    primary={{ href: "/diagnostico", label: "Reservar diagnóstico gratuito" }}
+  >
+    <HeroVisual
+      slot="visual"
+      label="Ilustración: los cuatro pasos del método de MODIRA, del diagnóstico al mantenimiento"
+      tag="Método"
+      rows={[
+        { dot: "on", text: "Diagnóstico", meta: "30 min" },
+        { dot: "on", text: "Propuesta de una página", meta: "Precio cerrado" },
+        { dot: "wait", text: "Implantación", meta: "Por hitos" },
+        { dot: "sched", text: "Modira Care", meta: "Cada mes" },
+      ]}
+      foot={{ k: "Siguiente paso", v: "Diagnóstico gratis" }}
+      foot2={{ k: "Compromiso", v: "Medir el antes" }}
+      chips={[{ dot: "on", text: "Precio cerrado antes de empezar" }, { dot: "wait", text: "Una persona revisa lo importante" }]}
+    />
+  </PageHero>
+
+  <section class="section" aria-label="Pasos">
+    <div class="wrap">
+      <ol class="timeline" role="list">
+        {
+          STEPS.map((s) => (
+            <li class="tl" data-reveal>
+              <div class="tl-n">
+                <span class="num accent">{s.n}</span>
+              </div>
+              <div class="tl-body">
+                <span class="mono eyebrow">{s.tag}</span>
+                <h2 class="disp h3">{s.name}</h2>
+                <p class="muted">{s.text}</p>
+              </div>
+              <div class="card tl-out">
+                <span class="mono eyebrow">Qué te llevas</span>
+                <ul role="list">{s.out.map((o) => <li><span class="dot on" aria-hidden="true"></span>{o}</li>)}</ul>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--band" aria-labelledby="capas">
+    <div class="wrap section-body">
+      <div class="section-head" data-reveal>
+        <span class="mono eyebrow">Principio de diseño</span>
+        <h2 class="disp h2" id="capas">IA donde aporta. Personas donde importa.</h2>
+        <p class="lead">Cada automatización reparte el trabajo en tres capas. Lo que siempre es igual lo hacen reglas; lo que hay que entender, la IA; y lo que hay que decidir, tu equipo.</p>
+      </div>
+      <div data-reveal><LayersFlow flowName={SERVICES[1].flowName} steps={SERVICES[1].flow} id="flujo-metodo" /></div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="principios">
+    <div class="wrap section-body">
+      <div class="section-head" data-reveal>
+        <span class="mono eyebrow">Compromisos</span>
+        <h2 class="disp h2" id="principios">Cómo nos comprometemos</h2>
+      </div>
+      <div class="grid grid-3">
+        <article class="card pr" data-reveal><h3 class="h4">Precio cerrado</h3><p class="muted">Sabes cuánto cuesta antes de empezar. Pagos vinculados al avance real.</p></article>
+        <article class="card pr" data-reveal style="--d:60ms"><h3 class="h4">Todo es tuyo</h3><p class="muted">Flujos, código, documentación y cuentas de terceros a tu nombre.</p></article>
+        <article class="card pr" data-reveal style="--d:120ms"><h3 class="h4">Medimos el resultado</h3><p class="muted">Línea base antes, misma medida después, cálculo explicado.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <FaqList faqs={FAQS} title="Preguntas sobre el proceso" />
+
+  <CtaFinal location="como_trabajamos" />
+</Base>
+
+<style>
+  .timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .tl { display: grid; grid-template-columns: 96px minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 40px); padding: clamp(28px, 4vw, 44px) 0; border-top: 1px solid rgba(var(--lnA), 0.1); align-items: start; }
+  .tl:last-child { border-bottom: 1px solid rgba(var(--lnA), 0.1); }
+  .tl-n .num { font-size: clamp(38px, 1.5rem + 1.8vw, 54px); }
+  .tl-body { display: flex; flex-direction: column; gap: 12px; }
+  .tl-out { padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+  .tl-out ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .tl-out li { display: flex; gap: 12px; align-items: baseline; }
+  .tl-out .dot { flex: none; transform: translateY(-2px); }
+  @media (max-width: 900px) { .tl { grid-template-columns: 64px minmax(0, 1fr); } .tl-out { grid-column: 2; } }
+  @media (max-width: 520px) { .tl { grid-template-columns: 1fr; } .tl-out { grid-column: auto; } }
+  .pr { padding: 28px; display: flex; flex-direction: column; gap: 10px; }
+</style>

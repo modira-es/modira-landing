@@ -1,0 +1,373 @@
+---
+import Base from "../layouts/Base.astro";
+import CareCard from "../components/CareCard.astro";
+import LayersFlow from "../components/LayersFlow.astro";
+import FaqList from "../components/FaqList.astro";
+import AiConsult from "../components/AiConsult.astro";
+import CtaFinal from "../components/CtaFinal.astro";
+import { CARE_PLANS, HOME_FAQS, SECTORS, SERVICES } from "../data/site";
+import { faqPage, graph, webPage } from "../lib/seo";
+
+const title = "MODIRA · Automatización de procesos para pymes";
+const description =
+  "Implantamos y mantenemos automatizaciones con IA que conectan tu web, WhatsApp, CRM y facturación. Precio cerrado y diagnóstico gratuito de 30 minutos.";
+const jsonLd = graph(webPage({ path: "/", title, description }), faqPage("/", HOME_FAQS));
+const tier1 = SERVICES.filter((s) => s.tier === 1);
+const invoiceFlow = SERVICES[0].flow;
+/** Problema → cómo queda automatizado (ejemplos ilustrativos, del diseño de Claude Design). */
+const PROBLEMS: [string, string][] = [
+  ["Pasar facturas a mano", "Se leen y se registran solas"],
+  ["Contestar el mismo WhatsApp veinte veces", "Respuesta al momento y cita agendada"],
+  ["Perseguir documentos y firmas", "Recordatorios automáticos hasta que llegan"],
+  ["Hacer el informe del lunes en Excel", "El informe llega solo el lunes a primera hora"],
+];
+---
+
+<Base title={title} description={description} jsonLd={jsonLd}>
+  <!-- S1 · HERO -->
+  <section class="hero hero-bg hero-full" aria-labelledby="hero-title">
+    <div class="glow" aria-hidden="true"></div>
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <div class="status-pill">
+          <span class="dot on" aria-hidden="true"></span>
+          <span class="mono" style="color:var(--fg2b)">Automatización para pymes · Implantación y mantenimiento</span>
+        </div>
+        <h1 class="disp h1" id="hero-title">Tu empresa funciona sola en lo repetitivo. <span class="dim">Tú decides en lo importante.</span></h1>
+        <p class="lead">Implantamos automatizaciones con IA que conectan tu web, WhatsApp, CRM y facturación. Las mantenemos cada mes y sigues en tu portal el estado de tu servicio.</p>
+        <div class="btn-row">
+          <a class="btn btn-p" href="/diagnostico" data-magnetic data-track="cta_click" data-track-cta-id="diagnostico" data-track-cta-location="hero">Reservar diagnóstico gratuito</a>
+          <a class="btn btn-g" href="/recursos/calculadora-de-ahorro" data-track="cta_click" data-track-cta-id="calculadora" data-track-cta-location="hero">Calcular mi ahorro</a>
+        </div>
+        <p class="mono-plain">30 minutos · Sin compromiso · Si no merece la pena automatizarlo, te lo decimos.</p>
+      </div>
+      <div class="hero-visual">
+        <CareCard />
+      </div>
+    </div>
+  </section>
+
+  <section class="commit-band" aria-label="Compromisos">
+    <div class="wrap">
+      <ul class="commit" role="list">
+        <li><span class="mono accent">01</span><span>Precio cerrado antes de empezar</span></li>
+        <li><span class="mono accent">02</span><span>Garantía de implantación</span></li>
+        <li><span class="mono accent">03</span><span>Todo lo que construimos es tuyo</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- S2 · PROBLEMA -->
+  <section class="section" aria-labelledby="problema-title">
+    <div class="wrap section-body">
+      <div class="section-head" data-reveal>
+        <span class="mono eyebrow">El problema</span>
+        <h2 class="disp h2" id="problema-title">Tu equipo no se contrató para copiar datos de un programa a otro.</h2>
+      </div>
+      <ul class="grid grid-4 pains" role="list">
+        {
+          PROBLEMS.map(([p, fix], i) => (
+            <li class="card prob" data-prob data-tilt data-reveal style={`--d:${i * 60}ms`}>
+              <span class="mono prob-state">
+                <span class="is-manual"><span aria-hidden="true">● </span>Manual</span>
+                <span class="is-auto"><span aria-hidden="true">● </span>Automatizado</span>
+              </span>
+              <h3 class="disp h3 prob-title">{p}</h3>
+              <span class="prob-fix"><span aria-hidden="true">→ </span>{fix}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="muted src">
+        Las pymes españolas dedican hasta 10 días al mes a tareas administrativas, según un estudio de Qonto (2026) recogido por <a href="https://forbes.es/economia/911517/las-pymes-espanolas-dedican-10-dias-al-mes-a-tareas-administrativas-a-pesar-de-la-digitalizacion-segun-qonto/" rel="noopener" target="_blank">Forbes<span class="sr-only"> (se abre en una pestaña nueva)</span></a>.
+      </p>
+    </div>
+  </section>
+
+  <!-- S3 · SERVICIOS -->
+  <section class="section section--band" id="servicios" aria-labelledby="servicios-title">
+    <div class="wrap section-body">
+      <div class="section-head section-head--row" data-reveal>
+        <div>
+          <span class="mono eyebrow">Qué automatizamos</span>
+          <h2 class="disp h2" id="servicios-title">Qué hacemos por tu empresa</h2>
+        </div>
+        <a class="link-arrow" href="/servicios">Ver todos los servicios <span class="arr" aria-hidden="true">→</span></a>
+      </div>
+      <div class="grid grid-2" data-deck>
+        <a class="card svc" data-deck-card data-tilt href={`/servicios/${tier1[0].slug}`} data-reveal data-track="service_click" data-track-service={tier1[0].slug} data-track-location="home">
+          <div class="panel" aria-hidden="true">
+            <div class="row-sb"><span class="mono eyebrow">Facturas de proveedores</span><span class="dot on"></span></div>
+            <div class="chip-row"><span class="chip">PDF recibido</span><span class="chip chip--ok">IA · leída</span><span class="chip">Registrada</span></div>
+          </div>
+          <div class="svc-text">
+            <span class="mono accent">01 · Administración</span>
+            <h3 class="disp svc-title">Facturas, cobros y documentos que se hacen solos</h3>
+            <p class="muted">Gastos, cobros, documentos e informes. Preparado para la factura electrónica.</p>
+          </div>
+        </a>
+        <a class="card svc" data-deck-card data-tilt href={`/servicios/${tier1[1].slug}`} data-reveal style="--d:60ms" data-track="service_click" data-track-service={tier1[1].slug} data-track-location="home">
+          <div class="panel" aria-hidden="true">
+            <div class="row-sb"><span class="mono eyebrow">Nuevo lead · Web</span><span class="dot on"></span></div>
+            <div class="bub in">Hola, ¿tenéis hueco para una revisión esta semana?</div>
+            <div class="bub out">Sí: jueves a las 10:00 o viernes a las 12:30. ¿Cuál te va mejor?</div>
+          </div>
+          <div class="svc-text">
+            <span class="mono accent">02 · Ventas y atención</span>
+            <h3 class="disp svc-title">Ningún cliente sin respuesta</h3>
+            <p class="muted">Leads respondidos en minutos, citas agendadas, seguimiento sin olvidos, WhatsApp atendido.</p>
+          </div>
+        </a>
+        <a class="card svc" data-deck-card data-tilt href={`/servicios/${tier1[2].slug}`} data-reveal data-track="service_click" data-track-service={tier1[2].slug} data-track-location="home">
+          <div class="panel conn" aria-hidden="true">
+            <span class="node mono">Web</span><span class="wire"></span><span class="node mono">CRM</span><span class="wire"></span><span class="node mono">ERP</span><span class="wire"></span><span class="node mono">Factura</span>
+          </div>
+          <div class="svc-text">
+            <span class="mono accent">03 · Herramientas conectadas</span>
+            <h3 class="disp svc-title">Un dato se escribe una vez</h3>
+            <p class="muted">Web, CRM, ERP, facturación, correo y hojas de cálculo hablando entre sí.</p>
+          </div>
+        </a>
+        <a class="card svc" data-deck-card data-tilt href={`/servicios/${tier1[3].slug}`} data-reveal style="--d:60ms" data-track="service_click" data-track-service={tier1[3].slug} data-track-location="home">
+          <div class="panel" aria-hidden="true">
+            <div class="st"><span class="dot on"></span><span class="st-n">Avisos de averías</span><span class="mono eyebrow">Funcionando</span></div>
+            <div class="st"><span class="dot wait"></span><span class="st-n">Pagos por encima de un importe</span><span class="mono" style="color:var(--wait-t)">Revisión</span></div>
+            <div class="st"><span class="dot sched"></span><span class="st-n">Informe del lunes</span><span class="mono eyebrow">Programada</span></div>
+          </div>
+          <div class="svc-text">
+            <span class="mono accent">04 · Modira Care</span>
+            <h3 class="disp svc-title">Tu automatización no termina al entregarla</h3>
+            <p class="muted">Soporte, mantenimiento y mejora de lo que hace funcionar tu negocio, cada mes.</p>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- S4 · IA DONDE APORTA -->
+  <section class="section" aria-labelledby="ia-title">
+    <div class="wrap section-body">
+      <div class="section-head" data-reveal>
+        <span class="mono eyebrow">IA donde aporta</span>
+        <h2 class="disp h2" id="ia-title">No todo necesita IA. Lo que la necesita, la lleva.</h2>
+        <p class="lead">Cada automatización reparte el trabajo en tres capas. Así la IA solo interviene donde hay que entender algo, y lo importante sigue pasando por una persona.</p>
+      </div>
+      <div data-reveal style="--d:60ms"><LayersFlow flowName="Facturas de proveedores" steps={invoiceFlow} id="flujo-home" /></div>
+    </div>
+  </section>
+
+  <!-- S6 · MÉTODO -->
+  <section class="section section--band" id="metodo" aria-labelledby="metodo-title">
+    <div class="wrap section-body">
+      <div class="section-head section-head--row" data-reveal>
+        <div>
+          <span class="mono eyebrow">Método</span>
+          <h2 class="disp h2" id="metodo-title">De la primera llamada a resultados medidos</h2>
+        </div>
+        <a class="link-arrow" href="/como-trabajamos">Ver cómo trabajamos <span class="arr" aria-hidden="true">→</span></a>
+      </div>
+      <div class="method-host" data-method-host>
+      <div class="mtrack" data-method aria-hidden="true"><div class="mfill"></div></div>
+      <ol class="method" role="list">
+        <li data-reveal><span class="num step-n accent" data-mstep="0">01</span><span class="h4">Diagnóstico</span><span class="mono eyebrow">Gratis · 30 min</span><span class="muted">Elegimos los 3 procesos que más tiempo te quitan.</span></li>
+        <li data-reveal style="--d:60ms"><span class="num step-n dimn" data-mstep="1">02</span><span class="h4">Propuesta de una página</span><span class="mono eyebrow">Precio cerrado</span><span class="muted">Alcance, plazo, precio, plan de pagos por hitos y ahorro estimado.</span></li>
+        <li data-reveal style="--d:120ms"><span class="num step-n dimn" data-mstep="2">03</span><span class="h4">Implantación</span><span class="mono eyebrow">Por hitos</span><span class="muted">Construimos dentro de tus herramientas, formamos a tu equipo y medimos el antes.</span></li>
+        <li data-reveal style="--d:180ms"><span class="num step-n dimn" data-mstep="3">04</span><span class="h4">Modira Care</span><span class="mono eyebrow">Cada mes</span><span class="muted">Soporte, revisión periódica, ajustes y mejoras.</span></li>
+      </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- S7 · SECTORES -->
+  <section class="section" id="sectores" aria-labelledby="sectores-title">
+    <div class="wrap section-body">
+      <div class="section-head" data-reveal>
+        <span class="mono eyebrow">Sectores</span>
+        <h2 class="disp h2" id="sectores-title">Especialistas en empresas como la tuya</h2>
+      </div>
+      <div class="grid grid-3">
+        {
+          SECTORS.map((s, i) => (
+            <a class="card sector" data-tilt href={`/sectores/${s.slug}`} data-reveal style={`--d:${i * 60}ms`} data-track="sector_click" data-track-sector={s.slug}>
+              <span class="mono accent">{s.name}</span>
+              <h3 class="disp h3">{s.pain}</h3>
+              <div class="chip-row sector-chips" aria-hidden="true">
+                {s.flow.slice(0, 4).map((f, j, arr) => <span class:list={["chip", { "chip--ok": j === arr.length - 1 }]}>{f}</span>)}
+              </div>
+            </a>
+          ))
+        }
+        <a class="card card--dashed sector" data-tilt href="/diagnostico" data-reveal style="--d:120ms" data-track="cta_click" data-track-cta-id="otro_sector" data-track-cta-location="home_sectores">
+          <span class="mono eyebrow">Otro sector</span>
+          <h3 class="disp h3">¿Tu sector no está aquí? Hablemos.</h3>
+          <span class="accent more">Diagnóstico gratis <span aria-hidden="true">→</span></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- S8 · RESULTADOS (sin casos inventados) -->
+  <section class="section section--band" id="casos" aria-labelledby="casos-title">
+    <div class="wrap section-body">
+      <div class="section-head" data-reveal>
+        <span class="mono eyebrow">Resultados</span>
+        <h2 class="disp h2" id="casos-title">Resultados medidos, no promesas</h2>
+        <p class="lead">Aún no publicamos casos: cuando lo hagamos, irán con empresa, cifra, periodo y cómo lo medimos. Mientras tanto, esto es lo que medimos en cada proyecto.</p>
+      </div>
+      <div class="grid grid-3">
+        <article class="card measure" data-tilt data-reveal>
+          <span class="mono eyebrow">Antes de empezar</span>
+          <span class="num big accent">Línea base</span>
+          <p class="muted">Medimos cuánto tiempo y cuántos pasos lleva hoy cada tarea, con tu equipo.</p>
+        </article>
+        <article class="card measure" data-tilt data-reveal style="--d:60ms">
+          <span class="mono eyebrow">Después de implantar</span>
+          <span class="num big accent">Antes / después</span>
+          <p class="muted">Comparamos con la misma medida, en el mismo periodo, y te explicamos el cálculo.</p>
+        </article>
+        <article class="card card--inverse measure" data-tilt data-reveal style="--d:120ms">
+          <span class="mono" style="color:var(--inv2)">Programa de primeros clientes</span>
+          <h3 class="disp h3">Condiciones especiales a cambio de publicar tus resultados.</h3>
+          <p style="color:var(--inv3)">Medimos el antes y el después contigo y lo contamos con método, con tu permiso.</p>
+          <a class="btn inv-btn" href="/diagnostico" data-track="cta_click" data-track-cta-id="primeros_clientes" data-track-cta-location="home_resultados">Quiero algo así en mi empresa</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- S9 · GARANTÍAS -->
+  <section class="section" aria-labelledby="garantias-title">
+    <div class="wrap split">
+      <div class="section-head" data-reveal>
+        <span class="mono eyebrow">Garantías</span>
+        <h2 class="disp h2" id="garantias-title">Lo que te prometemos (por escrito)</h2>
+        <p class="muted">Todo esto figura en la propuesta y en las condiciones del servicio.</p>
+      </div>
+      <ol class="guarantees" role="list" data-reveal style="--d:60ms">
+        <li><span class="mono accent">§1</span><span>Precio cerrado antes de empezar y pagos vinculados al avance real.</span></li>
+        <li><span class="mono accent">§2</span><span>Garantía de implantación: los fallos de lo que construimos se corrigen sin gastar horas de mantenimiento.</span></li>
+        <li><span class="mono accent">§3</span><span>Todo lo que construimos es tuyo: flujos, código y documentación.</span></li>
+        <li><span class="mono accent">§4</span><span>Las herramientas de terceros, a tu nombre y sin sobrecoste.</span></li>
+        <li><span class="mono accent">§5</span><span>Una persona revisa lo importante.</span></li>
+        <li><span class="mono accent">§6</span><span>Te decimos lo que no conviene automatizar.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- S10 · PRECIOS -->
+  <section class="section section--band" aria-labelledby="precios-title">
+    <div class="wrap section-body">
+      <div class="section-head section-head--row" data-reveal>
+        <div>
+          <span class="mono eyebrow">Precios</span>
+          <h2 class="disp h2" id="precios-title">Precios claros desde el principio</h2>
+        </div>
+        <a class="link-arrow" href="/precios">Ver precios <span class="arr" aria-hidden="true">→</span></a>
+      </div>
+      <div class="grid grid-3">
+        <div class="card price" data-tilt data-reveal>
+          <span class="mono eyebrow">01 · Diagnóstico</span>
+          <span class="num pr">Gratis</span>
+          <span class="muted">30 minutos. Tres procesos priorizados y una opinión honesta.</span>
+        </div>
+        <div class="card price" data-tilt data-reveal style="--d:60ms">
+          <span class="mono eyebrow">02 · Implantación</span>
+          <span class="num pr">A medida</span>
+          <span class="muted">Presupuesto cerrado tras el diagnóstico y pagos por hitos, vinculados al avance del proyecto.</span>
+        </div>
+        <div class="card card--accent price" data-tilt data-reveal style="--d:120ms">
+          <span class="mono accent">03 · Modira Care</span>
+          <span class="num pr"><span class="pre">desde </span>{CARE_PLANS[0].price} €<span class="pre">/mes</span></span>
+          <span class="muted">Soporte, mantenimiento y evolución. IVA incluido.</span>
+        </div>
+      </div>
+      <p class="muted src">Las herramientas de terceros (plataforma de automatización, API de IA, WhatsApp) se contratan a tu nombre y sin sobrecoste.</p>
+    </div>
+  </section>
+
+  <AiConsult />
+
+  <FaqList faqs={HOME_FAQS} />
+
+  <CtaFinal location="home" />
+</Base>
+
+<style>
+  .hero { position: relative; overflow: hidden; border-bottom: 1px solid rgba(var(--lnA), 0.06); }
+  .glow { position: absolute; right: -10%; top: 10%; width: 720px; height: 720px; border-radius: 50%; background: radial-gradient(circle, rgba(61, 220, 132, 0.1), transparent 62%); pointer-events: none; }
+  .hero-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
+  .hero-copy { display: flex; flex-direction: column; gap: clamp(16px, 2.8svh, 28px); }
+  /* Móvil y tablet vertical: una columna; la tarjeta se ajusta al alto que queda
+     para que el hero completo quepa en la primera pantalla. */
+  @media (max-width: 899px) {
+    .hero-grid { grid-template-columns: minmax(0, 1fr); gap: clamp(16px, 3svh, 32px); }
+    .hero-visual :global(.portal) { display: none; }
+    .hero-visual :global(.stage) { max-width: min(100%, 420px, calc((100svh - var(--header-h) - 560px) * 1.586)); }
+  }
+  /* En el móvil la tarjeta (que reacciona al cursor) no cabe junto al texto: se omite. */
+  @media (max-width: 599px), (max-width: 899px) and (max-height: 720px) { .hero-visual { display: none; } }
+  .dim { color: var(--sched); }
+  :global(:root.light) .dim { color: #6b727a; }
+  .hero-visual { min-width: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-copy > * { animation: heroIn 0.7s var(--ease-out) both; }
+    .hero-copy > :nth-child(2) { animation-delay: 60ms; }
+    .hero-copy > :nth-child(3) { animation-delay: 120ms; }
+    .hero-copy > :nth-child(4) { animation-delay: 180ms; }
+    .hero-copy > :nth-child(5) { animation-delay: 240ms; }
+    .hero-visual { animation: heroIn 0.9s var(--ease-out) 0.15s both; }
+  }
+  @keyframes heroIn { from { opacity: 0; transform: translateY(16px); } }
+  .commit-band { padding-block: clamp(20px, 3vw, 40px); border-bottom: 1px solid rgba(var(--lnA), 0.06); }
+  .commit { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 1px; margin: 0; padding: 0; background: rgba(var(--lnA), 0.08); border: 1px solid rgba(var(--lnA), 0.08); border-radius: 16px; overflow: hidden; }
+  .commit li { background: var(--band); padding: 20px 24px; display: flex; gap: 12px; align-items: center; font-weight: 600; }
+
+  .pains { margin: 0; padding: 0; }
+  .prob .h3 { font-size: clamp(19px, 0.9rem + 0.5vw, 24px); font-weight: 600; }
+  .src { font-size: 14px; }
+
+  .svc { padding: clamp(24px, 3vw, 32px); flex-direction: column; gap: 28px; }
+  .svc-text { display: flex; flex-direction: column; gap: 10px; }
+  .svc-title { font-size: clamp(21px, 1rem + 0.9vw, 27px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; }
+  .row-sb { display: flex; justify-content: space-between; align-items: center; }
+  .bub { padding: 10px 14px; font-size: 14px; max-width: 85%; }
+  .bub.in { align-self: flex-start; border-radius: 14px 14px 14px 4px; background: var(--chip); }
+  .bub.out { align-self: flex-end; border-radius: 14px 14px 4px 14px; background: var(--ok-bg); color: var(--ok-fg); }
+  .conn { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; }
+  .node { padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(var(--lnA), 0.14); }
+  .wire { flex: 1; height: 1px; background: rgba(61, 220, 132, 0.5); min-width: 8px; position: relative; overflow: hidden; }
+  @media (prefers-reduced-motion: no-preference) {
+    .wire::after { content: ""; position: absolute; top: -1px; left: -30%; width: 30%; height: 3px; background: linear-gradient(90deg, transparent, var(--acc)); animation: wire 2.4s linear infinite; }
+    .wire:nth-of-type(4)::after { animation-delay: 0.4s; }
+    .wire:nth-of-type(6)::after { animation-delay: 0.8s; }
+  }
+  @keyframes wire { to { left: 100%; } }
+  @media (max-width: 420px) { .conn .node { font-size: 10px; padding: 6px 7px; } }
+  .st { display: flex; gap: 10px; align-items: center; }
+  .st-n { font-size: 14px; flex: 1; }
+
+  .method-host { display: flex; flex-direction: column; }
+  .method { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); }
+  .method li { padding: 28px 24px 0 0; display: flex; flex-direction: column; gap: 12px; }
+  .step-n { font-size: clamp(40px, 1.6rem + 1.6vw, 52px); }
+  .dimn { color: var(--sched); }
+  :global(:root.light) .dimn { color: #6b727a; }
+
+  .sector { padding: 32px; flex-direction: column; gap: 20px; min-height: 300px; }
+  .sector-chips { margin-top: auto; }
+  .sector-chips .chip { font-size: 10px; padding: 6px 8px; }
+  .more { margin-top: auto; font-weight: 600; }
+
+  .measure { padding: 32px; display: flex; flex-direction: column; gap: 18px; }
+  .big { font-size: clamp(34px, 4vw, 48px); }
+  .inv-btn { margin-top: auto; align-self: flex-start; background: var(--bg); color: var(--fg); }
+  .inv-btn:hover { background: var(--band); color: var(--hi); }
+
+  .guarantees { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-top: 1px solid rgba(var(--lnA), 0.12); }
+  .guarantees li { display: flex; gap: 24px; padding: 20px 0; border-bottom: 1px solid rgba(var(--lnA), 0.08); font-size: 19px; font-weight: 500; line-height: 1.4; }
+  .guarantees .mono { padding-top: 4px; flex: none; }
+
+  .price { padding: 32px; display: flex; flex-direction: column; gap: 14px; }
+  .pr { font-size: clamp(38px, 4vw, 48px); }
+  .pre { font-size: 18px; color: var(--fg2); letter-spacing: 0; font-weight: 600; }
+</style>

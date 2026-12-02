@@ -1,0 +1,200 @@
+---
+import Base from "../../layouts/Base.astro";
+import HeroVisual from "../../components/HeroVisual.astro";
+import PageHero from "../../components/PageHero.astro";
+import LayersFlow from "../../components/LayersFlow.astro";
+import FaqList from "../../components/FaqList.astro";
+import CtaFinal from "../../components/CtaFinal.astro";
+import { CARE_PLANS, SERVICES, sectorBySlug, type Service } from "../../data/site";
+import { breadcrumb, careCatalog, faqPage, graph, service as serviceLd, webPage } from "../../lib/seo";
+
+export function getStaticPaths() {
+  return SERVICES.map((s) => ({ params: { slug: s.slug }, props: { s } }));
+}
+const { s } = Astro.props as { s: Service };
+const path = `/servicios/${s.slug}`;
+const crumbs = [
+  { name: "Inicio", path: "/" },
+  { name: "Servicios", path: "/servicios" },
+  { name: s.name, path },
+];
+const isCare = s.slug === "modira-care";
+const jsonLd = graph(
+  webPage({ path, title: s.title, description: s.description, crumbs }),
+  breadcrumb(path, crumbs),
+  serviceLd({ path, name: s.name, description: s.description, serviceType: s.area }),
+  faqPage(path, s.faqs),
+  ...(isCare ? [careCatalog()] : []),
+);
+const related = SERVICES.filter((o) => o.slug !== s.slug && o.tier === 1).slice(0, 3);
+const sectors = s.sectors.map(sectorBySlug).filter(Boolean);
+---
+
+<Base title={s.title} description={s.description} jsonLd={jsonLd}>
+  <PageHero
+    eyebrow={s.area}
+    title={s.h1}
+    lead={s.lead}
+    crumbs={crumbs}
+    primary={{ href: `/diagnostico?servicio=${s.slug}`, label: "Reservar diagnóstico gratuito" }}
+    secondary={isCare ? { href: "/precios#planes", label: "Ver planes", id: "planes" } : { href: "/recursos/calculadora-de-ahorro", label: "Calcular mi ahorro", id: "calculadora" }}
+  >
+    <p class="promise"><span class="dot on" aria-hidden="true"></span>{s.promise}</p>
+      <HeroVisual
+      slot="visual"
+      label={`Ilustración: flujo de ejemplo, ${s.flowName.toLowerCase()}`}
+      tag="Ejemplo"
+      rows={s.flow.map((f) => ({ dot: f.layer === "persona" ? ("wait" as const) : ("on" as const), text: f.text, meta: f.layer === "ia" ? "IA" : f.layer === "persona" ? "Persona" : "Regla" }))}
+      foot={{ k: "Flujo", v: s.flowName }}
+      chips={[{ dot: "on", text: s.area }, { dot: "wait", text: "Revisión humana" }]}
+    />
+  </PageHero>
+
+  <section class="section" aria-labelledby="problemas">
+    <div class="wrap split">
+      <div class="section-head" data-reveal>
+        <span class="mono eyebrow">Te suena</span>
+        <h2 class="disp h2" id="problemas">Lo que pasa hoy en muchas pymes</h2>
+      </div>
+      <ul class="problems" role="list" data-reveal style="--d:60ms">
+        {s.problems.map((p) => <li><span class="dot wait" aria-hidden="true"></span><span>{p}</span></li>)}
+      </ul>
+    </div>
+  </section>
+
+  {
+    isCare ? (
+      <section class="section section--band" id="planes" aria-labelledby="planes-title">
+        <div class="wrap section-body">
+          <div class="section-head section-head--row" data-reveal>
+            <div>
+              <span class="mono eyebrow">Planes · IVA incluido</span>
+              <h2 class="disp h2" id="planes-title">Tres planes y uno a medida</h2>
+            </div>
+            <a class="link-arrow" href="/precios#comparativa">Ver comparativa completa <span class="arr" aria-hidden="true">→</span></a>
+          </div>
+          <div class="grid grid-3">
+            {CARE_PLANS.map((p, i) => (
+              <article class:list={["card plan", { "card--accent": p.id === "growth" }]} data-reveal style={`--d:${i * 60}ms`}>
+                <span class="mono eyebrow">{p.name} · alcance {p.scope.toLowerCase()}</span>
+                <span class="num price">{p.price} €<span class="per">/mes</span></span>
+                <p class="muted">{p.pitch}</p>
+                <ul role="list" class="bul">{p.bullets.map((b) => <li>{b}</li>)}</ul>
+                <a class="btn btn-g btn-sm" href={`/diagnostico?plan=${p.id}`} data-track="plan_select" data-track-plan={p.id} data-track-location="servicio_care">Elegir {p.name}</a>
+              </article>
+            ))}
+          </div>
+          <p class="muted note">Las horas no consumidas no se acumulan al mes siguiente. Las nuevas automatizaciones o cambios de alcance se presupuestan aparte. ¿Necesitas más? Plan Custom a medida.</p>
+        </div>
+      </section>
+    ) : (
+      <section class="section section--band" aria-labelledby="ejemplos">
+        <div class="wrap section-body">
+          <div class="section-head" data-reveal>
+            <span class="mono eyebrow">Qué automatizamos</span>
+            <h2 class="disp h2" id="ejemplos">Ejemplos concretos</h2>
+          </div>
+          <div class="grid grid-3">
+            {s.examples.map((e, i) => (
+              <article class="card ex" data-reveal style={`--d:${(i % 3) * 50}ms`}>
+                <span class="mono accent">{String(i + 1).padStart(2, "0")}</span>
+                <h3 class="h4">{e.title}</h3>
+                <p class="muted">{e.text}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section" aria-labelledby="como">
+    <div class="wrap section-body">
+      <div class="section-head" data-reveal>
+        <span class="mono eyebrow">Cómo funciona</span>
+        <h2 class="disp h2" id="como">Reglas, IA y una persona donde importa</h2>
+        <p class="lead">Un ejemplo real del tipo de flujo que implantamos. Pulsa cada capa para ver qué parte hace cada una.</p>
+      </div>
+      <div data-reveal style="--d:60ms"><LayersFlow flowName={s.flowName} steps={s.flow} showLayers={false} id={`flujo-${s.slug}`} /></div>
+    </div>
+  </section>
+
+  <section class="section section--band" aria-labelledby="beneficios">
+    <div class="wrap section-body">
+      <div class="section-head" data-reveal>
+        <span class="mono eyebrow">Qué cambia</span>
+        <h2 class="disp h2" id="beneficios">Lo que ganas, y cómo lo medimos</h2>
+      </div>
+      <div class="grid grid-3">
+        {s.benefits.map((b, i) => (
+          <article class="card ex" data-reveal style={`--d:${i * 60}ms`}>
+            <h3 class="disp h3">{b.title}</h3>
+            <p class="muted">{b.how}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {
+    sectors.length > 0 && (
+      <section class="section" aria-labelledby="sectores-rel">
+        <div class="wrap section-body">
+          <div class="section-head" data-reveal>
+            <span class="mono eyebrow">Sectores</span>
+            <h2 class="disp h2" id="sectores-rel">Dónde lo aplicamos más</h2>
+          </div>
+          <div class="grid grid-2">
+            {sectors.map((sec) => (
+              <a class="card ex" href={`/sectores/${sec!.slug}`} data-reveal data-track="sector_click" data-track-sector={sec!.slug}>
+                <span class="mono accent">{sec!.name}</span>
+                <h3 class="h4">{sec!.packageName}</h3>
+                <p class="muted">{sec!.packageText}</p>
+                <span class="link-arrow">Ver sector <span class="arr" aria-hidden="true">→</span></span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <FaqList faqs={s.faqs} title={`Preguntas sobre ${s.name.toLowerCase()}`} />
+
+  <section class="section section--band" aria-labelledby="relacionados">
+    <div class="wrap section-body">
+      <div class="section-head" data-reveal>
+        <span class="mono eyebrow">También te puede interesar</span>
+        <h2 class="disp h3" id="relacionados">Otros servicios</h2>
+      </div>
+      <div class="grid grid-3">
+        {related.map((r) => (
+          <a class="card ex" href={`/servicios/${r.slug}`} data-track="service_click" data-track-service={r.slug} data-track-location="relacionados">
+            <span class="mono eyebrow">{r.area}</span>
+            <span class="h4">{r.name}</span>
+            <span class="link-arrow">Ver <span class="arr" aria-hidden="true">→</span></span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CtaFinal location={`servicio_${s.slug}`} />
+</Base>
+
+<style>
+  .promise { display: flex; gap: 12px; align-items: center; font-weight: 600; font-size: 18px; }
+  .problems { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgba(var(--lnA), 0.12); }
+  .problems li { display: flex; gap: 16px; align-items: baseline; padding: 18px 0; border-bottom: 1px solid rgba(var(--lnA), 0.08); font-size: 18px; font-weight: 500; }
+  .problems .dot { flex: none; transform: translateY(-2px); }
+  .ex { padding: 28px; display: flex; flex-direction: column; gap: 12px; }
+  .ex .link-arrow { margin-top: auto; }
+  .plan { padding: 30px; display: flex; flex-direction: column; gap: 16px; }
+  .plan .btn { margin-top: auto; align-self: flex-start; }
+  .price { font-size: clamp(40px, 4.4vw, 52px); }
+  .per { font-size: 18px; color: var(--fg2); font-weight: 600; letter-spacing: 0; }
+  .bul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 15px; }
+  .bul li { padding-left: 22px; position: relative; }
+  .bul li::before { content: ""; position: absolute; left: 2px; top: 0.6em; width: 8px; height: 8px; border-radius: 50%; background: var(--acc); }
+  .note { font-size: 14.5px; }
+</style>

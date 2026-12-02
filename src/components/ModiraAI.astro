@@ -1,0 +1,300 @@
+---
+import Logo from "./Logo.astro";
+import { LEGAL } from "../data/site";
+
+export const SUGGESTIONS = [
+  "¿Qué podría automatizar en mi empresa?",
+  "¿Cuánto cuesta el mantenimiento Modira Care?",
+  "¿Cómo es el diagnóstico gratuito?",
+];
+---
+
+<!-- Lanzador -->
+<button type="button" class="fab fab--ai" data-ai-launch aria-controls="modira-ai" aria-expanded="false" aria-label="Abrir Modira AI, asistente de inteligencia artificial">
+  <span class="fab-ic" aria-hidden="true"><Logo size={22} wordmark={false} /></span>
+  <span class="fab-ic fab-ic--x" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></span>
+  <span class="fab-dot dot on" aria-hidden="true"></span>
+  <span class="fab-tip" aria-hidden="true">Modira AI · Pregunta lo que quieras</span>
+</button>
+
+<!-- Panel de conversación -->
+<section id="modira-ai" class="ai" role="dialog" aria-modal="false" aria-labelledby="ai-title" hidden data-ai-panel>
+  <header class="ai-head">
+    <div class="ai-id">
+      <span class="ai-mark" aria-hidden="true"><Logo size={18} wordmark={false} /></span>
+      <div class="stack" style="gap:2px">
+        <h2 id="ai-title" class="ai-title">Modira AI</h2>
+        <span class="mono ai-state" data-ai-state><span class="dot on" aria-hidden="true"></span> Asistente de IA · responde al momento</span>
+      </div>
+    </div>
+    <div class="ai-head-actions">
+      <button type="button" class="ai-icon" data-ai-reset aria-label="Nueva conversación" title="Nueva conversación">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>
+      </button>
+      <button type="button" class="ai-icon" data-ai-close aria-label="Cerrar Modira AI">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="ai-log" data-ai-log aria-live="polite" aria-relevant="additions" tabindex="0" aria-label="Conversación">
+    <div class="ai-intro" data-ai-intro>
+      <p class="ai-hello">Hola. Soy el asistente de IA de MODIRA. Te ayudo a entender qué se puede automatizar en tu empresa, cómo trabajamos y cuánto cuesta el mantenimiento.</p>
+      <ul class="ai-sugg" role="list">
+        {SUGGESTIONS.map((s) => <li><button type="button" class="ai-chip" data-ai-suggest>{s}</button></li>)}
+      </ul>
+    </div>
+  </div>
+
+  <div class="ai-handoff" data-ai-handoff hidden>
+    <a class="btn btn-p btn-sm" href="/diagnostico" data-track="ai_chat_lead_cta" data-track-cta-location="chat">Reservar diagnóstico gratuito</a>
+    <a class="btn btn-g btn-sm" href="mailto:info@modira.es">Hablar con una persona</a>
+  </div>
+
+  <form class="ai-form" data-ai-form>
+    <label for="ai-input" class="sr-only">Escribe tu pregunta</label>
+    <textarea id="ai-input" class="ai-input" rows="1" maxlength="2000" placeholder="Escribe tu pregunta…" data-ai-input autocomplete="off"></textarea>
+    <button type="submit" class="ai-send" data-ai-send aria-label="Enviar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+    </button>
+  </form>
+  <p class="ai-legal">
+    Respuestas generadas por IA: pueden contener errores. No compartas datos personales sensibles. Guardamos la conversación para atenderte.
+    <a href={LEGAL.ia}>Uso de IA</a> · <a href={LEGAL.privacidad}>Privacidad</a>
+  </p>
+</section>
+
+<style>
+  /* Símbolo flotante constante, abajo a la derecha. Los estilos compartidos
+     de .fab (posición, tamaño, foco, tooltip) están en global.css. */
+  .fab--ai { right: var(--fab-right); }
+  .fab--ai .fab-ic--x { display: none; }
+  .fab--ai[aria-expanded="true"] .fab-ic:not(.fab-ic--x) { display: none; }
+  .fab--ai[aria-expanded="true"] .fab-ic--x { display: grid; }
+  .fab--ai[aria-expanded="true"] .fab-dot, .fab--ai[aria-expanded="true"] .fab-tip { display: none; }
+  .fab-dot { position: absolute; top: 6px; right: 6px; width: 10px; height: 10px; box-shadow: 0 0 0 2px var(--surface); }
+
+  .ai {
+    position: fixed; z-index: 55; right: var(--fab-right);
+    /* Encima del símbolo flotante, que sigue visible para cerrar. */
+    bottom: calc(var(--fab-bottom) + var(--fab) + 12px);
+    width: min(420px, calc(100vw - 24px)); height: min(640px, calc(100dvh - var(--fab-bottom) - var(--fab) - 28px));
+    display: flex; flex-direction: column; overflow: hidden;
+    background: var(--surface); color: var(--fg); border: 1px solid rgba(var(--lnA), 0.12);
+    border-radius: var(--r-xl); box-shadow: var(--pop-shadow);
+    transform-origin: bottom right;
+  }
+  .ai[hidden] { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ai:not([hidden]) { animation: aiIn 0.28s var(--ease-out); }
+  }
+  @keyframes aiIn { from { opacity: 0; transform: translateY(10px) scale(0.97); } }
+  @media (max-width: 560px) {
+    .ai { inset: 0; width: 100%; height: 100dvh; border-radius: 0; border: 0; }
+  }
+  .ai-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 14px 14px 18px; border-bottom: 1px solid rgba(var(--lnA), 0.08); background: var(--band); }
+  .ai-id { display: flex; gap: 12px; align-items: center; }
+  .ai-mark { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: var(--metal); color: var(--m-fg); border: 1px solid rgba(var(--lnA), 0.16); flex: none; }
+  .ai-title { font-family: var(--font-disp); font-size: 17px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+  .ai-state { color: var(--fg3); font-size: 10.5px; display: inline-flex; align-items: center; gap: 7px; }
+  .ai-state .dot { width: 6px; height: 6px; }
+  .ai-head-actions { display: flex; gap: 6px; }
+  .ai-icon { width: 44px; height: 44px; border-radius: 50%; border: 1px solid transparent; background: transparent; color: var(--fg2b); display: grid; place-items: center; cursor: pointer; }
+  .ai-icon:hover { border-color: rgba(var(--lnA), 0.16); color: var(--hi); }
+
+  .ai-log { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 18px; display: flex; flex-direction: column; gap: 14px; scroll-behavior: smooth; }
+  .ai-log:focus-visible { outline-offset: -3px; }
+  .ai-hello { font-size: 15px; color: var(--fg2b); }
+  .ai-intro { display: flex; flex-direction: column; gap: 14px; }
+  .ai-sugg { display: flex; flex-direction: column; gap: 8px; padding: 0; margin: 0; list-style: none; }
+  .ai-chip {
+    width: 100%; text-align: left; padding: 11px 14px; min-height: 44px; border-radius: 14px; cursor: pointer;
+    border: 1px solid rgba(var(--lnA), 0.12); background: var(--bg); color: var(--fg); font-size: 14px; line-height: 1.4;
+    transition: border-color var(--dur-2) var(--ease-out), transform var(--dur-1) var(--ease-out);
+  }
+  .ai-chip:hover { border-color: color-mix(in srgb, var(--acc) 55%, transparent); }
+  .ai-chip:active { transform: scale(0.98); }
+
+  :global(.ai-msg) { max-width: 88%; padding: 10px 14px; font-size: 15px; line-height: 1.55; overflow-wrap: anywhere; }
+  :global(.ai-msg.user) { align-self: flex-end; background: var(--ok-bg); color: var(--ok-fg); border-radius: 16px 16px 4px 16px; white-space: pre-wrap; }
+  :global(.ai-msg.assistant) { align-self: flex-start; background: var(--chip); border-radius: 16px 16px 16px 4px; }
+  :global(.ai-msg.error) { align-self: stretch; max-width: none; background: var(--wait-bg); border: 1px solid color-mix(in srgb, var(--wait) 40%, transparent); border-radius: 14px; color: var(--fg); }
+  :global(.ai-msg p + p), :global(.ai-msg ul), :global(.ai-msg ol) { margin-top: 8px; }
+  :global(.ai-msg ul), :global(.ai-msg ol) { padding-left: 20px; }
+  :global(.ai-msg li + li) { margin-top: 4px; }
+  :global(.ai-msg a) { color: var(--acc-t); }
+  :global(.ai-who) { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--fg3); margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+  :global(.ai-typing) { align-self: flex-start; display: inline-flex; gap: 6px; padding: 14px 16px; border-radius: 16px 16px 16px 4px; background: var(--chip); }
+  :global(.ai-typing .dot) { animation: typing 1.2s var(--ease-in-out) infinite; }
+  :global(.ai-typing .dot:nth-child(2)) { animation-delay: 0.15s; }
+  :global(.ai-typing .dot:nth-child(3)) { animation-delay: 0.3s; }
+  @keyframes typing { 0%, 60%, 100% { opacity: 0.35; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
+
+  .ai-handoff { display: flex; gap: 8px; padding: 0 18px 12px; flex-wrap: wrap; }
+  .ai-handoff[hidden] { display: none; }
+  .ai-handoff .btn { flex: 1 1 auto; }
+  .ai-form { display: flex; gap: 8px; align-items: flex-end; padding: 12px 14px; border-top: 1px solid rgba(var(--lnA), 0.08); }
+  .ai-input {
+    flex: 1; min-width: 0; resize: none; max-height: 140px; min-height: 48px; padding: 13px 14px; border-radius: 14px;
+    border: 1px solid rgba(var(--lnA), 0.22); background: var(--bg); color: var(--fg); font-size: 16px; line-height: 1.4;
+  }
+  .ai-input:focus-visible { outline: none; border-color: var(--acc-t); box-shadow: 0 0 0 3px color-mix(in srgb, var(--acc) 28%, transparent); }
+  .ai-send { width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--cta); color: var(--cta-ink); display: grid; place-items: center; cursor: pointer; flex: none; transition: transform var(--dur-1) var(--ease-out), background-color var(--dur-2) var(--ease-out); }
+  .ai-send:hover { background: var(--cta-h); }
+  .ai-send:active { transform: scale(0.94); }
+  .ai-send[aria-busy="true"] { background: var(--chip); color: var(--fg3); }
+  .ai-legal { font-size: 11.5px; line-height: 1.45; color: var(--fg3); padding: 0 16px 14px; }
+  .ai-legal a { color: var(--fg2b); }
+</style>
+
+<script>
+  import { MAX_INPUT, ask, loadHistory, renderText, resetSession, saveHistory, type ChatMessage } from "../lib/modiraAi";
+  import { track } from "../lib/analytics";
+
+  const panel = document.querySelector<HTMLElement>("[data-ai-panel]")!;
+  const launch = document.querySelector<HTMLButtonElement>("[data-ai-launch]")!;
+  const log = panel.querySelector<HTMLElement>("[data-ai-log]")!;
+  const intro = panel.querySelector<HTMLElement>("[data-ai-intro]")!;
+  const form = panel.querySelector<HTMLFormElement>("[data-ai-form]")!;
+  const input = panel.querySelector<HTMLTextAreaElement>("[data-ai-input]")!;
+  const send = panel.querySelector<HTMLButtonElement>("[data-ai-send]")!;
+  const handoff = panel.querySelector<HTMLElement>("[data-ai-handoff]")!;
+
+  let history: ChatMessage[] = loadHistory();
+  let busy = false;
+  let lastOpener: HTMLElement | null = null;
+
+  const bubble = (role: "user" | "assistant" | "error", content: string) => {
+    const el = document.createElement("div");
+    el.className = `ai-msg ${role}`;
+    if (role === "user") {
+      el.textContent = content;
+    } else {
+      const who = role === "assistant" ? '<span class="ai-who"><span class="dot on" aria-hidden="true"></span>Modira AI · IA</span>' : '<span class="ai-who"><span class="dot wait" aria-hidden="true"></span>Aviso</span>';
+      el.innerHTML = who + renderText(content);
+    }
+    log.appendChild(el);
+    log.scrollTop = log.scrollHeight;
+    return el;
+  };
+
+  const renderAll = () => {
+    log.querySelectorAll(".ai-msg, .ai-typing").forEach((n) => n.remove());
+    intro.hidden = history.length > 0;
+    for (const m of history) bubble(m.role, m.content);
+    handoff.hidden = history.filter((m) => m.role === "assistant").length < 1;
+  };
+
+  const open = (from?: HTMLElement | null) => {
+    lastOpener = from ?? launch;
+    panel.hidden = false;
+    launch.setAttribute("aria-expanded", "true");
+    launch.setAttribute("aria-label", "Cerrar Modira AI");
+    renderAll();
+    track("ai_chat_open", { location: from?.dataset.aiFrom ?? "launcher" });
+    requestAnimationFrame(() => input.focus());
+  };
+  const close = () => {
+    panel.hidden = true;
+    launch.setAttribute("aria-expanded", "false");
+    launch.setAttribute("aria-label", "Abrir Modira AI, asistente de inteligencia artificial");
+    (lastOpener ?? launch).focus();
+  };
+
+  const autosize = () => {
+    input.style.height = "auto";
+    input.style.height = `${Math.min(input.scrollHeight, 140)}px`;
+  };
+
+  const submit = async (text: string, via: "input" | "suggestion" | "inline") => {
+    const content = text.trim().slice(0, MAX_INPUT);
+    if (!content || busy) return;
+    busy = true;
+    send.setAttribute("aria-busy", "true");
+    intro.hidden = true;
+    const first = history.length === 0;
+    history.push({ role: "user", content });
+    saveHistory(history);
+    bubble("user", content);
+    input.value = "";
+    autosize();
+    if (first) track("ai_chat_start", { via });
+    track("ai_message_sent", { turn: history.filter((m) => m.role === "user").length, via });
+
+    const typing = document.createElement("div");
+    typing.className = "ai-typing";
+    typing.setAttribute("role", "status");
+    typing.innerHTML = '<span class="dot on"></span><span class="dot wait"></span><span class="dot sched"></span><span class="sr-only">Modira AI está escribiendo</span>';
+    log.appendChild(typing);
+    log.scrollTop = log.scrollHeight;
+
+    const res = await ask(history);
+    typing.remove();
+    if (res.ok) {
+      history.push({ role: "assistant", content: res.text });
+      saveHistory(history);
+      bubble("assistant", res.text);
+      handoff.hidden = false;
+    } else {
+      // El mensaje fallido no se queda en el historial: se puede reintentar.
+      history.pop();
+      saveHistory(history);
+      bubble("error", res.message);
+      handoff.hidden = false;
+      input.value = content;
+      autosize();
+      track("ai_chat_error", { status: res.status });
+    }
+    busy = false;
+    send.removeAttribute("aria-busy");
+    input.focus();
+  };
+
+  // El símbolo flotante abre y cierra el asistente.
+  launch.addEventListener("click", () => (panel.hidden ? open(launch) : close()));
+  panel.querySelector("[data-ai-close]")!.addEventListener("click", close);
+  panel.querySelector("[data-ai-reset]")!.addEventListener("click", () => {
+    resetSession();
+    history = [];
+    renderAll();
+    handoff.hidden = true;
+    input.focus();
+    track("ai_chat_reset");
+  });
+  panel.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { e.stopPropagation(); close(); }
+  });
+  form.addEventListener("submit", (e) => { e.preventDefault(); submit(input.value, "input"); });
+  input.addEventListener("input", autosize);
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); submit(input.value, "input"); }
+  });
+  panel.querySelectorAll<HTMLButtonElement>("[data-ai-suggest]").forEach((b) =>
+    b.addEventListener("click", () => {
+      track("ai_suggestion_click", { suggestion: b.textContent?.trim().slice(0, 60) });
+      submit(b.textContent ?? "", "suggestion");
+    }),
+  );
+
+  // API para las secciones de consulta integradas en las páginas.
+  document.addEventListener("click", (e) => {
+    const t = (e.target as Element | null)?.closest<HTMLElement>("[data-ai-open]");
+    if (!t) return;
+    e.preventDefault();
+    open(t);
+    const q = t.dataset.aiAsk;
+    if (q) submit(q, "inline");
+  });
+  document.querySelectorAll<HTMLFormElement>("[data-ai-inline]").forEach((f) =>
+    f.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const field = f.querySelector<HTMLTextAreaElement | HTMLInputElement>("[name=q]");
+      const q = field?.value.trim();
+      open(f);
+      if (q) {
+        submit(q, "inline");
+        if (field) field.value = "";
+      }
+    }),
+  );
+</script>

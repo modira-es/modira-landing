@@ -1,0 +1,75 @@
+---
+/**
+ * Sección de consulta con Modira AI integrada en la página (no solo el
+ * botón flotante). Abre el mismo panel y la misma conversación.
+ */
+import { LEGAL } from "../data/site";
+interface Props {
+  title?: string;
+  lead?: string;
+  prompts?: string[];
+  band?: boolean;
+}
+const {
+  title = "Pregúntale a Modira AI qué podrías automatizar",
+  lead = "Describe una tarea de tu día a día y el asistente te explica cómo se podría automatizar, qué parte haría la IA y qué seguiría decidiendo una persona. Es, en sí mismo, una automatización de MODIRA.",
+  prompts = [
+    "Recibimos facturas en PDF por correo y las pasamos a mano a la contabilidad. ¿Se puede automatizar?",
+    "Somos una empresa de mantenimiento: los avisos llegan por WhatsApp y se pierden.",
+    "¿Qué incluye el plan Growth de Modira Care?",
+  ],
+  band = false,
+} = Astro.props;
+---
+
+<section class:list={["section", { "section--band": band }]} aria-labelledby="ai-consult-title" id="consulta-ia">
+  <div class="wrap aic">
+    <div class="section-head" data-reveal>
+      <span class="mono eyebrow"><span class="dot on" aria-hidden="true"></span>&nbsp; Modira AI · Asistente de IA</span>
+      <h2 class="disp h2" id="ai-consult-title">{title}</h2>
+      <p class="lead">{lead}</p>
+    </div>
+
+    <div class="card console" data-reveal style="--d:80ms">
+      <div class="console-head" aria-hidden="true">
+        <span class="lights"><span class="dot on"></span><span class="dot wait"></span><span class="dot sched"></span></span>
+        <span class="mono eyebrow">Consulta</span>
+      </div>
+      <form class="console-form" data-ai-inline data-ai-from="inline_section">
+        <label for="aic-q" class="field-label">Tu pregunta</label>
+        <textarea id="aic-q" name="q" class="input" rows="3" maxlength="2000" placeholder="Ejemplo: cada lunes montamos a mano un informe de ventas en Excel…"></textarea>
+        <div class="console-actions">
+          <button class="btn btn-p" type="submit" data-track="cta_click" data-track-cta-id="ai_consult" data-track-cta-location="ai_section">Preguntar a Modira AI</button>
+        </div>
+      </form>
+      <div class="stack" style="gap:8px">
+        <span class="mono eyebrow">O empieza por una de estas</span>
+        <ul class="prompts" role="list">
+          {prompts.map((p) => <li><button type="button" class="prompt" data-ai-open data-ai-from="inline_prompt" data-ai-ask={p}>{p}</button></li>)}
+        </ul>
+      </div>
+      <p class="fine">Asistente de IA: puede equivocarse y no sustituye al diagnóstico con una persona. No compartas datos sensibles. <a href={LEGAL.ia}>Cómo usamos la IA</a>.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .aic { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); gap: var(--s14); align-items: center; }
+  .console { padding: clamp(20px, 3vw, 28px); display: flex; flex-direction: column; gap: 18px; }
+  .console-head { display: flex; justify-content: space-between; align-items: center; }
+  .lights { display: inline-flex; gap: 6px; padding: 8px 10px; border-radius: 10px; background: var(--chip); }
+  .console-form { display: flex; flex-direction: column; gap: 10px; }
+  .field-label { font-size: 14px; font-weight: 600; }
+  .console-form textarea { min-block-size: 96px; }
+  .console-actions { display: flex; justify-content: flex-end; }
+  @media (max-width: 480px) { .console-actions .btn { width: 100%; } }
+  .prompts { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; }
+  .prompt {
+    width: 100%; text-align: left; padding: 12px 14px; min-height: 44px; border-radius: 14px; cursor: pointer;
+    border: 1px solid rgba(var(--lnA), 0.12); background: var(--bg); color: var(--fg2b); font-size: 14.5px; line-height: 1.45;
+    transition: border-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out);
+  }
+  .prompt:hover { border-color: color-mix(in srgb, var(--acc) 55%, transparent); color: var(--fg); }
+  .fine { font-size: 12.5px; color: var(--fg3); line-height: 1.5; }
+  .fine a { color: var(--fg2b); }
+</style>

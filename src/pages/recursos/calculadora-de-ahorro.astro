@@ -1,0 +1,141 @@
+---
+import Base from "../../layouts/Base.astro";
+import HeroVisual from "../../components/HeroVisual.astro";
+import PageHero from "../../components/PageHero.astro";
+import CtaFinal from "../../components/CtaFinal.astro";
+import { breadcrumb, graph, webPage } from "../../lib/seo";
+
+const title = "Calculadora de ahorro por automatización | MODIRA";
+const description =
+  "Calcula cuántas horas y euros al mes cuesta una tarea repetitiva en tu empresa y cuánto podrías recuperar automatizándola. Fórmula a la vista.";
+const crumbs = [
+  { name: "Inicio", path: "/" },
+  { name: "Calculadora de ahorro", path: "/recursos/calculadora-de-ahorro" },
+];
+const app = {
+  "@type": "WebApplication",
+  name: "Calculadora de ahorro por automatización",
+  applicationCategory: "BusinessApplication",
+  operatingSystem: "Web",
+  offers: { "@type": "Offer", price: 0, priceCurrency: "EUR" },
+  url: "https://www.modira.es/recursos/calculadora-de-ahorro",
+};
+const jsonLd = graph(webPage({ path: "/recursos/calculadora-de-ahorro", title, description, crumbs }), breadcrumb("/recursos/calculadora-de-ahorro", crumbs), app);
+---
+
+<Base title={title} description={description} jsonLd={jsonLd}>
+  <PageHero
+    eyebrow="Herramienta gratuita"
+    title="¿Cuánto te cuesta hacerlo a mano?"
+    lead="Tres datos y una fórmula a la vista. Es una estimación orientativa: en el diagnóstico la afinamos con tu caso real."
+    crumbs={crumbs}
+  >
+    <HeroVisual
+      slot="visual"
+      label="Ilustración: ejemplo de cálculo, 10 horas a la semana por 3 personas son unas 78 horas al mes recuperables"
+      tag="Ejemplo"
+      big="≈ 78 h"
+      bigNote="Al mes · ejemplo de cálculo"
+      rows={[
+        { dot: "sched", text: "10 h a la semana", meta: "Tarea" },
+        { dot: "sched", text: "3 personas", meta: "Equipo" },
+        { dot: "on", text: "60 % automatizable", meta: "Estimación" },
+      ]}
+      chips={[{ dot: "on", text: "Fórmula a la vista" }, { dot: "wait", text: "Se afina en el diagnóstico" }]}
+    />
+  </PageHero>
+
+  <section class="section" aria-labelledby="calc-title">
+    <div class="wrap calc" data-calc>
+      <form class="card calc-in" novalidate>
+        <h2 class="h4" id="calc-title">Tus datos</h2>
+        <div class="field">
+          <label for="c-horas">Horas a la semana que dedica una persona a la tarea</label>
+          <input class="input" id="c-horas" name="horas" type="number" inputmode="decimal" min="0.5" max="60" step="0.5" value="5" required />
+        </div>
+        <div class="field">
+          <label for="c-personas">Personas que la hacen</label>
+          <input class="input" id="c-personas" name="personas" type="number" inputmode="numeric" min="1" max="200" step="1" value="2" required />
+        </div>
+        <div class="field">
+          <label for="c-coste">Coste por hora de esas personas (€)</label>
+          <input class="input" id="c-coste" name="coste" type="number" inputmode="decimal" min="5" max="200" step="1" value="20" required aria-describedby="c-coste-h" />
+          <span class="hint" id="c-coste-h">Salario bruto más cotizaciones, dividido entre las horas trabajadas. Si no lo sabes, deja 20 €.</span>
+        </div>
+        <div class="field">
+          <label for="c-pct">Parte de la tarea que se podría automatizar: <output id="c-pct-out" for="c-pct">60 %</output></label>
+          <input class="range" id="c-pct" name="pct" type="range" min="10" max="90" step="5" value="60" aria-describedby="c-pct-h" />
+          <span class="hint" id="c-pct-h">Casi nunca es el 100 %: siempre queda algo que revisa o decide una persona.</span>
+        </div>
+      </form>
+
+      <div class="card calc-out" aria-live="polite">
+        <span class="mono eyebrow">Estimación</span>
+        <div class="res">
+          <div><span class="num big accent" data-out="horas">0</span><span class="unit">horas al mes que podrías recuperar</span></div>
+          <div><span class="num big" data-out="euros">0 €</span><span class="unit">al mes en tiempo de tu equipo</span></div>
+          <div><span class="num mid" data-out="anual">0 €</span><span class="unit">al año</span></div>
+        </div>
+        <details class="formula">
+          <summary class="mono">Ver la fórmula</summary>
+          <p data-out="formula"></p>
+          <p class="muted">Usamos 4,33 semanas por mes. No incluye el coste de implantación ni del mantenimiento: eso lo verás en la propuesta, con precio cerrado.</p>
+        </details>
+        <a class="btn btn-p" href="/diagnostico" data-track="cta_click" data-track-cta-id="diagnostico" data-track-cta-location="calculadora">Afinar el cálculo en el diagnóstico</a>
+      </div>
+    </div>
+  </section>
+
+  <CtaFinal location="calculadora" withForm={false} alt={{ href: "/precios", label: "Ver precios" }} />
+</Base>
+
+<style>
+  .calc { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr)); gap: var(--s6, 24px); align-items: start; }
+  .calc-in, .calc-out { padding: clamp(24px, 3vw, 32px); display: flex; flex-direction: column; gap: 20px; }
+  .range { inline-size: 100%; accent-color: var(--acc); min-block-size: 44px; }
+  output { color: var(--acc-t); font-family: var(--font-mono); }
+  .res { display: flex; flex-direction: column; gap: 22px; }
+  .res > div { display: flex; flex-direction: column; gap: 6px; }
+  .big { font-size: clamp(44px, 6vw, 72px); }
+  .mid { font-size: clamp(28px, 3.6vw, 40px); }
+  .unit { color: var(--fg2b); }
+  .formula summary { cursor: pointer; color: var(--fg2b); min-height: 32px; display: flex; align-items: center; }
+  .formula p { margin-top: 10px; font-size: 14.5px; }
+  @media (min-width: 900px) { .calc-out { position: sticky; top: 96px; } }
+</style>
+
+<script>
+  import { track } from "../../lib/analytics";
+  const root = document.querySelector<HTMLElement>("[data-calc]");
+  if (root) {
+    const form = root.querySelector("form")!;
+    const q = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
+    const out = (k: string) => root.querySelector<HTMLElement>(`[data-out="${k}"]`)!;
+    const eur = (n: number) => n.toLocaleString("es-ES", { maximumFractionDigits: 0 }) + " €";
+    const num = (el: HTMLInputElement, min: number, max: number) => {
+      const v = parseFloat(el.value.replace(",", "."));
+      return Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : min;
+    };
+    let tracked = false;
+    let timer = 0;
+    const calc = () => {
+      const h = num(q("horas"), 0, 60), p = num(q("personas"), 1, 200), c = num(q("coste"), 0, 200), pct = num(q("pct"), 10, 90);
+      document.getElementById("c-pct-out")!.textContent = `${pct} %`;
+      const horasMes = h * p * 4.33 * (pct / 100);
+      const euros = horasMes * c;
+      out("horas").textContent = horasMes.toLocaleString("es-ES", { maximumFractionDigits: 0 });
+      out("euros").textContent = eur(euros);
+      out("anual").textContent = eur(euros * 12);
+      out("formula").textContent = `${h} h/semana × ${p} personas × 4,33 semanas × ${pct} % = ${horasMes.toLocaleString("es-ES", { maximumFractionDigits: 1 })} h/mes. × ${c} €/h = ${eur(euros)} al mes.`;
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (!tracked) { tracked = true; track("calculator_complete", { hours_month_bucket: horasMes < 20 ? "<20" : horasMes < 80 ? "20-80" : "80+" }); }
+      }, 2500);
+    };
+    form.addEventListener("input", calc);
+    form.addEventListener("submit", (e) => e.preventDefault());
+    // Primer cálculo sin contar como "completado".
+    calc();
+    clearTimeout(timer);
+  }
+</script>

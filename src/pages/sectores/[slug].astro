@@ -1,0 +1,110 @@
+---
+import Base from "../../layouts/Base.astro";
+import HeroVisual from "../../components/HeroVisual.astro";
+import PageHero from "../../components/PageHero.astro";
+import FaqList from "../../components/FaqList.astro";
+import CtaFinal from "../../components/CtaFinal.astro";
+import { SECTORS, serviceBySlug, type Sector } from "../../data/site";
+import { breadcrumb, faqPage, graph, service as serviceLd, webPage } from "../../lib/seo";
+
+export function getStaticPaths() {
+  return SECTORS.map((s) => ({ params: { slug: s.slug }, props: { s } }));
+}
+const { s } = Astro.props as { s: Sector };
+const path = `/sectores/${s.slug}`;
+const crumbs = [
+  { name: "Inicio", path: "/" },
+  { name: "Sectores", path: "/sectores" },
+  { name: s.name, path },
+];
+const jsonLd = graph(
+  webPage({ path, title: s.title, description: s.description, crumbs }),
+  breadcrumb(path, crumbs),
+  serviceLd({ path, name: s.packageName, description: s.packageText, serviceType: "Automatización de procesos", audience: s.name }),
+  faqPage(path, s.faqs),
+);
+const services = s.services.map(serviceBySlug).filter(Boolean);
+---
+
+<Base title={s.title} description={s.description} jsonLd={jsonLd}>
+  <PageHero eyebrow={s.name} title={s.h1} lead={s.lead} crumbs={crumbs} primary={{ href: `/diagnostico?sector=${s.slug}`, label: "Reservar diagnóstico gratuito" }} >
+    <HeroVisual
+      slot="visual"
+      label={`Ilustración: circuito automatizado de ejemplo para ${s.name.toLowerCase()}`}
+      tag="Ejemplo"
+      rows={s.flow.map((f, i) => ({ dot: i === s.flow.length - 1 ? ("sched" as const) : ("on" as const), text: f, meta: String(i + 1).padStart(2, "0") }))}
+      foot={{ k: "Paquete", v: s.packageName }}
+      chips={[{ dot: "on", text: "Conectado a tus herramientas" }, { dot: "wait", text: "Una persona revisa lo importante" }]}
+    />
+  </PageHero>
+
+  <section class="section" aria-labelledby="dia">
+    <div class="wrap split">
+      <div class="section-head" data-reveal>
+        <span class="mono eyebrow">Un día cualquiera</span>
+        <h2 class="disp h2" id="dia">Lo que hoy se hace a mano</h2>
+      </div>
+      <ul class="day" role="list" data-reveal style="--d:60ms">
+        {s.day.map((d) => <li><span class="dot wait" aria-hidden="true"></span><span>{d}</span></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--band" aria-labelledby="paquete">
+    <div class="wrap section-body">
+      <div class="section-head" data-reveal>
+        <span class="mono eyebrow">Paquete del sector</span>
+        <h2 class="disp h2" id="paquete">{s.packageName}</h2>
+        <p class="lead">{s.packageText}</p>
+      </div>
+      <ol class="flow" role="list" data-reveal style="--d:60ms" aria-label="Circuito automatizado">
+        {s.flow.map((f, i) => (
+          <li>
+            <span class="mono eyebrow">{String(i + 1).padStart(2, "0")}</span>
+            <span class="h4">{f}</span>
+          </li>
+        ))}
+      </ol>
+      <div class="grid grid-3">
+        {s.automations.map((a, i) => (
+          <article class="card ex" data-reveal style={`--d:${(i % 3) * 50}ms`}>
+            <h3 class="h4">{a.title}</h3>
+            <p class="muted">{a.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="servicios-rel">
+    <div class="wrap section-body">
+      <div class="section-head" data-reveal>
+        <span class="mono eyebrow">Servicios que usamos</span>
+        <h2 class="disp h2" id="servicios-rel">Cómo lo construimos</h2>
+      </div>
+      <div class="grid grid-2">
+        {services.map((sv) => (
+          <a class="card ex" href={`/servicios/${sv!.slug}`} data-track="service_click" data-track-service={sv!.slug} data-track-location={`sector_${s.slug}`}>
+            <span class="mono accent">{sv!.area}</span>
+            <h3 class="h4">{sv!.name}</h3>
+            <p class="muted">{sv!.promise}</p>
+          </a>
+        ))}
+      </div>
+      <p class="muted">Todo se mantiene con <a href="/servicios/modira-care">Modira Care</a>, desde 149 €/mes IVA incluido.</p>
+    </div>
+  </section>
+
+  <FaqList faqs={s.faqs} title={`Preguntas de ${s.name.toLowerCase()}`} />
+
+  <CtaFinal location={`sector_${s.slug}`} />
+</Base>
+
+<style>
+  .day { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgba(var(--lnA), 0.12); }
+  .day li { display: flex; gap: 16px; align-items: baseline; padding: 18px 0; border-bottom: 1px solid rgba(var(--lnA), 0.08); font-size: 18px; font-weight: 500; }
+  .day .dot { flex: none; transform: translateY(-2px); }
+  .flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); gap: 1px; background: rgba(var(--lnA), 0.1); border: 1px solid rgba(var(--lnA), 0.1); border-radius: var(--r-md); overflow: hidden; }
+  .flow li { background: var(--bg); padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+  .ex { padding: 28px; display: flex; flex-direction: column; gap: 12px; }
+</style>

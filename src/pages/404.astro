@@ -1,0 +1,36 @@
+---
+import Base from "../layouts/Base.astro";
+const title = "Página no encontrada | MODIRA";
+const description = "La página que buscas no existe o ha cambiado de dirección.";
+---
+
+<Base title={title} description={description} noindex>
+  <section class="hero-bg hero-full nf" aria-labelledby="nf-title">
+    <div class="wrap nf-in">
+      <div class="status-pill"><span class="dot wait" aria-hidden="true"></span><span class="mono" style="color:var(--fg2b)">Error 404 · Revisión humana necesaria</span></div>
+      <h1 class="disp h1-sm" id="nf-title">Esta página no existe (o ha cambiado de sitio)</h1>
+      <p class="lead">Hemos renovado la web y algunas direcciones han cambiado. Prueba con una de estas:</p>
+      <ul class="links" role="list">
+        <li><a class="card l" href="/"><span class="h4">Inicio</span><span class="arr" aria-hidden="true">→</span></a></li>
+        <li><a class="card l" href="/servicios"><span class="h4">Servicios</span><span class="arr" aria-hidden="true">→</span></a></li>
+        <li><a class="card l" href="/precios"><span class="h4">Precios</span><span class="arr" aria-hidden="true">→</span></a></li>
+        <li><a class="card l" href="/diagnostico"><span class="h4">Diagnóstico gratuito</span><span class="arr" aria-hidden="true">→</span></a></li>
+      </ul>
+      <p class="muted">¿Buscabas algo concreto? <button type="button" class="linkbtn" data-ai-open data-ai-from="404">Pregúntale a Modira AI</button> o escríbenos a <a href="mailto:info@modira.es">info@modira.es</a>.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf-in { display: flex; flex-direction: column; gap: clamp(14px, 2.6svh, 24px); max-width: 860px; }
+  .links { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 12px; }
+  .l { min-block-size: 44px; padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; }
+  .arr { color: var(--acc-t); }
+  .linkbtn { background: none; border: 0; padding: 0; font: inherit; color: var(--acc-t); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  @media (max-width: 599px) { .links { grid-template-columns: 1fr 1fr; gap: 8px; } .l { padding: 14px 16px; } .l .h4 { font-size: 15px; } }
+</style>
+
+<script>
+  import { track } from "../lib/analytics";
+  track("page_not_found", { path: location.pathname.slice(0, 100) });
+</script>

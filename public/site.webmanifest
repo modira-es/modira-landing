@@ -1,0 +1,14 @@
+{
+  "name": "MODIRA",
+  "short_name": "MODIRA",
+  "description": "Automatización de procesos con IA para pymes. Implantación y mantenimiento.",
+  "lang": "es-ES",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#0A0C0F",
+  "theme_color": "#0A0C0F",
+  "icons": [
+    { "src": "/favicon.svg", "type": "image/svg+xml", "sizes": "any" },
+    { "src": "/brand/apple-touch-icon.png", "type": "image/png", "sizes": "180x180" }
+  ]
+}

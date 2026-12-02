@@ -1,0 +1,71 @@
+---
+import Base from "../layouts/Base.astro";
+import HeroVisual from "../components/HeroVisual.astro";
+import PageHero from "../components/PageHero.astro";
+import AiConsult from "../components/AiConsult.astro";
+import { CLIENT_PORTAL_URL, SITE } from "../data/site";
+import { breadcrumb, graph, webPage } from "../lib/seo";
+
+const title = "Contacto | MODIRA";
+const description = "Habla con MODIRA: diagnóstico gratuito, correo info@modira.es, asistente Modira AI y área de clientes.";
+const crumbs = [
+  { name: "Inicio", path: "/" },
+  { name: "Contacto", path: "/contacto" },
+];
+const jsonLd = graph(webPage({ path: "/contacto", title, description, type: "ContactPage", crumbs }), breadcrumb("/contacto", crumbs));
+---
+
+<Base title={title} description={description} jsonLd={jsonLd}>
+  <PageHero eyebrow="Contacto" title="Hablemos" lead="Elige la vía que mejor te venga. Si es por un proyecto nuevo, el diagnóstico gratuito es el camino más rápido." crumbs={crumbs} >
+    <HeroVisual
+      slot="visual"
+      label="Ilustración: canales de contacto de MODIRA"
+      tag="Contacto"
+      rows={[
+        { dot: "on", text: "Diagnóstico gratuito", meta: "30 min" },
+        { dot: "on", text: "info@modira.es", meta: "Correo" },
+        { dot: "on", text: "Modira AI", meta: "Al momento" },
+        { dot: "sched", text: "Área de clientes", meta: "Clientes" },
+      ]}
+      foot={{ k: "Sede", v: "Madrid · España" }}
+      chips={[{ dot: "on", text: "Respuesta de una persona" }, { dot: "sched", text: "Sin compromiso" }]}
+    />
+  </PageHero>
+
+  <section class="section" aria-label="Vías de contacto">
+    <div class="wrap grid grid-2">
+      <a class="card card--accent ch" href="/diagnostico" data-reveal data-track="cta_click" data-track-cta-id="diagnostico" data-track-cta-location="contacto">
+        <span class="mono accent"><span aria-hidden="true">● </span>Recomendado</span>
+        <h2 class="disp h3">Diagnóstico gratuito</h2>
+        <p class="muted">Para empresas que quieren automatizar algo. 30 minutos, sin compromiso.</p>
+        <span class="link-arrow">Reservar diagnóstico <span class="arr" aria-hidden="true">→</span></span>
+      </a>
+      <a class="card ch" href={`mailto:${SITE.email}`} data-reveal style="--d:60ms">
+        <span class="mono eyebrow">Correo</span>
+        <h2 class="disp h3">{SITE.email}</h2>
+        <p class="muted">Para cualquier otra consulta, incluidas las de protección de datos.</p>
+        <span class="link-arrow">Escribir un correo <span class="arr" aria-hidden="true">→</span></span>
+      </a>
+      <button type="button" class="card ch ch-btn" data-ai-open data-ai-from="contacto" data-reveal>
+        <span class="mono eyebrow">Asistente de IA</span>
+        <span class="disp h3">Modira AI</span>
+        <span class="muted">Respuestas al momento sobre servicios, precios y método. Puede equivocarse.</span>
+        <span class="link-arrow">Abrir Modira AI <span class="arr" aria-hidden="true">→</span></span>
+      </button>
+      <a class="card ch" href={CLIENT_PORTAL_URL} rel="noopener" data-reveal style="--d:60ms" data-track="client_area_click" data-track-location="contacto">
+        <span class="mono eyebrow">Ya soy cliente</span>
+        <h2 class="disp h3">Área de clientes</h2>
+        <p class="muted">Proyectos, documentos, facturación y soporte en tu portal privado.</p>
+        <span class="link-arrow">Entrar al área de clientes <span class="arr" aria-hidden="true">→</span></span>
+      </a>
+    </div>
+  </section>
+
+  <AiConsult band title="¿Tienes una duda rápida?" lead="Pregúntale a Modira AI. Si tu caso necesita a una persona, te lo dirá y te llevará al diagnóstico." />
+</Base>
+
+<style>
+  .ch { padding: 32px; display: flex; flex-direction: column; gap: 12px; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+  .ch .h3 { overflow-wrap: anywhere; }
+  .ch .link-arrow { margin-top: auto; }
+</style>

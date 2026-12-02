@@ -1,0 +1,17 @@
+---
+import Legal from "../../layouts/Legal.astro";
+import { fetchLegalDoc, fmtDate, parseLegal } from "../../lib/legalDocs";
+const doc = await fetchLegalDoc("cookie_policy");
+const blocks = parseLegal(doc.content, doc.title);
+---
+
+<Legal
+  title="Política de Cookies | MODIRA"
+  h1={doc.title}
+  description="Qué cookies y tecnologías similares usa la web de MODIRA, para qué y cómo puedes aceptarlas, rechazarlas o cambiar tu elección."
+  path="/legal/cookies"
+  blocks={blocks}
+  meta={{ version: doc.version, effective: fmtDate(doc.effective_from), hash: doc.content_hash, source: "Texto vigente publicado desde el registro de documentos legales de MODIRA. La huella identifica esta versión exacta." }}
+>
+  <div slot="before" class="btn-row"><button type="button" class="btn btn-g btn-sm" data-open-cookies>Configurar cookies</button></div>
+</Legal>

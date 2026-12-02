@@ -1,0 +1,9 @@
+# www.modira.es
+# Todo el contenido público puede rastrearse, indexarse y citarse,
+# también por buscadores y asistentes de IA (GPTBot, OAI-SearchBot, ClaudeBot,
+# PerplexityBot, Google-Extended...), que siguen este grupo general.
+User-agent: *
+Allow: /
+Disallow: /diagnostico/gracias
+
+Sitemap: https://www.modira.es/sitemap-index.xml

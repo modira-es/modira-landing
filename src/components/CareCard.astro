@@ -1,0 +1,148 @@
+---
+/**
+ * Visual del hero: tarjeta Modira Care en metal esmerilado (3D según el puntero)
+ * + panel "Tu portal" con cifras animadas por muelle (Hoy/Semana/Mes).
+ * Todo con datos de ejemplo etiquetados como tales.
+ * Movimiento (Sistema Señal): perspective 1200px · ±18° · reposo rotateX 8° rotateY -14°
+ * · transición .35s cubic-bezier(.2,.8,.2,1) · muelle k=120, d=18.
+ * prefers-reduced-motion: tarjeta fija en reposo, cifras sin animar, sin pulso.
+ */
+import Logo from "./Logo.astro";
+
+const DATA = { hoy: { e: 214, h: 3.6, i: 0 }, semana: { e: 1387, h: 21.4, i: 2 }, mes: { e: 5912, h: 86.5, i: 5 } };
+const fmtH = (n: number) => n.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+---
+
+<div class="care" data-parallax="0.14" data-care data-values={JSON.stringify(DATA)}>
+  <div class="stage">
+    <div class="card3d" data-card3d data-tilt3d="18" data-rest="rotateX(8deg) rotateY(-14deg)" role="img" aria-label="Ilustración: tarjeta Modira Care de ejemplo con 4 automatizaciones funcionando, plan Growth de 6 horas al mes">
+      <div class="glare" aria-hidden="true"></div>
+      <div class="sheen" aria-hidden="true"></div>
+      <div class="card-in" aria-hidden="true">
+        <div class="row">
+          <span class="c-logo"><Logo size={24} /></span>
+          <span class="mono c2">Care</span>
+        </div>
+        <div class="row-l">
+          <div class="lights"><span class="dot on"></span><span class="dot wait"></span><span class="dot sched"></span></div>
+          <span class="mono c2 sm">4 automatizaciones funcionando</span>
+        </div>
+        <div class="row end">
+          <div class="stack" style="gap:4px">
+            <span class="mono c3 xs">Cliente</span>
+            <span class="disp c1 client">Tu empresa</span>
+          </div>
+          <div class="stack" style="gap:4px;align-items:flex-end">
+            <span class="mono c3 xs">Plan</span>
+            <span class="mono c1">Growth · 6 h/mes</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card portal">
+    <div class="p-head">
+      <span class="mono eyebrow">Tu portal · Datos de ejemplo</span>
+      <div class="seg" role="group" aria-label="Periodo">
+        <button type="button" class="tab" aria-pressed="false" data-period="hoy">Hoy</button>
+        <button type="button" class="tab" aria-pressed="false" data-period="semana">Semana</button>
+        <button type="button" class="tab" aria-pressed="true" data-period="mes">Mes</button>
+      </div>
+    </div>
+    <dl class="kpis">
+      <div class="kpi"><dt class="muted">Tiempo ahorrado</dt><dd class="num v accent" data-k="h">{fmtH(DATA.mes.h)} h</dd></div>
+      <div class="kpi"><dt class="muted">Ejecuciones</dt><dd class="num v" data-k="e">{DATA.mes.e.toLocaleString("es-ES")}</dd></div>
+      <div class="kpi"><dt class="muted">Incidencias resueltas</dt><dd class="num v" data-k="i">{DATA.mes.i}</dd></div>
+    </dl>
+    <div class="track" aria-hidden="true"><div class="runner"></div></div>
+  </div>
+</div>
+
+<style>
+  .care { display: flex; flex-direction: column; gap: 22px; align-items: center; width: 100%; }
+  .stage { perspective: 1200px; width: 100%; max-width: clamp(360px, 31vw, 620px); }
+  .card3d {
+    position: relative; width: 100%; aspect-ratio: 1.586; border-radius: var(--r-xl);
+    transform: rotateX(8deg) rotateY(-14deg); transform-style: preserve-3d;
+    transition: transform 0.35s var(--ease-out); will-change: transform; overflow: hidden;
+    border: 1px solid rgba(var(--lnA), 0.2); background: var(--metal); box-shadow: var(--card-shadow);
+  }
+  .glare { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at var(--mx, 30%) var(--my, 20%), var(--glare), transparent 45%); }
+  .sheen {
+    position: absolute; inset: 0; pointer-events: none; mix-blend-mode: var(--sheen-blend); opacity: var(--sheen-op);
+    background: linear-gradient(115deg, transparent 18%, rgba(255, 110, 190, 0.32) 32%, rgba(110, 200, 255, 0.36) 44%, rgba(120, 255, 170, 0.32) 55%, rgba(255, 225, 110, 0.28) 66%, transparent 82%);
+    background-size: 260% 260%; background-position: var(--mx, 30%) var(--my, 30%);
+  }
+  .card-in { position: absolute; inset: 0; padding: clamp(18px, 5%, 26px) clamp(20px, 6%, 28px); display: flex; flex-direction: column; justify-content: space-between; }
+  .row { display: flex; justify-content: space-between; align-items: center; }
+  .row.end { align-items: flex-end; }
+  .row-l { display: flex; align-items: center; gap: 14px; }
+  .c-logo { color: var(--m-fg); }
+  .c-logo :global(.wordmark) { font-size: 13px !important; }
+  .c1 { color: var(--m-fg); }
+  .c2 { color: var(--m-fg2); }
+  .c3 { color: var(--m-fg3); }
+  .sm { font-size: 11px; }
+  .xs { font-size: 10px; }
+  .client { font-size: 19px; letter-spacing: 0.02em; font-weight: 600; text-transform: uppercase; }
+  .lights { display: flex; gap: 6px; padding: 9px 11px; border-radius: 10px; background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(var(--lnA), 0.16); }
+  @media (max-width: 400px) { .row-l .sm { font-size: 9.5px; } .client { font-size: 16px; } }
+
+  .portal { width: 100%; max-width: clamp(360px, 31vw, 620px); padding: 20px 22px; display: flex; flex-direction: column; gap: 18px; }
+  .p-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; }
+  .kpi { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 8px; }
+  .kpi dt { font-size: 13px; line-height: 1.3; }
+  .kpi dd { margin: 0; }
+  .v { font-size: clamp(26px, 3.2vw, 34px); white-space: nowrap; }
+</style>
+
+<script>
+  type V = { e: number; h: number; i: number };
+  const root = document.querySelector<HTMLElement>("[data-care]");
+  if (root) {
+    const DATA = JSON.parse(root.dataset.values!) as Record<string, V>;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+    // La inclinación 3D la aplica src/scripts/motion.ts ([data-tilt3d], ±18°).
+
+    // --- Cifras con muelle ---
+    const out = {
+      h: root.querySelector<HTMLElement>('[data-k="h"]')!,
+      e: root.querySelector<HTMLElement>('[data-k="e"]')!,
+      i: root.querySelector<HTMLElement>('[data-k="i"]')!,
+    };
+    let period = "mes";
+    const pos: V = { ...DATA.mes };
+    const vel: V = { e: 0, h: 0, i: 0 };
+    let raf = 0;
+    const render = (v: V) => {
+      out.h.textContent = `${Math.max(0, v.h).toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} h`;
+      out.e.textContent = Math.max(0, Math.round(v.e)).toLocaleString("es-ES");
+      out.i.textContent = Math.max(0, Math.round(v.i)).toLocaleString("es-ES");
+    };
+    const tick = () => {
+      const t = DATA[period];
+      const k = 120, d = 18, dt = 1 / 60;
+      let moving = false;
+      (["e", "h", "i"] as const).forEach((key) => {
+        const a = k * (t[key] - pos[key]) - d * vel[key];
+        vel[key] += a * dt;
+        pos[key] += vel[key] * dt;
+        if (Math.abs(t[key] - pos[key]) > 0.005 || Math.abs(vel[key]) > 0.005) moving = true;
+      });
+      if (!moving) Object.assign(pos, t);
+      render(pos);
+      raf = moving ? requestAnimationFrame(tick) : 0;
+    };
+    root.querySelectorAll<HTMLButtonElement>("[data-period]").forEach((b) =>
+      b.addEventListener("click", () => {
+        period = b.dataset.period!;
+        root.querySelectorAll("[data-period]").forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
+        if (reduced.matches) { Object.assign(pos, DATA[period]); render(pos); return; }
+        if (!raf) raf = requestAnimationFrame(tick);
+      }),
+    );
+  }
+</script>

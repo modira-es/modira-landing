@@ -1,0 +1,57 @@
+---
+/** Cierre de página: toda página termina en el diagnóstico, con alternativa ligera. */
+import AuditForm from "./AuditForm.astro";
+interface Props {
+  title?: string;
+  lead?: string;
+  location: string;
+  withForm?: boolean;
+  alt?: { href: string; label: string };
+}
+const {
+  title = "¿Qué tarea quitarías mañana a tu equipo?",
+  lead = "Te llevarás los 3 procesos que más tiempo te quitan, una estimación de ahorro y una opinión honesta sobre si merece la pena automatizarlos.",
+  location,
+  withForm = true,
+  alt = { href: "/recursos/calculadora-de-ahorro", label: "Antes, calcular mi ahorro" },
+} = Astro.props;
+---
+
+<section class="section hero-bg cta-final" id="diagnostico" data-hide-sticky aria-labelledby="cta-final-title">
+  <div class:list={["wrap", withForm ? "cf-grid" : "cf-solo"]}>
+    <div class="stack" style="gap:20px" data-reveal>
+      <span class="mono accent"><span aria-hidden="true">● </span>Diagnóstico gratuito · 30 min</span>
+      <h2 class="disp cf-title" id="cta-final-title">{title}</h2>
+      <p class="lead">{lead}</p>
+      <ul class="promises" role="list">
+        <li><span class="dot on" aria-hidden="true"></span>Sin compromiso y sin coste.</li>
+        <li><span class="dot on" aria-hidden="true"></span>Si no merece la pena automatizarlo, te lo decimos.</li>
+        <li><span class="dot on" aria-hidden="true"></span>Si encaja, propuesta de una página con precio cerrado.</li>
+      </ul>
+      {
+        withForm ? (
+          <p class="muted alt">
+            ¿Prefieres tantear primero? <a href={alt.href} data-track="cta_click" data-track-cta-id="alternativa" data-track-cta-location={location}>{alt.label}</a> o <button type="button" class="linkbtn" data-ai-open data-ai-from="cta_final">pregunta a Modira AI</button>.
+          </p>
+        ) : (
+          <div class="btn-row">
+            <a class="btn btn-p" href="/diagnostico" data-track="cta_click" data-track-cta-id="diagnostico" data-track-cta-location={location}>Reservar diagnóstico gratuito</a>
+            <a class="btn btn-g" href={alt.href} data-track="cta_click" data-track-cta-id="alternativa" data-track-cta-location={location}>{alt.label}</a>
+          </div>
+        )
+      }
+    </div>
+    {withForm && <div data-reveal style="--d:80ms"><AuditForm location={location} compact id={`f-${location}`} /></div>}
+  </div>
+</section>
+
+<style>
+  .cta-final { border-top: 1px solid rgba(var(--lnA), 0.06); padding-block: clamp(88px, 11vw, 140px); }
+  .cf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); gap: var(--s14); align-items: center; }
+  .cf-solo { max-width: 860px; }
+  .cf-title { font-size: clamp(30px, 1.3rem + 2.2vw, 54px); }
+  .promises { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; }
+  .promises li { display: flex; gap: 12px; align-items: center; font-weight: 500; }
+  .alt { font-size: 15px; }
+  .linkbtn { background: none; border: 0; padding: 0; font: inherit; color: var(--acc-t); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+</style>

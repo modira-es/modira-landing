@@ -1,0 +1,75 @@
+---
+import Base from "../../layouts/Base.astro";
+import AuditForm from "../../components/AuditForm.astro";
+import FaqList from "../../components/FaqList.astro";
+import { breadcrumb, faqPage, graph, webPage } from "../../lib/seo";
+
+const title = "Diagnóstico gratuito de automatización | MODIRA";
+const description =
+  "30 minutos para detectar los 3 procesos que más tiempo te quitan, con estimación de ahorro y una opinión honesta. Gratis y sin compromiso.";
+const crumbs = [
+  { name: "Inicio", path: "/" },
+  { name: "Diagnóstico gratuito", path: "/diagnostico" },
+];
+const FAQS = [
+  { q: "¿De verdad es gratis?", a: "Sí. El diagnóstico no tiene coste ni compromiso. Si después quieres implantar algo, te enviamos una propuesta con precio cerrado y decides tú." },
+  { q: "¿Qué pasa después de enviar el formulario?", a: "Revisamos tu solicitud y te escribimos al email que nos indiques para acordar la llamada de 30 minutos." },
+  { q: "¿Qué tengo que preparar?", a: "Nada especial. Piensa en las tareas que más se repiten en tu empresa y en qué programas usáis." },
+  { q: "¿Qué hacéis con mis datos?", a: "Los usamos solo para gestionar tu solicitud y responderte. Se conservan 12 meses. Pedir el diagnóstico no te suscribe a comunicaciones comerciales." },
+];
+const jsonLd = graph(webPage({ path: "/diagnostico", title, description, type: "ContactPage", crumbs }), breadcrumb("/diagnostico", crumbs), faqPage("/diagnostico", FAQS));
+---
+
+<Base title={title} description={description} jsonLd={jsonLd}>
+  <section class="hero-bg dg" data-hide-sticky aria-labelledby="dg-title">
+    <div class="wrap dg-grid">
+      <div class="dg-copy">
+        <nav aria-label="Ruta de navegación" class="crumbs">
+          <ol role="list"><li><a href="/">Inicio</a></li><li><span aria-current="page">Diagnóstico gratuito</span></li></ol>
+        </nav>
+        <div class="status-pill"><span class="dot on" aria-hidden="true"></span><span class="mono" style="color:var(--fg2b)">Gratis · 30 minutos · Sin compromiso</span></div>
+        <h1 class="disp h1-sm" id="dg-title">Descubre qué tareas puedes quitarle a tu equipo</h1>
+        <p class="lead">Una conversación de 30 minutos con una persona de MODIRA, no con un comercial de guion.</p>
+
+        <div class="card get" data-tilt>
+          <span class="mono eyebrow">Te llevarás</span>
+          <ol role="list">
+            <li><span class="num accent">1</span><span>Los <strong>3 procesos</strong> que más tiempo os quitan, priorizados.</span></li>
+            <li><span class="num accent">2</span><span>Una <strong>estimación de ahorro</strong> explicada, no un número mágico.</span></li>
+            <li><span class="num accent">3</span><span>Una <strong>opinión honesta</strong>: si no merece la pena automatizarlo, te lo decimos.</span></li>
+          </ol>
+        </div>
+
+        <ol class="next" role="list" aria-label="Qué pasa después">
+          <li><span class="dot on" aria-hidden="true"></span><span><strong>Hoy.</strong> Envías el formulario (2 minutos).</span></li>
+          <li><span class="dot wait" aria-hidden="true"></span><span><strong>Después.</strong> Una persona lo revisa y te escribe para fijar la llamada.</span></li>
+          <li><span class="dot sched" aria-hidden="true"></span><span><strong>En la llamada.</strong> 30 minutos para entender tu caso.</span></li>
+        </ol>
+      </div>
+      <div class="dg-form">
+        <AuditForm location="diagnostico" id="f-diagnostico" />
+      </div>
+    </div>
+  </section>
+
+  <FaqList faqs={FAQS} title="Antes de pedirlo" />
+</Base>
+
+<style>
+  .dg { border-bottom: 1px solid rgba(var(--lnA), 0.06); }
+  .dg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: clamp(32px, 5vw, 64px); align-items: start; padding-top: clamp(40px, 6vw, 72px); padding-bottom: clamp(56px, 8vw, 96px); }
+  .dg-copy { display: flex; flex-direction: column; gap: 24px; }
+  @media (min-width: 1000px) { .dg-copy { position: sticky; top: 96px; } }
+  .crumbs ol { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
+  .crumbs li { display: flex; align-items: center; gap: 6px; color: var(--fg3); }
+  .crumbs li + li::before { content: "/"; }
+  .crumbs a { color: var(--fg2); text-decoration: none; padding: 4px 0; }
+  .crumbs [aria-current] { color: var(--fg2b); }
+  .get { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+  .get ol { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px; }
+  .get li { display: flex; gap: 16px; align-items: baseline; }
+  .get .num { font-size: 22px; width: 18px; flex: none; }
+  .next { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; color: var(--fg2b); font-size: 15px; }
+  .next li { display: flex; gap: 12px; align-items: baseline; }
+  .next .dot { flex: none; transform: translateY(-2px); }
+</style>

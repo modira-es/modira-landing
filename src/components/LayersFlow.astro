@@ -1,0 +1,117 @@
+---
+/**
+ * "IA donde aporta": tres capas (reglas / IA / persona) y un flujo con nombre
+ * en el que se ilumina la capa elegida. Funciona sin JS (todas las capas
+ * visibles); con JS, los botones resaltan una capa.
+ */
+interface Props {
+  flowName: string;
+  steps: { layer: "regla" | "ia" | "persona"; text: string }[];
+  showLayers?: boolean;
+  id?: string;
+}
+const { flowName, steps, showLayers = true, id = "flujo" } = Astro.props;
+const TAG = { regla: "Regla", ia: "IA", persona: "Persona" } as const;
+---
+
+<div class="lf" data-lf data-layer="ia" id={id}>
+  <div class="lf-controls">
+    <span class="mono eyebrow" id={`${id}-label`}>Resalta una capa</span>
+    <div class="seg" role="group" aria-labelledby={`${id}-label`}>
+      <button type="button" class="tab tab--lg" data-pick="regla" aria-pressed="false">Reglas</button>
+      <button type="button" class="tab tab--lg" data-pick="ia" aria-pressed="true">IA</button>
+      <button type="button" class="tab tab--lg" data-pick="persona" aria-pressed="false">Persona</button>
+    </div>
+  </div>
+
+  {
+    showLayers && (
+      <div class="grid grid-3 layers">
+        <div class="card layer" data-l="regla">
+          <span class="mono" style="color:var(--fg2b)"><span aria-hidden="true">● </span>Reglas automáticas</span>
+          <p class="h4">Hacen lo que siempre es igual</p>
+          <p class="muted sm">Mover datos, avisar, programar.</p>
+        </div>
+        <div class="card layer" data-l="ia">
+          <span class="mono accent"><span aria-hidden="true">● </span>IA</span>
+          <p class="h4">Entiende lo que cambia</p>
+          <p class="muted sm">Leer una factura, clasificar un correo, resumir una llamada.</p>
+        </div>
+        <div class="card layer" data-l="persona">
+          <span class="mono" style="color:var(--wait-t)"><span aria-hidden="true">● </span>Tu equipo</span>
+          <p class="h4">Decide lo importante</p>
+          <p class="muted sm">Aprobar un pago, responder un caso delicado.</p>
+        </div>
+      </div>
+    )
+  }
+
+  <figure class="flow">
+    <figcaption class="flow-head">
+      <span class="mono" style="color:var(--fg)">{flowName}</span>
+      <span class="mono eyebrow">Ejemplo de flujo</span>
+    </figcaption>
+    <ol class="steps" role="list">
+      {
+        steps.map((s, i) => (
+          <li class={`step step--${s.layer}`} data-step={s.layer}>
+            <span class="mono eyebrow">
+              {String(i + 1).padStart(2, "0")} · {TAG[s.layer]}
+            </span>
+            <span class="step-text">{s.text}</span>
+          </li>
+        ))
+      }
+    </ol>
+    <div class="track" aria-hidden="true"><div class="runner"></div></div>
+  </figure>
+</div>
+
+<style>
+  .lf { display: flex; flex-direction: column; gap: 16px; }
+  .lf-controls { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .layers { margin-bottom: 0; }
+  .layer { padding: 26px; display: flex; flex-direction: column; gap: 10px; transition: border-color var(--dur-3) var(--ease-out), opacity var(--dur-3) var(--ease-out); }
+  .sm { font-size: 15px; }
+  .flow { margin: 0; border-radius: var(--r-xl); border: 1px solid rgba(var(--lnA), 0.08); background: var(--band); padding: clamp(20px, 3vw, 32px); display: flex; flex-direction: column; gap: 24px; }
+  :global(.section--band) .flow { background: var(--bg); }
+  .flow-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); gap: 12px; margin: 0; padding: 0; counter-reset: none; }
+  .step {
+    border: 1px solid rgba(var(--lnA), 0.1); border-radius: var(--r-md); padding: 18px; display: flex; flex-direction: column; gap: 12px;
+    min-height: 128px; transition: opacity 0.3s var(--ease-out), border-color 0.3s var(--ease-out), background-color 0.3s var(--ease-out);
+  }
+  .step-text { font-size: 15px; font-weight: 500; line-height: 1.4; }
+
+  /* Con JS: la capa elegida se ilumina con fondo y borde; el resto conserva
+     su contraste (no se atenúa el texto: WCAG 1.4.3). La capa va escrita en
+     cada paso, así que el color no es la única pista. */
+  :global(.js) .lf .step { border-style: dashed; }
+  :global(.js) .lf[data-layer="regla"] .step--regla { border-style: solid; border-color: rgba(var(--lnA), 0.45); background: var(--chip); }
+  :global(.js) .lf[data-layer="ia"] .step--ia { border-style: solid; border-color: rgba(61, 220, 132, 0.6); background: var(--ok-bg); }
+  :global(.js) .lf[data-layer="persona"] .step--persona { border-style: solid; border-color: rgba(245, 177, 61, 0.65); background: var(--wait-bg); }
+  :global(.js) .lf[data-layer="regla"] .step--regla .eyebrow,
+  :global(.js) .lf[data-layer="ia"] .step--ia .eyebrow,
+  :global(.js) .lf[data-layer="persona"] .step--persona .eyebrow { color: var(--fg2b); }
+  :global(.js) .lf[data-layer="regla"] .layer[data-l="regla"] { border-color: rgba(var(--lnA), 0.4); }
+  :global(.js) .lf[data-layer="ia"] .layer[data-l="ia"] { border-color: color-mix(in srgb, var(--acc) 55%, transparent); }
+  :global(.js) .lf[data-layer="persona"] .layer[data-l="persona"] { border-color: color-mix(in srgb, var(--wait) 60%, transparent); }
+  @media (max-width: 640px) {
+    .steps { grid-template-columns: 1fr; }
+    .step { min-height: 0; flex-direction: row; align-items: baseline; gap: 14px; }
+    .step .eyebrow { flex: none; width: 92px; }
+  }
+</style>
+
+<script>
+  import { track } from "../lib/analytics";
+  document.querySelectorAll<HTMLElement>("[data-lf]").forEach((lf) => {
+    lf.querySelectorAll<HTMLButtonElement>("[data-pick]").forEach((b) =>
+      b.addEventListener("click", () => {
+        lf.dataset.layer = b.dataset.pick!;
+        lf.querySelectorAll("[data-pick]").forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
+        track("layer_select", { layer: b.dataset.pick });
+      }),
+    );
+  });
+</script>

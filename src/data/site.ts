@@ -1,0 +1,551 @@
+/**
+ * Contenido central de www.modira.es.
+ *
+ * Fuente de verdad del texto comercial. Todo lo que aparece aquí está
+ * respaldado por la documentación de Modira-Web (docs 01–08, Mantenimientos.txt,
+ * guía de pagos) o por datos legales ya publicados. Reglas:
+ *  - No se inventan clientes, testimonios, cifras de resultados ni sellos.
+ *  - Los datos de ejemplo se etiquetan como tales en la interfaz.
+ *  - Los precios publicados son solo los de Modira Care (IVA incluido).
+ *    La implantación se presupuesta tras el diagnóstico (no se publican
+ *    porcentajes internos de pago ni la tarifa por hora adicional).
+ */
+
+export const SITE = {
+  name: "MODIRA",
+  legalName: "Adrián Modino Merino",
+  url: "https://www.modira.es",
+  email: "info@modira.es",
+  nif: "06641212P",
+  address: {
+    street: "Calle Lisboa 25",
+    postalCode: "28670",
+    locality: "Villaviciosa de Odón",
+    region: "Madrid",
+    country: "ES",
+  },
+  social: {
+    linkedin: "https://www.linkedin.com/company/modira/",
+    instagram: "https://www.instagram.com/modira.es/",
+  },
+  claim: "Automatización que se nota. Y que se mantiene.",
+  description:
+    "MODIRA implanta y mantiene automatizaciones con IA que conectan las herramientas de una pyme y quitan el trabajo repetitivo administrativo y comercial. Diagnóstico gratuito, precio cerrado y mantenimiento con Modira Care.",
+} as const;
+
+export const CLIENT_PORTAL_URL: string =
+  (import.meta.env.PUBLIC_CLIENT_PORTAL_URL as string | undefined) || "https://app.modira.es";
+
+/* ------------------------------------------------------------------ */
+/* Navegación                                                          */
+/* ------------------------------------------------------------------ */
+
+export const NAV = [
+  { href: "/servicios", label: "Servicios" },
+  { href: "/sectores", label: "Sectores" },
+  { href: "/como-trabajamos", label: "Cómo trabajamos" },
+  { href: "/precios", label: "Precios" },
+  { href: "/sobre-modira", label: "Sobre MODIRA" },
+] as const;
+
+/* ------------------------------------------------------------------ */
+/* Servicios                                                           */
+/* ------------------------------------------------------------------ */
+
+export type Service = {
+  slug: string;
+  area: string; // eyebrow corto
+  name: string; // nombre en lenguaje del cliente
+  h1: string;
+  title: string; // <title> ≤ 60
+  description: string; // meta ≤ 155
+  promise: string; // mensaje clave
+  lead: string;
+  problems: string[];
+  examples: { title: string; text: string }[];
+  flow: { layer: "regla" | "ia" | "persona"; text: string }[];
+  flowName: string;
+  benefits: { title: string; how: string }[];
+  faqs: { q: string; a: string }[];
+  sectors: string[]; // slugs
+  tier: 1 | 2;
+};
+
+export const SERVICES: Service[] = [
+  {
+    slug: "automatizacion-administrativa",
+    area: "Administración",
+    name: "Automatización administrativa",
+    h1: "Automatización administrativa para pymes",
+    title: "Automatización administrativa para pymes | MODIRA",
+    description:
+      "Facturas, cobros, documentos e informes que se registran solos. Implantación con precio cerrado y mantenimiento. Pide tu diagnóstico gratuito.",
+    promise: "La administración deja de teclear y pasa a revisar.",
+    lead: "Quitamos de tu equipo el trabajo de pasar datos: facturas de proveedores, recordatorios de cobro, documentación e informes. Lo que necesita criterio sigue pasando por una persona.",
+    problems: [
+      "Facturas de proveedores que alguien copia a mano en la contabilidad.",
+      "Cobros vencidos que se reclaman tarde o no se reclaman.",
+      "Documentos que hay que pedir, perseguir y archivar uno a uno.",
+      "El informe semanal que se monta en Excel cada lunes.",
+    ],
+    examples: [
+      { title: "Leer facturas de proveedores", text: "La IA extrae proveedor, importe, fecha e impuestos del PDF y los registra." },
+      { title: "Cuadrar con el pedido", text: "Se comprueba cada factura con su pedido o albarán; si no cuadra, se avisa." },
+      { title: "Recordar cobros vencidos", text: "Avisos escalonados y registro de cada respuesta, sin que nadie tenga que acordarse." },
+      { title: "Del parte a la factura", text: "Un trabajo terminado genera su factura con los datos ya validados." },
+      { title: "Documentación ordenada", text: "Los documentos que llegan por correo se clasifican y archivan donde toca." },
+      { title: "Informes que se hacen solos", text: "El resumen semanal llega a tu correo con los datos de tus herramientas." },
+      { title: "Preparación para la factura electrónica", text: "Ordenamos el circuito de facturación para que el cambio normativo no te pille a mano." },
+    ],
+    flowName: "Facturas de proveedores",
+    flow: [
+      { layer: "regla", text: "Llega un correo con una factura en PDF" },
+      { layer: "ia", text: "La IA lee proveedor, importe y fecha" },
+      { layer: "regla", text: "Se comprueba con el pedido" },
+      { layer: "regla", text: "Se registra en la contabilidad" },
+      { layer: "persona", text: "Si no cuadra, la aprueba una persona" },
+    ],
+    benefits: [
+      { title: "Tiempo", how: "Medimos cuánto tarda hoy la tarea (línea base) y lo comparamos después de implantarla." },
+      { title: "Menos errores", how: "Las comprobaciones automáticas marcan lo que no cuadra antes de que llegue a la contabilidad." },
+      { title: "Control", how: "Cada documento procesado queda registrado: qué llegó, qué se hizo y quién aprobó." },
+    ],
+    faqs: [
+      { q: "¿Tengo que cambiar de programa de contabilidad?", a: "No. Trabajamos con el que ya usas, siempre que tenga alguna forma de conectarse (API, importación o correo). Si no la tiene, te lo decimos en el diagnóstico." },
+      { q: "¿Qué pasa si la IA lee mal una factura?", a: "Por eso hay comprobaciones automáticas y un paso de revisión: lo que no cuadra no se registra sin que una persona lo apruebe." },
+      { q: "¿Me prepara para la factura electrónica obligatoria?", a: "Te ayudamos a ordenar el circuito de facturación. La adaptación normativa concreta depende de tu programa de facturación y de los plazos oficiales, que conviene confirmar con tu asesoría." },
+    ],
+    sectors: ["asesorias-y-despachos", "mantenimiento-e-instalaciones"],
+    tier: 1,
+  },
+  {
+    slug: "automatizacion-comercial-y-atencion",
+    area: "Ventas y atención",
+    name: "Automatización comercial y atención al cliente",
+    h1: "Automatización comercial y atención al cliente",
+    title: "Automatización comercial y de WhatsApp | MODIRA",
+    description:
+      "Leads respondidos en minutos, citas agendadas y seguimiento sin olvidos en tu CRM. Automatización comercial con IA y supervisión humana.",
+    promise: "Ningún cliente sin respuesta, ningún seguimiento olvidado.",
+    lead: "Cada contacto que llega por la web, el correo o WhatsApp recibe respuesta, queda registrado en tu CRM y tiene un siguiente paso programado.",
+    problems: [
+      "Leads que escriben por la web y reciben respuesta al día siguiente.",
+      "El mismo WhatsApp contestado veinte veces.",
+      "Citas que se cuadran a base de mensajes de ida y vuelta.",
+      "Un CRM desactualizado porque rellenarlo es otra tarea más.",
+    ],
+    examples: [
+      { title: "Respuesta inmediata", text: "Cada formulario recibe una respuesta útil en minutos, no un acuse genérico." },
+      { title: "Cualificación", text: "Se recogen sector, tamaño y necesidad para priorizar a quién llamar primero." },
+      { title: "Agenda automática", text: "Propuesta de huecos reales y confirmación sin intercambiar diez mensajes." },
+      { title: "Recordatorios", text: "Avisos antes de la cita y seguimiento de presupuestos enviados." },
+      { title: "CRM que se rellena solo", text: "Contactos, conversaciones y próximos pasos se registran sin teclear." },
+      { title: "Resumen de llamadas", text: "Las notas de una llamada se resumen y se guardan en la ficha del cliente." },
+    ],
+    flowName: "Nuevo lead desde la web",
+    flow: [
+      { layer: "regla", text: "Entra un formulario de la web" },
+      { layer: "ia", text: "La IA entiende qué necesita y lo clasifica" },
+      { layer: "regla", text: "Se crea el contacto en el CRM" },
+      { layer: "regla", text: "Se envía respuesta con huecos para hablar" },
+      { layer: "persona", text: "Un comercial atiende los casos prioritarios" },
+    ],
+    benefits: [
+      { title: "Velocidad de respuesta", how: "Medimos el tiempo entre que llega un contacto y recibe la primera respuesta, antes y después." },
+      { title: "Sin olvidos", how: "Cada lead tiene un estado y un siguiente paso; lo que se queda parado genera un aviso." },
+      { title: "Datos fiables", how: "El CRM refleja lo que de verdad ha pasado porque se alimenta de las propias conversaciones." },
+    ],
+    faqs: [
+      { q: "¿Un cliente puede hablar con una persona?", a: "Siempre. Las automatizaciones responden lo repetitivo y derivan a tu equipo lo que necesita criterio o es delicado." },
+      { q: "¿Funciona con WhatsApp Business?", a: "Sí, con la API oficial de WhatsApp Business. Ese servicio se contrata a tu nombre y su coste va aparte, sin sobrecoste por nuestra parte." },
+      { q: "¿Necesito un CRM concreto?", a: "No. Trabajamos con el que ya usas. Si no tienes ninguno, te ayudamos a elegir e implantar uno que tu equipo use de verdad." },
+    ],
+    sectors: ["mantenimiento-e-instalaciones", "asesorias-y-despachos"],
+    tier: 1,
+  },
+  {
+    slug: "integracion-de-herramientas",
+    area: "Herramientas conectadas",
+    name: "Integración de herramientas",
+    h1: "Integración de herramientas empresariales",
+    title: "Integración de CRM, ERP y facturación | MODIRA",
+    description:
+      "Conectamos tu web, CRM, ERP, facturación y hojas de cálculo para que un dato se escriba una sola vez. Precio cerrado y mantenimiento.",
+    promise: "Un dato se escribe una vez.",
+    lead: "Cuando tus programas no se hablan, tu equipo hace de puente copiando datos. Los conectamos para que la información viaje sola y llegue completa.",
+    problems: [
+      "El mismo cliente escrito en tres programas distintos.",
+      "Un Excel que hace de sistema central porque nada más lo hace.",
+      "Pedidos de la web que hay que pasar a mano al ERP.",
+      "Datos que no coinciden entre facturación y CRM.",
+    ],
+    examples: [
+      { title: "Web → CRM → facturación", text: "Un alta en la web crea el cliente en el CRM y en el programa de facturación." },
+      { title: "Tienda online ↔ ERP", text: "Pedidos, stock y clientes sincronizados sin exportar e importar." },
+      { title: "Sincronizar contactos", text: "Una sola ficha de cliente, actualizada en todas las herramientas." },
+      { title: "Hojas de cálculo conectadas", text: "Si tu equipo trabaja en hojas de cálculo, las alimentamos solas desde el resto de sistemas." },
+      { title: "Avisos entre sistemas", text: "Cuando algo cambia en un programa, quien tiene que saberlo se entera." },
+    ],
+    flowName: "Alta de cliente",
+    flow: [
+      { layer: "regla", text: "Se firma un presupuesto" },
+      { layer: "regla", text: "Se crea el cliente en el CRM" },
+      { layer: "regla", text: "Se da de alta en facturación" },
+      { layer: "ia", text: "La IA revisa que los datos fiscales estén completos" },
+      { layer: "persona", text: "Si falta algo, administración lo confirma" },
+    ],
+    benefits: [
+      { title: "Un solo dato", how: "Contamos cuántas veces se escribe hoy el mismo dato y en cuántos sitios." },
+      { title: "Menos errores", how: "Al no copiar a mano desaparecen las erratas entre programas." },
+      { title: "Escalabilidad", how: "El volumen puede crecer sin que crezca el trabajo de pasar datos." },
+    ],
+    faqs: [
+      { q: "¿Qué herramientas usáis para conectar?", a: "Plataformas estándar como n8n, Make o Zapier, y APIs directas cuando hace falta. Elegimos según tu caso y todo queda documentado." },
+      { q: "¿Y si un programa no tiene API?", a: "Buscamos otra vía (exportaciones, correo, conectores). Si no hay ninguna fiable, te lo decimos antes de presupuestar." },
+      { q: "¿De quién son las integraciones?", a: "Tuyas: flujos, código y documentación. Las herramientas de terceros se contratan a tu nombre." },
+    ],
+    sectors: ["mantenimiento-e-instalaciones", "asesorias-y-despachos"],
+    tier: 1,
+  },
+  {
+    slug: "modira-care",
+    area: "Modira Care",
+    name: "Mantenimiento y mejora continua · Modira Care",
+    h1: "Mantenimiento de automatizaciones: Modira Care",
+    title: "Mantenimiento de automatizaciones · Modira Care",
+    description:
+      "Soporte, mantenimiento y evolución de tus automatizaciones desde 149 €/mes IVA incluido. Planes Essential, Growth, Business y Custom.",
+    promise: "Tu automatización no termina cuando se pone en producción.",
+    lead: "Las herramientas cambian, las APIs se actualizan y los procesos evolucionan. Modira Care mantiene, supervisa y mejora las soluciones incluidas en tu contrato para que sigan funcionando.",
+    problems: [
+      "Automatizaciones que dejan de funcionar cuando cambia una herramienta.",
+      "Nadie revisa si los flujos siguen haciendo lo que deben.",
+      "Pequeños cambios que se quedan sin hacer porque no hay a quién pedirlos.",
+    ],
+    examples: [
+      { title: "Resolución de incidencias", text: "Si algo falla en una solución cubierta, lo diagnosticamos y lo corregimos." },
+      { title: "Revisión periódica", text: "Mensual, quincenal o continua según el plan." },
+      { title: "Adaptación a cambios", text: "Cuando una herramienta externa cambia, adaptamos la integración." },
+      { title: "Ajustes y optimización", text: "Cambiar una condición, un destinatario o un texto, o mejorar un flujo existente." },
+      { title: "Monitorización avanzada", text: "En el plan Business, seguimiento de dependencias y del ecosistema completo." },
+    ],
+    flowName: "Incidencia en una integración",
+    flow: [
+      { layer: "regla", text: "Una herramienta externa cambia su API" },
+      { layer: "regla", text: "El flujo afectado genera una alerta" },
+      { layer: "ia", text: "Se agrupan los errores y se resume la causa" },
+      { layer: "persona", text: "Un técnico de MODIRA adapta la integración" },
+      { layer: "regla", text: "Queda registrado en tu historial" },
+    ],
+    benefits: [
+      { title: "Continuidad", how: "Las soluciones cubiertas tienen un responsable con horas reservadas cada mes." },
+      { title: "Previsibilidad", how: "Cuota mensual cerrada; si un trabajo supera las horas, se presupuesta antes de hacerlo." },
+      { title: "Evolución", how: "Las horas se usan también para optimizar y hacer pequeñas mejoras dentro del alcance." },
+    ],
+    faqs: [
+      { q: "¿Qué plan me corresponde?", a: "Lo marcan dos cosas: la complejidad técnica de lo que mantenemos fija el plan mínimo, y el nivel de servicio que quieras puede subirlo." },
+      { q: "¿Las horas que no uso se acumulan?", a: "No. Las horas incluidas no se acumulan ni pasan al mes siguiente." },
+      { q: "¿Una funcionalidad nueva entra en el mantenimiento?", a: "No. Nuevas automatizaciones, integraciones o módulos se presupuestan aparte, aunque queden horas disponibles." },
+      { q: "¿Qué diferencia hay entre garantía y mantenimiento?", a: "Un error atribuible a nuestra implantación original se corrige dentro del periodo de garantía sin consumir horas del plan. Lo demás se cubre con Modira Care." },
+    ],
+    sectors: ["mantenimiento-e-instalaciones", "asesorias-y-despachos"],
+    tier: 1,
+  },
+  {
+    slug: "agentes-de-ia",
+    area: "Agentes de IA",
+    name: "Agentes de IA para empresas",
+    h1: "Agentes de IA para empresas, con supervisión",
+    title: "Agentes de IA para empresas con supervisión | MODIRA",
+    description:
+      "Asistentes de IA con tareas concretas: leer documentos, atender consultas y resumir llamadas. Siempre con supervisión humana y registro.",
+    promise: "Asistentes con tareas concretas, no robots que lo hacen todo.",
+    lead: "Un agente de IA es un asistente que hace una tarea concreta: leer un documento, responder una consulta frecuente o resumir una conversación. Lo integramos dentro de un proceso, con límites claros y una persona al mando de lo importante.",
+    problems: [
+      "Tareas que exigen leer y entender: contratos, correos, formularios.",
+      "Consultas repetidas que ocupan a personas cualificadas.",
+      "Conocimiento de la empresa repartido entre correos y carpetas.",
+    ],
+    examples: [
+      { title: "Asistente documental", text: "Lee documentos recibidos, extrae los datos y los deja listos para revisar." },
+      { title: "Asistente de atención", text: "Responde preguntas frecuentes con la información de tu empresa y deriva lo demás." },
+      { title: "Asistente interno", text: "Tu equipo consulta procedimientos y documentación propia sin buscar en carpetas." },
+      { title: "Clasificación de correo", text: "Cada correo entrante se etiqueta y se envía a quien corresponde." },
+    ],
+    flowName: "Consulta de un cliente",
+    flow: [
+      { layer: "regla", text: "Llega una consulta por la web" },
+      { layer: "ia", text: "El asistente busca la respuesta en tu información" },
+      { layer: "regla", text: "Si es frecuente, responde y lo registra" },
+      { layer: "persona", text: "Si es delicada, la deriva a una persona" },
+      { layer: "regla", text: "Todo queda en el historial" },
+    ],
+    benefits: [
+      { title: "Tareas concretas", how: "Cada agente tiene una función definida y medible, no un propósito general." },
+      { title: "Supervisión", how: "Las decisiones importantes las aprueba una persona y todo queda registrado." },
+      { title: "Transparencia", how: "El asistente se identifica como IA ante tus clientes." },
+    ],
+    faqs: [
+      { q: "¿La IA puede equivocarse?", a: "Sí. Por eso cada agente tiene límites, las decisiones importantes las aprueba una persona y todo queda registrado." },
+      { q: "¿Qué datos se envían al modelo de IA?", a: "Solo los necesarios para la tarea. Lo concretamos por escrito en el proyecto, junto con el proveedor de IA y dónde se tratan los datos." },
+      { q: "¿Puedo probar uno?", a: "El asistente Modira AI de esta web es un ejemplo: responde dudas sobre nuestros servicios y te ayuda a preparar el diagnóstico." },
+    ],
+    sectors: ["asesorias-y-despachos", "mantenimiento-e-instalaciones"],
+    tier: 2,
+  },
+  {
+    slug: "desarrollo-a-medida",
+    area: "Desarrollo a medida",
+    name: "CRM, plataformas y desarrollo a medida",
+    h1: "Desarrollo a medida: CRM, portales y webs conectadas",
+    title: "CRM, portales y desarrollo a medida | MODIRA",
+    description:
+      "Cuando conectar herramientas no basta: CRM, áreas de cliente, aplicaciones internas y webs conectadas al sistema comercial. Precio cerrado.",
+    promise: "Cuando no existe la herramienta, la construimos.",
+    lead: "A veces el proceso no cabe en ningún programa estándar. Construimos la pieza que falta: un CRM a la medida de tu forma de trabajar, un área privada para tus clientes, un panel interno o una web que registra cada contacto.",
+    problems: [
+      "Un CRM que nadie usa porque no encaja con cómo trabajáis.",
+      "Clientes que piden por correo lo que podrían consultar solos.",
+      "Una web que no genera contactos o no los registra en ningún sitio.",
+    ],
+    examples: [
+      { title: "CRM y gestión", text: "Clientes, proyectos, presupuestos y facturación conectados, con las automatizaciones dentro." },
+      { title: "Áreas de cliente", text: "Un portal donde tus clientes consultan su información, documentos y estado." },
+      { title: "Aplicaciones internas", text: "Paneles y herramientas para procesos propios de tu empresa." },
+      { title: "Web conectada", text: "Web comercial con formularios que entran en el CRM y disparan el seguimiento." },
+      { title: "Pagos integrados", text: "Cobros online con Stripe conectados a tu facturación." },
+    ],
+    flowName: "Solicitud desde tu web",
+    flow: [
+      { layer: "regla", text: "Un cliente rellena un formulario" },
+      { layer: "regla", text: "Se crea la ficha en el CRM" },
+      { layer: "ia", text: "Se resume la necesidad para el equipo" },
+      { layer: "persona", text: "Comercial prepara la propuesta" },
+      { layer: "regla", text: "El cliente la acepta desde su área" },
+    ],
+    benefits: [
+      { title: "Encaja con tu forma de trabajar", how: "Partimos de tu proceso real, no de un programa que obliga a cambiarlo." },
+      { title: "Todo conectado", how: "La pieza nueva habla con tus herramientas desde el primer día." },
+      { title: "Sin ataduras", how: "El código y la documentación son tuyos." },
+    ],
+    faqs: [
+      { q: "¿Cómo se paga un desarrollo a medida?", a: "Con presupuesto cerrado y pagos vinculados a hitos del proyecto (inicio, desarrollo, pruebas, entrega). El plan de pagos concreto va en la propuesta y no cambia durante el proyecto." },
+      { q: "¿Y si durante el proyecto quiero añadir algo?", a: "Una ampliación relevante se trata como un nuevo alcance con su propio presupuesto, sin cambiar en silencio las condiciones del proyecto original." },
+      { q: "¿Quién lo mantiene después?", a: "Puedes contratar Modira Care, con planes según la complejidad del sistema, o encargárselo a quien quieras: el código y la documentación son tuyos." },
+    ],
+    sectors: ["mantenimiento-e-instalaciones", "asesorias-y-despachos"],
+    tier: 2,
+  },
+];
+
+export const serviceBySlug = (slug: string) => SERVICES.find((s) => s.slug === slug);
+
+/* ------------------------------------------------------------------ */
+/* Sectores (lanzamiento: 2)                                            */
+/* ------------------------------------------------------------------ */
+
+export type Sector = {
+  slug: string;
+  name: string;
+  h1: string;
+  title: string;
+  description: string;
+  pain: string;
+  lead: string;
+  day: string[];
+  flow: string[];
+  automations: { title: string; text: string }[];
+  packageName: string;
+  packageText: string;
+  services: string[];
+  faqs: { q: string; a: string }[];
+};
+
+export const SECTORS: Sector[] = [
+  {
+    slug: "mantenimiento-e-instalaciones",
+    name: "Mantenimiento e instalaciones",
+    h1: "Automatización para empresas de mantenimiento e instalaciones",
+    title: "Automatización para empresas de mantenimiento | MODIRA",
+    description:
+      "Del aviso a la factura sin papeles: recepción de avisos, órdenes de trabajo, partes digitales y facturación conectados. Diagnóstico gratuito.",
+    pain: "Avisos que se pierden, partes en papel, facturas que llegan tarde.",
+    lead: "Climatización, fontanería, electricidad, ascensores, limpieza, PCI: el trabajo está en la calle, pero la administración se queda en la oficina esperando papeles. Conectamos el circuito completo para que cada aviso termine en factura sin teclear dos veces.",
+    day: [
+      "Avisos que llegan por teléfono y WhatsApp y se apuntan donde se puede.",
+      "Partes de trabajo en papel que vuelven a la oficina días después.",
+      "Facturas que se emiten tarde porque faltan datos del parte.",
+      "Revisiones periódicas de contratos que dependen de la memoria de alguien.",
+    ],
+    flow: ["Aviso", "Orden de trabajo", "Parte digital", "Factura", "Revisión programada"],
+    automations: [
+      { title: "Recepción de avisos", text: "Cada aviso de WhatsApp, correo o web se registra con sus datos y prioridad." },
+      { title: "Órdenes de trabajo", text: "El aviso se convierte en orden asignada al técnico, con dirección y contexto." },
+      { title: "Parte digital", text: "El técnico cierra el trabajo desde el móvil, con fotos y firma." },
+      { title: "Factura al cerrar", text: "El parte validado genera la factura sin volver a escribir nada." },
+      { title: "Revisiones programadas", text: "Los contratos de mantenimiento avisan solos de la próxima revisión." },
+      { title: "Aviso al cliente", text: "El cliente recibe confirmación de la cita y del trabajo realizado." },
+    ],
+    packageName: "Del aviso a la factura",
+    packageText: "Recepción de avisos, orden de trabajo, parte digital, factura y recordatorio de revisión, conectados con las herramientas que ya usas.",
+    services: ["automatizacion-comercial-y-atencion", "automatizacion-administrativa", "integracion-de-herramientas", "desarrollo-a-medida"],
+    faqs: [
+      { q: "¿Mis técnicos tienen que aprender un programa nuevo?", a: "Lo mínimo. Siempre que podemos, el técnico sigue usando el móvil como hasta ahora (WhatsApp, formulario sencillo) y lo demás ocurre detrás." },
+      { q: "¿Sirve si ya tengo un programa de gestión?", a: "Sí. Conectamos con él en lugar de sustituirlo, si tiene forma de integrarse." },
+    ],
+  },
+  {
+    slug: "asesorias-y-despachos",
+    name: "Asesorías y despachos",
+    h1: "Automatización para asesorías, despachos e ingenierías",
+    title: "Automatización para asesorías y despachos | MODIRA",
+    description:
+      "Documentación sin perseguir a nadie: recordatorios, recepción y clasificación de documentos con IA y portal de cliente. Diagnóstico gratuito.",
+    pain: "Documentación sin perseguir a nadie.",
+    lead: "Asesorías, gestorías, despachos, ingenierías y consultoras dedican horas a pedir documentos, clasificarlos y responder lo mismo a cada cliente. Automatizamos esa parte para que el equipo dedique su tiempo al trabajo técnico.",
+    day: [
+      "Correos para pedir el mismo documento tres veces.",
+      "Documentos que llegan por cinco canales distintos y hay que ordenar.",
+      "Clientes que preguntan por el estado de su expediente.",
+      "Plazos que se controlan en una hoja de cálculo.",
+    ],
+    flow: ["Recordatorio", "Recepción", "Clasificación con IA", "Expediente", "Aviso al cliente"],
+    automations: [
+      { title: "Recordatorios de documentación", text: "Cada cliente recibe lo que falta y cuándo, sin que nadie lo escriba." },
+      { title: "Recepción y clasificación", text: "Los documentos recibidos se identifican y archivan en su expediente." },
+      { title: "Portal de cliente", text: "Tus clientes suben documentos y consultan el estado sin llamar." },
+      { title: "Control de plazos", text: "Avisos antes de cada vencimiento, por cliente y por obligación." },
+      { title: "Respuestas frecuentes", text: "Las consultas repetidas se responden con la información de tu despacho." },
+    ],
+    packageName: "Documentación sin perseguir a nadie",
+    packageText: "Recordatorios automáticos, recepción y clasificación documental con IA, portal de cliente y control de plazos.",
+    services: ["automatizacion-administrativa", "agentes-de-ia", "integracion-de-herramientas", "desarrollo-a-medida"],
+    faqs: [
+      { q: "¿Qué pasa con la confidencialidad de los documentos?", a: "Definimos por escrito qué datos se tratan, dónde y con qué proveedor. La IA solo procesa lo necesario y una persona revisa lo importante." },
+      { q: "¿Funciona con mi programa de gestión de despacho?", a: "Lo revisamos en el diagnóstico. Si tiene forma de conectarse, trabajamos sobre él." },
+    ],
+  },
+];
+
+export const sectorBySlug = (slug: string) => SECTORS.find((s) => s.slug === slug);
+
+/* ------------------------------------------------------------------ */
+/* Modira Care (Mantenimientos.txt · precios oficiales, IVA incluido)   */
+/* ------------------------------------------------------------------ */
+
+export const CARE_PLANS = [
+  {
+    id: "essential",
+    name: "Essential",
+    price: 149,
+    hours: 3,
+    scope: "Básico",
+    review: "Mensual",
+    pitch: "Para soluciones sencillas que necesitan soporte y mantenimiento.",
+    bullets: ["Hasta 3 h de trabajo al mes", "Incidencias, errores y consultas", "Revisión mensual", "Soporte estándar"],
+  },
+  {
+    id: "growth",
+    name: "Growth",
+    price: 299,
+    hours: 6,
+    scope: "Estándar",
+    review: "Quincenal",
+    pitch: "Para ecosistemas conectados que necesitan soporte, optimización y evolución.",
+    bullets: ["Hasta 6 h de trabajo al mes", "Todo Essential + soporte prioritario", "Revisión quincenal y optimización", "Pequeñas mejoras funcionales"],
+  },
+  {
+    id: "business",
+    name: "Business",
+    price: 499,
+    hours: 12,
+    scope: "Avanzado",
+    review: "Continua",
+    pitch: "Para sistemas avanzados donde la continuidad y la evolución son críticas.",
+    bullets: ["Hasta 12 h de trabajo al mes", "Todo Growth + monitorización avanzada", "Incidencias críticas prioritarias", "Reunión periódica de seguimiento"],
+  },
+] as const;
+
+/** Tabla comparativa de Mantenimientos.txt §12. */
+export const CARE_MATRIX: { label: string; values: [string, string, string] }[] = [
+  { label: "Soporte técnico, incidencias y errores", values: ["✓", "✓", "✓"] },
+  { label: "Consultas técnicas y ajustes menores", values: ["✓", "✓", "✓"] },
+  { label: "Adaptación a cambios de herramientas", values: ["✓", "✓", "✓"] },
+  { label: "Revisión", values: ["Mensual", "Quincenal", "Continua"] },
+  { label: "Soporte prioritario", values: ["—", "✓", "✓"] },
+  { label: "Optimización y ajustes de lógica", values: ["—", "✓", "✓"] },
+  { label: "Mejoras funcionales", values: ["—", "✓", "✓"] },
+  { label: "Asesoramiento técnico", values: ["—", "✓", "✓"] },
+  { label: "Monitorización avanzada", values: ["—", "—", "✓"] },
+  { label: "Incidencias críticas prioritarias", values: ["—", "—", "✓"] },
+  { label: "Reunión periódica", values: ["—", "—", "✓"] },
+];
+
+export const SCOPES = [
+  { id: "basico", label: "Básico", text: "Pocas automatizaciones sencillas, integraciones estándar, sin backend propio." },
+  { id: "estandar", label: "Estándar", text: "Varias automatizaciones conectadas, CRM, APIs, IA, webhooks o bases de datos." },
+  { id: "avanzado", label: "Avanzado", text: "Aplicaciones web, áreas privadas, backend propio, Stripe, procesos críticos." },
+] as const;
+
+/* ------------------------------------------------------------------ */
+/* FAQ general (home)                                                  */
+/* ------------------------------------------------------------------ */
+
+export const HOME_FAQS = [
+  {
+    q: "¿Cuánto cuesta automatizar un proceso?",
+    a: "Depende de lo que automaticemos. Tras el diagnóstico gratuito te damos un presupuesto cerrado para la implantación, con pagos vinculados a hitos del proyecto. El mantenimiento con Modira Care va desde 149 €/mes, IVA incluido.",
+  },
+  {
+    q: "¿Qué pasa si una automatización falla?",
+    a: "Si el fallo viene de nuestra implantación, lo corregimos dentro del periodo de garantía sin coste. Con Modira Care, además, resolvemos incidencias, adaptamos integraciones cuando cambia una herramienta y revisamos periódicamente que todo funcione.",
+  },
+  {
+    q: "¿Necesito cambiar mis programas?",
+    a: "No. Trabajamos con los que ya usas, salvo que no tengan ninguna forma de conectarse. En ese caso te lo decimos en el diagnóstico.",
+  },
+  {
+    q: "¿La IA puede equivocarse?",
+    a: "Sí. Por eso usamos IA solo donde aporta, las decisiones importantes las aprueba una persona y todo queda registrado.",
+  },
+  {
+    q: "¿De quién es lo que construís?",
+    a: "Tuyo: flujos, código y documentación. Las herramientas de terceros (plataforma de automatización, API de IA, WhatsApp) se contratan a tu nombre, sin sobrecoste.",
+  },
+  {
+    q: "¿Trabajáis con empresas pequeñas?",
+    a: "Sí. Trabajamos sobre todo con pymes de servicios, de unas pocas personas a un centenar, con administración o equipo comercial saturados.",
+  },
+  {
+    q: "¿Y si no merece la pena automatizar?",
+    a: "Te lo decimos en el diagnóstico. Es gratuito y sin compromiso precisamente para eso.",
+  },
+];
+
+/* ------------------------------------------------------------------ */
+/* Formulario                                                          */
+/* ------------------------------------------------------------------ */
+
+/** Mismos valores que el formulario anterior (continuidad de datos en el CRM). */
+export const EMPLOYEE_RANGES = ["Solo yo", "2 a 10", "11 a 50", "51 a 250", "Más de 250"] as const;
+
+export const SECTOR_OPTIONS = [
+  "Mantenimiento e instalaciones",
+  "Asesoría, gestoría o despacho",
+  "Ingeniería o consultoría",
+  "Clínica o centro de salud privado",
+  "Comercio o distribución B2B",
+  "Construcción o reformas",
+  "Industria",
+  "Otro",
+] as const;
+
+/** Rutas legales. Los textos vigentes viven en Supabase (legal_documents) salvo el aviso legal. */
+export const LEGAL = {
+  aviso: "/legal/aviso-legal",
+  privacidad: "/legal/privacidad",
+  cookies: "/legal/cookies",
+  terminos: "/legal/terminos",
+  auditoria: "/legal/condiciones-auditoria",
+  ia: "/legal/uso-de-ia",
+} as const;

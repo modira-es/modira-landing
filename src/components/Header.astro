@@ -1,0 +1,195 @@
+---
+import Logo from "./Logo.astro";
+import { CLIENT_PORTAL_URL, NAV } from "../data/site";
+
+const path = Astro.url.pathname.replace(/\.html$/, "").replace(/\/index$/, "").replace(/\/$/, "") || "/";
+const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
+---
+
+<header class="site-header" data-header>
+  <div class="wrap bar">
+    <a href="/" class="brand" aria-label="MODIRA, inicio">
+      <Logo size={28} />
+    </a>
+
+    <nav aria-label="Principal" class="primary hide-md">
+      {
+        NAV.map((item) => (
+          <a class="navlink" href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined} data-track="nav_click" data-track-item={item.label} data-track-location="header">
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="actions">
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Cambiar a modo claro">
+        <svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+        <svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path></svg>
+      </button>
+      <a class="navlink small hide-md" href={CLIENT_PORTAL_URL} rel="noopener" data-track="client_area_click" data-track-cta-location="header">Área de clientes</a>
+      <a class="btn btn-p btn-sm cta-desk" href="/diagnostico" data-track="cta_click" data-track-cta-id="diagnostico" data-track-cta-location="header">Diagnóstico gratis</a>
+      <button class="icon-btn show-md" type="button" data-menu-open aria-expanded="false" aria-controls="mobile-menu" aria-label="Abrir menú">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Menú móvil a pantalla completa -->
+<div id="mobile-menu" class="mobile-menu" role="dialog" aria-modal="true" aria-label="Menú" hidden>
+  <div class="wrap mm-top">
+    <a href="/" class="brand" aria-label="MODIRA, inicio"><Logo size={28} /></a>
+    <button class="icon-btn" type="button" data-menu-close aria-label="Cerrar menú">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+    </button>
+  </div>
+  <nav aria-label="Menú móvil" class="wrap mm-nav">
+    <a href="/" class="mm-link" aria-current={path === "/" ? "page" : undefined}>Inicio</a>
+    {NAV.map((item, i) => <a href={item.href} class="mm-link" style={`--i:${i + 1}`} aria-current={isCurrent(item.href) ? "page" : undefined} data-track="nav_click" data-track-item={item.label} data-track-location="mobile_menu">{item.label}</a>)}
+    <a href="/recursos/calculadora-de-ahorro" class="mm-link" style="--i:6">Calculadora de ahorro</a>
+  </nav>
+  <div class="wrap mm-foot">
+    <a class="btn btn-p" href="/diagnostico" data-track="cta_click" data-track-cta-id="diagnostico" data-track-cta-location="mobile_menu">Reservar diagnóstico gratuito</a>
+    <a class="btn btn-g" href={CLIENT_PORTAL_URL} rel="noopener" data-track="client_area_click" data-track-cta-location="mobile_menu">Área de clientes</a>
+  </div>
+</div>
+
+<!-- CTA fijo inferior en móvil -->
+<div class="mobile-cta show-md" data-mobile-cta>
+  <a class="btn btn-p" href="/diagnostico" data-track="cta_click" data-track-cta-id="diagnostico" data-track-cta-location="mobile_sticky">Diagnóstico gratis</a>
+</div>
+
+<style>
+  .site-header {
+    position: sticky; top: 0; z-index: 40;
+    background: var(--header);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    border-bottom: 1px solid rgba(var(--lnA), 0.06);
+  }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: var(--header-h); }
+  .brand { display: inline-flex; align-items: center; color: var(--fg); text-decoration: none; min-height: 44px; }
+  .brand:hover { color: var(--hi); }
+  .primary { display: flex; gap: 28px; align-items: center; }
+  .navlink { color: var(--fg2b); text-decoration: none; font-size: 15px; font-weight: 500; position: relative; padding: 10px 0; }
+  .navlink.small { font-size: 14px; }
+  .navlink:hover { color: var(--hi); }
+  .navlink[aria-current="page"] { color: var(--hi); }
+  .navlink[aria-current="page"]::after {
+    content: ""; position: absolute; left: 50%; bottom: 2px; width: 4px; height: 4px; border-radius: 50%;
+    background: var(--acc); transform: translateX(-50%);
+  }
+  .actions { display: flex; gap: 14px; align-items: center; }
+  .icon-btn {
+    width: 44px; height: 44px; border-radius: var(--r-pill); border: 1px solid rgba(var(--lnA), 0.16);
+    background: transparent; color: var(--fg); display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; padding: 0; transition: border-color var(--dur-2) var(--ease-out), transform var(--dur-1) var(--ease-out);
+  }
+  .icon-btn:hover { border-color: rgba(var(--lnA), 0.4); }
+  .icon-btn:active { transform: scale(0.94); }
+  :global(:root) .i-moon { display: none; }
+  :global(:root.light) .i-moon { display: block; }
+  :global(:root.light) .i-sun { display: none; }
+  @media (max-width: 480px) { .cta-desk { display: none; } }
+
+  .mobile-menu {
+    position: fixed; inset: 0; z-index: 60; background: var(--bg);
+    display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .mobile-menu[hidden] { display: none; }
+  .mm-top { display: flex; justify-content: space-between; align-items: center; min-height: var(--header-h); }
+  .mm-nav { display: flex; flex-direction: column; padding-top: 24px; padding-bottom: 24px; flex: 1; }
+  .mm-link {
+    font-family: var(--font-disp); font-weight: 600; font-size: clamp(28px, 8vw, 40px); letter-spacing: -0.03em;
+    color: var(--fg); text-decoration: none; padding: 10px 0; border-bottom: 1px solid rgba(var(--lnA), 0.08);
+  }
+  .mm-link[aria-current="page"] { color: var(--acc-t); }
+  .mm-foot { display: flex; flex-direction: column; gap: 12px; padding-bottom: 32px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .mobile-menu:not([hidden]) .mm-link { animation: mmIn 0.32s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 35ms); }
+    .mobile-menu:not([hidden]) { animation: fadeIn 0.2s var(--ease-out); }
+  }
+  @keyframes mmIn { from { opacity: 0; transform: translateY(12px); } }
+  @keyframes fadeIn { from { opacity: 0; } }
+
+  .mobile-cta {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 35;
+    padding: 10px var(--gutter-r) calc(10px + env(safe-area-inset-bottom)) var(--gutter-l);
+    background: var(--header); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid rgba(var(--lnA), 0.08);
+    transform: translateY(110%); transition: transform 0.3s var(--ease-out);
+  }
+  .mobile-cta .btn { width: 100%; }
+  .mobile-cta.is-on { transform: none; }
+</style>
+
+<script>
+  import { track } from "../lib/analytics";
+
+  // Tema: claro/oscuro recordado en el navegador.
+  const root = document.documentElement;
+  const toggle = document.querySelector<HTMLButtonElement>("[data-theme-toggle]");
+  const label = () => {
+    const light = root.classList.contains("light");
+    toggle?.setAttribute("aria-label", light ? "Cambiar a modo oscuro" : "Cambiar a modo claro");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", light ? "#F5F4F0" : "#0A0C0F");
+  };
+  label();
+  toggle?.addEventListener("click", () => {
+    document.body.classList.add("theme-anim");
+    const light = root.classList.toggle("light");
+    try { localStorage.setItem("modira-theme", light ? "light" : "dark"); } catch { /* noop */ }
+    label();
+    track("theme_change", { theme: light ? "light" : "dark" });
+    window.setTimeout(() => document.body.classList.remove("theme-anim"), 350);
+  });
+
+  // Menú móvil con trampa de foco y Escape.
+  const menu = document.getElementById("mobile-menu")!;
+  const openBtn = document.querySelector<HTMLButtonElement>("[data-menu-open]");
+  const closeBtn = menu.querySelector<HTMLButtonElement>("[data-menu-close]");
+  const focusables = () => Array.from(menu.querySelectorAll<HTMLElement>("a, button"));
+  const close = () => {
+    menu.hidden = true;
+    document.body.style.overflow = "";
+    openBtn?.setAttribute("aria-expanded", "false");
+    openBtn?.focus();
+  };
+  openBtn?.addEventListener("click", () => {
+    menu.hidden = false;
+    document.body.style.overflow = "hidden";
+    openBtn.setAttribute("aria-expanded", "true");
+    closeBtn?.focus();
+  });
+  closeBtn?.addEventListener("click", close);
+  menu.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") close();
+    if (e.key === "Tab") {
+      const f = focusables();
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+  window.matchMedia("(min-width: 961px)").addEventListener("change", (m) => { if (m.matches && !menu.hidden) close(); });
+
+  // CTA fijo móvil: aparece tras el hero y se oculta cuando hay un formulario o CTA final a la vista.
+  const sticky = document.querySelector<HTMLElement>("[data-mobile-cta]");
+  if (sticky) {
+    const hideZones = document.querySelectorAll("[data-hide-sticky]");
+    let pastHero = false;
+    let inZone = 0;
+    const update = () => sticky.classList.toggle("is-on", pastHero && inZone === 0);
+    const onScroll = () => { pastHero = window.scrollY > window.innerHeight * 0.6; update(); };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) inZone += e.isIntersecting ? 1 : -1;
+      inZone = Math.max(0, inZone);
+      update();
+    });
+    hideZones.forEach((z) => io.observe(z));
+  }
+</script>

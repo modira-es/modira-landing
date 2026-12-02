@@ -1,0 +1,87 @@
+---
+import Base from "../../layouts/Base.astro";
+import HeroVisual from "../../components/HeroVisual.astro";
+import PageHero from "../../components/PageHero.astro";
+import CtaFinal from "../../components/CtaFinal.astro";
+import { SECTORS } from "../../data/site";
+import { breadcrumb, graph, webPage } from "../../lib/seo";
+
+const title = "Automatización por sectores: mantenimiento y asesorías | MODIRA";
+const description =
+  "Automatizaciones pensadas para empresas de mantenimiento e instalaciones y para asesorías, despachos e ingenierías. Diagnóstico gratuito.";
+const crumbs = [
+  { name: "Inicio", path: "/" },
+  { name: "Sectores", path: "/sectores" },
+];
+const jsonLd = graph(webPage({ path: "/sectores", title, description, type: "CollectionPage", crumbs }), breadcrumb("/sectores", crumbs));
+---
+
+<Base title={title} description={description} jsonLd={jsonLd}>
+  <PageHero
+    eyebrow="Sectores"
+    title="Conocemos cómo trabaja tu sector"
+    lead="Empezamos por dos sectores donde el trabajo repetitivo se come más horas. Si el tuyo no está, el diagnóstico gratuito sirve igual."
+    crumbs={crumbs}
+    primary={{ href: "/diagnostico", label: "Reservar diagnóstico gratuito" }}
+  >
+    <HeroVisual
+      slot="visual"
+      label="Ilustración: sectores en los que trabaja MODIRA"
+      tag="Sectores"
+      rows={[
+        ...SECTORS.map((s) => ({ dot: "on" as const, text: s.name, meta: "Paquete" })),
+        { dot: "sched" as const, text: "Tu sector", meta: "Hablemos" },
+      ]}
+      foot={{ k: "Empieza por", v: "Diagnóstico gratis" }}
+      chips={[{ dot: "on", text: "Del aviso a la factura" }, { dot: "on", text: "Documentación sin perseguir" }]}
+    />
+  </PageHero>
+
+  <section class="section" aria-label="Sectores">
+    <div class="wrap section-body">
+      {
+        SECTORS.map((s, i) => (
+          <a class="card sec" href={`/sectores/${s.slug}`} data-reveal style={`--d:${i * 60}ms`} data-track="sector_click" data-track-sector={s.slug}>
+            <div class="sec-copy">
+              <span class="mono accent">{s.name}</span>
+              <h2 class="disp h2 sec-title">{s.pain}</h2>
+              <p class="muted">{s.lead}</p>
+              <span class="link-arrow">Ver {s.name.toLowerCase()} <span class="arr" aria-hidden="true">→</span></span>
+            </div>
+            <div class="panel sec-flow" aria-hidden="true">
+              <span class="mono eyebrow">{s.packageName}</span>
+              <ol role="list">
+                {s.flow.map((f, j) => (
+                  <li>
+                    <span class:list={["dot", j === s.flow.length - 1 ? "sched" : "on"]} />
+                    {f}
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </a>
+        ))
+      }
+      <div class="card card--dashed other" data-reveal>
+        <div>
+          <span class="mono eyebrow">Otro sector</span>
+          <h2 class="disp h3">Clínicas privadas, distribución B2B, industria, construcción…</h2>
+          <p class="muted">Trabajamos con pymes de servicios de muchos sectores. Cuéntanos el tuyo y te decimos con honestidad si podemos ayudarte.</p>
+        </div>
+        <a class="btn btn-p" href="/diagnostico" data-track="cta_click" data-track-cta-id="otro_sector" data-track-cta-location="sectores">Reservar diagnóstico gratuito</a>
+      </div>
+    </div>
+  </section>
+
+  <CtaFinal location="sectores" withForm={false} />
+</Base>
+
+<style>
+  .sec { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: clamp(24px, 4vw, 56px); padding: clamp(24px, 4vw, 48px); align-items: center; }
+  .sec-copy { display: flex; flex-direction: column; gap: 16px; }
+  .sec-title { font-size: clamp(24px, 1rem + 1.5vw, 36px); }
+  .sec-flow ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+  .sec-flow li { display: flex; gap: 12px; align-items: center; font-weight: 500; }
+  .other { padding: clamp(24px, 4vw, 40px); display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; align-items: center; }
+  .other > div { max-width: 640px; display: flex; flex-direction: column; gap: 12px; }
+</style>
