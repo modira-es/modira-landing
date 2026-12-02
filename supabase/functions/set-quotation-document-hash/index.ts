@@ -1,3 +1,4 @@
+import { SESSION_BLOCK_MESSAGE, sessionSecurityBlock } from "../_shared/session_gate.ts";
 import {
   createClient,
   type SupabaseClient,
@@ -8,6 +9,23 @@ import {
   StandardFonts,
   rgb,
 } from "npm:pdf-lib@1.17.1";
+
+// Mensaje de error apto para el cliente: conserva los mensajes de
+// negocio (RAISE de la BD con P0001/42501 y errores propios) y oculta
+// detalles internos de Stripe, restricciones de BD y otros códigos SQL.
+function publicErrorMessage(error: unknown, fallback: string): string {
+  if (!error || typeof error !== "object") return fallback;
+  const e = error as { message?: unknown; code?: unknown; type?: unknown };
+  if (typeof e.type === "string" && e.type.startsWith("Stripe")) return fallback;
+  if (typeof e.code === "string" && !["P0001", "42501"].includes(e.code)) return fallback;
+  if (typeof e.message !== "string" || e.message.length === 0) return fallback;
+  // Auditoría 2026-12-01 (S-25): los errores envueltos como
+  // "No se ha podido X: <detalle interno>" solo exponen la primera parte.
+  const wrapped = e.message.match(/^([^:]{0,200}?no se ha(?:n)? podido[^:]{0,200}): /i);
+  if (wrapped) return wrapped[1] + ".";
+  return e.message.length <= 300 ? e.message : fallback;
+}
+
 
 // ============================================================
 // MODIRA — QUOTATION DOCUMENT
@@ -2999,6 +3017,21 @@ async function signAndAcceptQuotation(
     throw new Error("La imagen de la firma no es un PNG válido");
   }
 
+  // Antes de cualquier trabajo con service_role (descarga, regeneración
+  // y subida del PDF): el presupuesto debe ser visible para el usuario
+  // con su propio JWT (RLS: cliente activo de la empresa del presupuesto).
+  // El llamador ya ha descartado a los trabajadores.
+  const { data: visibleQuotation, error: visibilityError } =
+    await authenticatedClient
+      .from("quotations")
+      .select("id")
+      .eq("id", quotationId)
+      .maybeSingle();
+
+  if (visibilityError || !visibleQuotation) {
+    throw new Error("No tienes acceso a este presupuesto");
+  }
+
   // Obtener el presupuesto.
   const quotation = await getQuotation(quotationId);
 
@@ -3337,6 +3370,9 @@ Deno.serve(
           corsHeaders,
         );
       }
+      if (await sessionSecurityBlock(authHeader)) {
+        return jsonResponse({ error: SESSION_BLOCK_MESSAGE }, 403, corsHeaders);
+      }
 
       // --------------------------------------------------------
       // 5. BODY
@@ -3658,9 +3694,7 @@ if (!uuidPattern.test(quotationId)) {
       );
 
       const message =
-        error instanceof Error
-          ? error.message
-          : "Error interno al procesar el documento del presupuesto";
+        publicErrorMessage(error, "Error interno al procesar el documento del presupuesto");
 
       return jsonResponse(
         {

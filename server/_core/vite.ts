@@ -58,10 +58,30 @@ export function serveStatic(app: Express) {
     );
   }
 
-  app.use(express.static(distPath));
+  // Igual que Vercel: /servicios → servicios/index.html prerenderizado, sin
+  // redirección a la barra final.
+  app.use(express.static(distPath, { redirect: false }));
+  app.use((req, res, next) => {
+    if (req.method !== "GET" && req.method !== "HEAD") return next();
+    let clean: string;
+    try {
+      clean = path.normalize(decodeURIComponent(req.path)).replace(/^[\\/]+/, "");
+    } catch {
+      return next();
+    }
+    if (clean.includes("..")) return next();
+    const candidate = path.resolve(distPath, clean, "index.html");
+    if (candidate.startsWith(distPath) && fs.existsSync(candidate)) return res.sendFile(candidate);
+    next();
+  });
 
-  // fall through to index.html if the file doesn't exist
+  // Cualquier otra ruta es un 404 real (el HTML prerenderizado de NotFound).
   app.use("*", (_req, res) => {
-    res.sendFile(path.resolve(distPath, "index.html"));
+    const notFound = path.resolve(distPath, "404.html");
+    if (fs.existsSync(notFound)) {
+      res.status(404).sendFile(notFound);
+    } else {
+      res.sendFile(path.resolve(distPath, "index.html"));
+    }
   });
 }

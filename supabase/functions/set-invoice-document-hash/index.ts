@@ -1,3 +1,4 @@
+import { SESSION_BLOCK_MESSAGE, sessionSecurityBlock } from "../_shared/session_gate.ts";
 import {
   createClient,
   type SupabaseClient,
@@ -7,6 +8,23 @@ import {
   StandardFonts,
   rgb,
 } from "npm:pdf-lib@1.17.1";
+
+// Mensaje de error apto para el cliente: conserva los mensajes de
+// negocio (RAISE de la BD con P0001/42501 y errores propios) y oculta
+// detalles internos de Stripe, restricciones de BD y otros códigos SQL.
+function publicErrorMessage(error: unknown, fallback: string): string {
+  if (!error || typeof error !== "object") return fallback;
+  const e = error as { message?: unknown; code?: unknown; type?: unknown };
+  if (typeof e.type === "string" && e.type.startsWith("Stripe")) return fallback;
+  if (typeof e.code === "string" && !["P0001", "42501"].includes(e.code)) return fallback;
+  if (typeof e.message !== "string" || e.message.length === 0) return fallback;
+  // Auditoría 2026-12-01 (S-25): los errores envueltos como
+  // "No se ha podido X: <detalle interno>" solo exponen la primera parte.
+  const wrapped = e.message.match(/^([^:]{0,200}?no se ha(?:n)? podido[^:]{0,200}): /i);
+  if (wrapped) return wrapped[1] + ".";
+  return e.message.length <= 300 ? e.message : fallback;
+}
+
 
 // ============================================================
 // SUPABASE
@@ -2546,6 +2564,9 @@ Deno.serve(async (req) => {
         },
       );
     }
+    if (await sessionSecurityBlock(authHeader)) {
+      return new Response(JSON.stringify({ error: SESSION_BLOCK_MESSAGE }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
 
     // ========================================================
     // 4. COMPROBAR QUE ES WORKER
@@ -2854,9 +2875,7 @@ Deno.serve(async (req) => {
     );
 
     const message =
-      error instanceof Error
-        ? error.message
-        : "Error interno al procesar el documento de la factura";
+      publicErrorMessage(error, "Error interno al procesar el documento de la factura");
 
     return new Response(
       JSON.stringify({

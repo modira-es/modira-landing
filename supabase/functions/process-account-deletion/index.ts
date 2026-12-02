@@ -1,3 +1,4 @@
+import { SESSION_BLOCK_MESSAGE, sessionSecurityBlock } from "../_shared/session_gate.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
@@ -13,6 +14,11 @@ if (
 ) {
   throw new Error("Supabase environment variables are missing");
 }
+
+// Valores ya validados (el estrechamiento de tipos no se conserva
+// dentro de funciones declaradas).
+const SUPABASE_URL_CHECKED: string = SUPABASE_URL;
+const SUPABASE_ANON_KEY_CHECKED: string = SUPABASE_ANON_KEY;
 
 /*
  * ============================================================
@@ -64,13 +70,36 @@ const adminClient = createClient(
  * ============================================================
  */
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
+/*
+ * Mismo criterio que el resto de funciones con sesión de usuario:
+ * solo se devuelve Access-Control-Allow-Origin para los orígenes
+ * configurados en MODIRA_ALLOWED_ORIGINS (fail-closed).
+ */
+const allowedOrigins = new Set(
+  (Deno.env.get("MODIRA_ALLOWED_ORIGINS") ?? "")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean),
+);
+
+const corsHeaders: Record<string, string> = {
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Content-Type": "application/json",
+  "Cache-Control": "no-store",
+  "Vary": "Origin",
 };
+
+function withAllowedOrigin(
+  response: Response,
+  origin: string | null,
+): Response {
+  if (origin && allowedOrigins.has(origin)) {
+    response.headers.set("Access-Control-Allow-Origin", origin);
+  }
+  return response;
+}
 
 /*
  * ============================================================
@@ -112,7 +141,14 @@ function isValidUuid(value: unknown): value is string {
  * ============================================================
  */
 
-Deno.serve(async (req) => {
+Deno.serve(async (req) =>
+  withAllowedOrigin(
+    await handleRequest(req),
+    req.headers.get("Origin"),
+  )
+);
+
+async function handleRequest(req: Request): Promise<Response> {
   /*
    * ----------------------------------------------------------
    * 1. CORS
@@ -194,6 +230,10 @@ Deno.serve(async (req) => {
       );
     }
 
+    if (await sessionSecurityBlock(accessToken)) {
+      return jsonResponse({ error: SESSION_BLOCK_MESSAGE }, 403);
+    }
+
     const workerId = user.id;
 
     /*
@@ -211,8 +251,8 @@ Deno.serve(async (req) => {
      */
 
     const workerClient = createClient(
-      SUPABASE_URL,
-      SUPABASE_ANON_KEY,
+      SUPABASE_URL_CHECKED,
+      SUPABASE_ANON_KEY_CHECKED,
       {
         global: {
           headers: {
@@ -524,11 +564,12 @@ Deno.serve(async (req) => {
     }
 
     /*
-     * Si existe profile, obligatoriamente debe ser cliente.
+     * El perfil debe existir y ser de cliente. Sin perfil no se puede
+     * verificar el tipo de cuenta, así que no se borra (S-26).
      */
 
     if (
-      targetProfile &&
+      !targetProfile ||
       targetProfile.rol !== "user"
     ) {
       await adminClient
@@ -769,6 +810,122 @@ Deno.serve(async (req) => {
 
     /*
      * --------------------------------------------------------
+     * 16-bis. CONTRATOS DE MANTENIMIENTO VIVOS
+     * --------------------------------------------------------
+     *
+     * maintenance_contracts.user_id es ON DELETE CASCADE: borrar
+     * la cuenta eliminaría el contrato mientras la suscripción de
+     * Stripe sigue cobrando. Debe cancelarse antes.
+     */
+
+    const {
+      data: liveContracts,
+      error: contractsError,
+    } = await adminClient
+      .from("maintenance_contracts")
+      .select("id, estado")
+      .eq("user_id", targetUserId)
+      .in("estado", ["activo", "pausado"])
+      .limit(1);
+
+    if (contractsError) {
+      console.error("Maintenance contract check failed:", contractsError);
+
+      await adminClient
+        .from("account_deletion_requests")
+        .update({ status: "failed" })
+        .eq("id", requestId);
+
+      return jsonResponse(
+        { error: "Unable to verify maintenance contracts" },
+        500,
+      );
+    }
+
+    if (liveContracts && liveContracts.length > 0) {
+      await adminClient
+        .from("account_deletion_requests")
+        .update({ status: "blocked" })
+        .eq("id", requestId);
+
+      return jsonResponse(
+        {
+          error: "Account deletion blocked by a live maintenance contract",
+          status: "blocked",
+          reason: "maintenance_contract",
+          contract_id: liveContracts[0].id,
+        },
+        409,
+      );
+    }
+
+    /*
+     * --------------------------------------------------------
+     * 16-ter. DOCUMENTOS FISCALES EMITIDOS
+     * --------------------------------------------------------
+     *
+     * Las facturas emitidas deben conservarse (obligación fiscal) y
+     * el trigger invoices_guard_delete_draft_only impide borrarlas en
+     * cascada, por lo que deleteUser fallaría. Se informa de forma
+     * explícita en lugar de dejar la solicitud en "failed". La vía
+     * para estas cuentas (anonimización conservando la factura) es
+     * una decisión jurídica pendiente.
+     */
+
+    const {
+      data: fiscalInvoices,
+      error: fiscalInvoicesError,
+    } = await adminClient
+      .from("invoices")
+      .select("id")
+      .eq("user_id", targetUserId)
+      .neq("estado", "borrador")
+      .limit(1);
+
+    const {
+      data: fiscalMaintenanceInvoices,
+      error: fiscalMaintenanceError,
+    } = await adminClient
+      .from("maintenance_invoices")
+      .select("id")
+      .eq("user_id", targetUserId)
+      .limit(1);
+
+    if (fiscalInvoicesError || fiscalMaintenanceError) {
+      console.error("Fiscal record check failed:", fiscalInvoicesError ?? fiscalMaintenanceError);
+
+      await adminClient
+        .from("account_deletion_requests")
+        .update({ status: "failed" })
+        .eq("id", requestId);
+
+      return jsonResponse(
+        { error: "Unable to verify fiscal records" },
+        500,
+      );
+    }
+
+    if (
+      (fiscalInvoices && fiscalInvoices.length > 0) ||
+      (fiscalMaintenanceInvoices && fiscalMaintenanceInvoices.length > 0)
+    ) {
+      await adminClient
+        .from("account_deletion_requests")
+        .update({ status: "blocked" })
+        .eq("id", requestId);
+
+      return jsonResponse(
+        {
+          error: "Account deletion blocked: issued invoices must be retained",
+          status: "blocked",
+          reason: "fiscal_records_retention",
+        },
+        409,
+      );
+    }
+
+    /*
+     * --------------------------------------------------------
      * 17. ÚLTIMA COMPROBACIÓN DE LA REQUEST
      * --------------------------------------------------------
      *
@@ -928,4 +1085,4 @@ Deno.serve(async (req) => {
       500,
     );
   }
-});
+}

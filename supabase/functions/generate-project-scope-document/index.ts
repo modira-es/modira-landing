@@ -1,5 +1,20 @@
+import { SESSION_BLOCK_MESSAGE, sessionSecurityBlock } from "../_shared/session_gate.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "npm:pdf-lib@1.17.1";
+
+// Mensaje de error apto para el cliente: conserva los mensajes de
+// negocio (RAISE de la BD con P0001/42501 y errores propios) y oculta
+// detalles internos de Stripe, restricciones de BD y otros códigos SQL.
+function publicErrorMessage(error: unknown, fallback: string): string {
+  if (!error || typeof error !== "object") return fallback;
+  const e = error as { message?: unknown; code?: unknown; type?: unknown };
+  if (typeof e.type === "string" && e.type.startsWith("Stripe")) return fallback;
+  if (typeof e.code === "string" && !["P0001", "42501"].includes(e.code)) return fallback;
+  return typeof e.message === "string" && e.message.length > 0 && e.message.length <= 300
+    ? e.message
+    : fallback;
+}
+
 
 // ============================================================================
 // MODIRA — GENERACIÓN Y PUBLICACIÓN DEL DOCUMENTO OFICIAL DE ALCANCE
@@ -531,6 +546,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
     if (userError || !userData.user) {
       return jsonResponse({ success: false, error: "La sesión no es válida o ha caducado." }, 401, headers);
     }
+    if (await sessionSecurityBlock(authorization)) {
+      return jsonResponse({ success: false, error: SESSION_BLOCK_MESSAGE }, 403, headers);
+    }
 
     const { data: isWorker, error: workerError } = await supabaseUser.rpc("current_user_is_worker");
     if (workerError) {
@@ -702,7 +720,6 @@ Deno.serve(async (req: Request): Promise<Response> => {
       return jsonResponse({
         success: false,
         error: "El PDF se ha generado y guardado, pero la publicación en la base de datos ha fallado. No vuelvas a subir otro archivo; reintenta la misma operación o revisa el error devuelto.",
-        details: publishError.message,
         document_path: documentPath,
         document_sha256: finalHash,
       }, 502, headers);
@@ -721,7 +738,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     }, 200, headers);
   } catch (error) {
     console.error("Error inesperado en generate-project-scope-document:", error);
-    const message = error instanceof Error ? error.message : "Error inesperado";
+    const message = publicErrorMessage(error, "Error inesperado");
     return jsonResponse({ success: false, error: message }, 500, headers);
   }
 });

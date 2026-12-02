@@ -11,6 +11,7 @@ import {
 import { PasswordStrengthIndicator } from "@/components/PasswordStrengthIndicator";
 import { useRef, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
+import { Logo } from "@/site/components/Logo";
 import {
   Turnstile,
   type TurnstileInstance,
@@ -402,16 +403,17 @@ export default function Auth() {
     legalAccepted.privacy;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-white via-[#F5F7FA] to-white flex items-center justify-center p-4">
-      <Card className="w-full max-w-md border-2 border-gray-200 shadow-xl">
+    <div className="min-h-screen bg-canvas flex flex-col items-center justify-center gap-8 p-4">
+      <Logo size={32} />
+      <Card className="w-full max-w-md rounded-xl border border-line-subtle shadow-none">
         <div className="p-8">
 
           <div className="mb-8 text-center">
-            <h1 className="text-3xl font-bold text-[#1E3A8A] mb-2">
-              Modira
+            <h1 className="text-2xl font-semibold tracking-[-0.015em] text-fg mb-2">
+              Acceso clientes
             </h1>
 
-            <p className="text-gray-600">
+            <p className="text-fg-muted">
               {mode === "login"
                 ? "Inicia sesión en tu cuenta"
                 : mode === "register"
@@ -423,11 +425,11 @@ export default function Auth() {
           </div>
 
           {error && (
-            <div className="mb-6 p-4 bg-red-50 border-l-4 border-red-500 rounded">
+            <div className="mb-6 rounded-md border border-error/25 bg-error-bg p-4">
               <div className="flex gap-3">
-                <AlertCircle className="h-5 w-5 text-red-600 flex-shrink-0 mt-0.5" />
+                <AlertCircle className="h-5 w-5 text-error flex-shrink-0 mt-0.5" />
 
-                <p className="text-sm text-red-700">
+                <p className="text-sm text-error">
                   {error}
                 </p>
               </div>
@@ -435,11 +437,11 @@ export default function Auth() {
           )}
 
           {success && (
-            <div className="mb-6 p-4 bg-green-50 border-l-4 border-green-500 rounded">
+            <div className="mb-6 rounded-md border border-success/25 bg-success-bg p-4">
               <div className="flex gap-3">
-                <CheckCircle className="h-5 w-5 text-green-600 flex-shrink-0 mt-0.5" />
+                <CheckCircle className="h-5 w-5 text-success flex-shrink-0 mt-0.5" />
 
-                <p className="text-sm text-green-700">
+                <p className="text-sm text-success">
                   {success}
                 </p>
               </div>
@@ -452,7 +454,7 @@ export default function Auth() {
               className="space-y-4"
             >
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                <label className="block text-sm font-semibold text-fg-2 mb-2">
                   Correo electrónico
                 </label>
 
@@ -476,7 +478,7 @@ export default function Auth() {
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                <label className="block text-sm font-semibold text-fg-2 mb-2">
                   Contraseña
                 </label>
 
@@ -513,7 +515,7 @@ export default function Auth() {
                         !showPassword
                       )
                     }
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-fg-muted hover:text-fg-2"
                     disabled={
                       loading ||
                       authLoading
@@ -554,7 +556,7 @@ export default function Auth() {
 
               <Button
                 type="submit"
-                className="w-full bg-[#1E3A8A] hover:bg-[#1E3A8A]/90 text-white font-semibold py-2"
+                className="w-full bg-copper hover:bg-copper-hover active:bg-copper-active text-ink h-[52px] text-base font-semibold py-2"
                 disabled={
                   loading ||
                   authLoading
@@ -575,7 +577,7 @@ export default function Auth() {
                     );
                     setCaptchaToken(null);
                   }}
-                  className="text-sm text-[#1E3A8A] hover:underline"
+                  className="text-sm text-brand-text hover:underline"
                   disabled={
                     loading ||
                     authLoading
@@ -584,7 +586,7 @@ export default function Auth() {
                   ¿Has olvidado tu contraseña?
                 </button>
 
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-fg-muted">
                   ¿No tienes cuenta?{" "}
                   <button
                     type="button"
@@ -594,7 +596,7 @@ export default function Auth() {
                       setError(null);
                       setSuccess(null);
                     }}
-                    className="text-[#1E3A8A] hover:underline font-semibold"
+                    className="text-brand-text hover:underline font-semibold"
                     disabled={
                       loading ||
                       authLoading
@@ -613,7 +615,7 @@ export default function Auth() {
               className="space-y-4"
             >
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                <label className="block text-sm font-semibold text-fg-2 mb-2">
                   Nombre y apellidos
                 </label>
 
@@ -640,7 +642,7 @@ export default function Auth() {
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                <label className="block text-sm font-semibold text-fg-2 mb-2">
                   Empresa (opcional)
                 </label>
 
@@ -666,7 +668,7 @@ export default function Auth() {
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                <label className="block text-sm font-semibold text-fg-2 mb-2">
                   Correo electrónico
                 </label>
 
@@ -693,7 +695,7 @@ export default function Auth() {
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                <label className="block text-sm font-semibold text-fg-2 mb-2">
                   Contraseña
                 </label>
 
@@ -730,7 +732,7 @@ export default function Auth() {
                         !showPassword
                       )
                     }
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-fg-muted hover:text-fg-2"
                     disabled={
                       loading ||
                       authLoading
@@ -752,7 +754,7 @@ export default function Auth() {
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                <label className="block text-sm font-semibold text-fg-2 mb-2">
                   Confirmar contraseña
                 </label>
 
@@ -789,7 +791,7 @@ export default function Auth() {
                         !showConfirmPassword
                       )
                     }
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-fg-muted hover:text-fg-2"
                     disabled={
                       loading ||
                       authLoading
@@ -804,8 +806,8 @@ export default function Auth() {
                 </div>
               </div>
 
-              <div className="rounded-lg border border-gray-200 bg-gray-50 p-4 space-y-3">
-                <p className="text-sm font-semibold text-gray-800">
+              <div className="rounded-lg border border-line bg-glass p-4 space-y-3">
+                <p className="text-sm font-semibold text-fg-2">
                   Información legal
                 </p>
 
@@ -829,7 +831,7 @@ export default function Auth() {
                     className="mt-1 h-4 w-4 shrink-0"
                   />
 
-                  <span className="text-sm text-gray-700">
+                  <span className="text-sm text-fg-2">
   He leído y acepto los{" "}
   <a
     href="/terminos"
@@ -842,7 +844,7 @@ export default function Auth() {
         })
       );
     }}
-    className="font-semibold text-[#1E3A8A] hover:underline"
+    className="font-semibold text-brand-text hover:underline"
   >
     Términos y Condiciones de Uso de MODIRA
   </a>
@@ -870,7 +872,7 @@ export default function Auth() {
                     className="mt-1 h-4 w-4 shrink-0"
                   />
 
-                  <span className="text-sm text-gray-700">
+                  <span className="text-sm text-fg-2">
   He leído la{" "}
   <a
     href="/politica-privacidad"
@@ -883,7 +885,7 @@ export default function Auth() {
         })
       );
     }}
-    className="font-semibold text-[#1E3A8A] hover:underline"
+    className="font-semibold text-brand-text hover:underline"
   >
     Información de Privacidad
   </a>{" "}
@@ -891,7 +893,7 @@ export default function Auth() {
 </span>
                 </label>
 
-                <p className="text-xs text-[#8B1E3F]">
+                <p className="text-xs text-error">
   Ambos campos son obligatorios.
 </p>
               </div>
@@ -919,7 +921,7 @@ export default function Auth() {
 </div>
               <Button
                 type="submit"
-                className="w-full bg-[#1E3A8A] hover:bg-[#1E3A8A]/90 text-white font-semibold py-2"
+                className="w-full bg-copper hover:bg-copper-hover active:bg-copper-active text-ink h-[52px] text-base font-semibold py-2"
                 disabled={
                   loading ||
                   authLoading ||
@@ -932,7 +934,7 @@ export default function Auth() {
                   : "Registrarse"}
               </Button>
 
-              <p className="text-center text-sm text-gray-600 pt-4">
+              <p className="text-center text-sm text-fg-muted pt-4">
                 ¿Ya tienes cuenta?{" "}
                 <button
                   type="button"
@@ -942,7 +944,7 @@ export default function Auth() {
                     setError(null);
                     setSuccess(null);
                   }}
-                  className="text-[#1E3A8A] hover:underline font-semibold"
+                  className="text-brand-text hover:underline font-semibold"
                   disabled={
                     loading ||
                     authLoading
@@ -959,11 +961,11 @@ export default function Auth() {
               onSubmit={handleCompleteLegal}
               className="space-y-4"
             >
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-fg-muted">
                 Has confirmado tu correo electrónico. Para activar tu cuenta debes completar los requisitos legales.
               </p>
 
-              <div className="rounded-lg border border-gray-200 bg-gray-50 p-4 space-y-3">
+              <div className="rounded-lg border border-line bg-glass p-4 space-y-3">
                 <label className="flex items-start gap-3 cursor-pointer">
                   <input
                     type="checkbox"
@@ -984,7 +986,7 @@ export default function Auth() {
                     className="mt-1 h-4 w-4"
                   />
 
-                  <span className="text-sm text-gray-700">
+                  <span className="text-sm text-fg-2">
   He leído y acepto los{" "}
   <a
     href="/terminos"
@@ -997,7 +999,7 @@ export default function Auth() {
         })
       );
     }}
-    className="font-semibold text-[#1E3A8A] hover:underline"
+    className="font-semibold text-brand-text hover:underline"
   >
     Términos y Condiciones de Uso de MODIRA
   </a>
@@ -1025,7 +1027,7 @@ export default function Auth() {
                     className="mt-1 h-4 w-4"
                   />
 
-                  <span className="text-sm text-gray-700">
+                  <span className="text-sm text-fg-2">
   He leído la{" "}
   <a
     href="/politica-privacidad"
@@ -1038,7 +1040,7 @@ export default function Auth() {
         })
       );
     }}
-    className="font-semibold text-[#1E3A8A] hover:underline"
+    className="font-semibold text-brand-text hover:underline"
   >
     Información de Privacidad
   </a>{" "}
@@ -1049,7 +1051,7 @@ export default function Auth() {
 
               <Button
                 type="submit"
-                className="w-full bg-[#1E3A8A] hover:bg-[#1E3A8A]/90 text-white font-semibold py-2"
+                className="w-full bg-copper hover:bg-copper-hover active:bg-copper-active text-ink h-[52px] text-base font-semibold py-2"
                 disabled={
                   loading ||
                   authLoading ||
@@ -1062,7 +1064,7 @@ export default function Auth() {
                   : "Completar registro"}
               </Button>
 
-              <p className="text-xs text-gray-500 text-center">
+              <p className="text-xs text-fg-muted text-center">
                 Al completar este paso se registrarán en MODIRA las versiones vigentes de los documentos legales correspondientes.
               </p>
             </form>
@@ -1074,7 +1076,7 @@ export default function Auth() {
               className="space-y-4"
             >
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                <label className="block text-sm font-semibold text-fg-2 mb-2">
                   Correo electrónico
                 </label>
 
@@ -1124,7 +1126,7 @@ export default function Auth() {
 
               <Button
                 type="submit"
-                className="w-full bg-[#1E3A8A] hover:bg-[#1E3A8A]/90 text-white font-semibold py-2"
+                className="w-full bg-copper hover:bg-copper-hover active:bg-copper-active text-ink h-[52px] text-base font-semibold py-2"
                 disabled={
                   loading ||
                   authLoading
@@ -1136,14 +1138,14 @@ export default function Auth() {
                   : "Enviar enlace de recuperación"}
               </Button>
 
-              <p className="text-center text-sm text-gray-600 pt-4">
+              <p className="text-center text-sm text-fg-muted pt-4">
                 <button
                   type="button"
                   onClick={() => {
                     setMode("login");
                     setCaptchaToken(null);
                   }}
-                  className="text-[#1E3A8A] hover:underline font-semibold"
+                  className="text-brand-text hover:underline font-semibold"
                   disabled={
                     loading ||
                     authLoading

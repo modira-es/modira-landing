@@ -109,48 +109,34 @@ Deno.serve(async (request) => {
    * Si ya lo procesamos, devolvemos 200 y no hacemos nada más.
    */
 
-  const { data: existingEvent, error: existingEventError } =
-    await supabase
-      .from("stripe_webhook_events")
-      .select("id")
-      .eq("stripe_event_id", event.id)
-      .maybeSingle();
+  // Idempotencia por (endpoint, stripe_event_id) — migración 189.
+  // Auditoría 2026-12-01 (S-15): el evento se RESERVA antes de procesarlo
+  // (fila 'processing' con UNIQUE(endpoint, stripe_event_id)), igual que en
+  // maintenance-stripe. Dos entregas simultáneas ya no se procesan dos veces.
+  const claimed = await claimWebhookEvent(event.id, event.type);
+  const claim = claimed.result;
+  const claimStartedAt = claimed.startedAt;
 
-  if (existingEventError) {
-    console.error(
-      "Error comprobando evento existente:",
-      existingEventError
-    );
-
+  if (claim === "processed") {
     return new Response(
-      JSON.stringify({
-        error: "Error comprobando idempotencia",
-      }),
-      {
-        status: 500,
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
+      JSON.stringify({ received: true, already_processed: true }),
+      { status: 200, headers: { "Content-Type": "application/json" } },
     );
   }
 
-  if (existingEvent) {
-    console.log(
-      `Evento ${event.id} ya procesado`
-    );
-
+  if (claim === "busy") {
+    // Otra invocación lo está procesando: 409 para que Stripe reintente
+    // más tarde si aquella falla.
     return new Response(
-      JSON.stringify({
-        received: true,
-        already_processed: true,
-      }),
-      {
-        status: 200,
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
+      JSON.stringify({ received: false, processing: true }),
+      { status: 409, headers: { "Content-Type": "application/json" } },
+    );
+  }
+
+  if (claim === "error") {
+    return new Response(
+      JSON.stringify({ error: "Error comprobando idempotencia" }),
+      { status: 500, headers: { "Content-Type": "application/json" } },
     );
   }
 
@@ -417,7 +403,13 @@ switch (paymentIntent.status) {
 
       console.log("Checkout Session completada:", session.id);
 
-      if (session.payment_status === "paid") {
+      // Las sesiones de suscripción (mantenimiento) no tienen
+      // PaymentIntent propio y las procesa maintenance-stripe.
+      if (session.mode !== "payment") {
+        console.log(
+          `Checkout Session ${session.id} en modo ${session.mode}; la gestiona otro endpoint, se ignora.`,
+        );
+      } else if (session.payment_status === "paid") {
         if (!session.payment_intent) {
           throw new Error(
             `Checkout Session ${session.id} no tiene PaymentIntent`,
@@ -451,23 +443,28 @@ switch (paymentIntent.status) {
       const session =
         event.data.object as Stripe.Checkout.Session;
 
-      if (!session.payment_intent) {
-        throw new Error(
-          `Checkout Session ${session.id} no tiene PaymentIntent`
+      // Las sesiones de suscripción las gestiona maintenance-stripe.
+      if (session.mode !== "payment") {
+        console.log(`Checkout Session ${session.id} en modo ${session.mode}; se ignora.`);
+      } else {
+        if (!session.payment_intent) {
+          throw new Error(
+            `Checkout Session ${session.id} no tiene PaymentIntent`
+          );
+        }
+
+        const paymentIntent =
+          await stripe.paymentIntents.retrieve(
+            typeof session.payment_intent === "string"
+              ? session.payment_intent
+              : session.payment_intent.id
+          );
+
+        await registerPaymentIntent(
+          paymentIntent,
+          session.id
         );
       }
-
-      const paymentIntent =
-        await stripe.paymentIntents.retrieve(
-          typeof session.payment_intent === "string"
-            ? session.payment_intent
-            : session.payment_intent.id
-        );
-
-      await registerPaymentIntent(
-        paymentIntent,
-        session.id
-      );
     }
     /*
      * ==========================================================
@@ -482,23 +479,28 @@ switch (paymentIntent.status) {
       const session =
         event.data.object as Stripe.Checkout.Session;
 
-      if (!session.payment_intent) {
-        throw new Error(
-          `Checkout Session ${session.id} no tiene PaymentIntent`
+      // Las sesiones de suscripción las gestiona maintenance-stripe.
+      if (session.mode !== "payment") {
+        console.log(`Checkout Session ${session.id} en modo ${session.mode}; se ignora.`);
+      } else {
+        if (!session.payment_intent) {
+          throw new Error(
+            `Checkout Session ${session.id} no tiene PaymentIntent`
+          );
+        }
+
+        const paymentIntent =
+          await stripe.paymentIntents.retrieve(
+            typeof session.payment_intent === "string"
+              ? session.payment_intent
+              : session.payment_intent.id
+          );
+
+        await registerPaymentIntent(
+          paymentIntent,
+          session.id
         );
       }
-
-      const paymentIntent =
-        await stripe.paymentIntents.retrieve(
-          typeof session.payment_intent === "string"
-            ? session.payment_intent
-            : session.payment_intent.id
-        );
-
-      await registerPaymentIntent(
-        paymentIntent,
-        session.id
-      );
     }
 
     /*
@@ -561,29 +563,21 @@ switch (paymentIntent.status) {
      * ==========================================================
      */
 
-    const { error: eventInsertError } =
-      await supabase
-        .from("stripe_webhook_events")
-        .insert({
-          stripe_event_id: event.id,
-          event_type: event.type,
-        });
+    const { error: eventProcessedError } = await supabase
+      .from("stripe_webhook_events")
+      .update({
+        status: "processed",
+        processed_at: new Date().toISOString(),
+        processing_started_at: null,
+        last_error: null,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("stripe_event_id", event.id)
+      .eq("endpoint", "stripe-webhook")
+      .eq("processing_started_at", claimStartedAt);
 
-    if (eventInsertError) {
-      /*
-       * Puede ocurrir una carrera entre dos entregas del mismo
-       * evento. La restricción UNIQUE de la migración 012
-       * protege la tabla.
-       *
-       * Si el evento ya existe, no consideramos esto un fallo
-       * del pago.
-       */
-
-      if (
-        eventInsertError.code !== "23505"
-      ) {
-        throw eventInsertError;
-      }
+    if (eventProcessedError) {
+      throw eventProcessedError;
     }
 
     console.log(
@@ -607,19 +601,102 @@ switch (paymentIntent.status) {
       error
     );
 
+    await supabase
+      .from("stripe_webhook_events")
+      .update({
+        status: "failed",
+        processing_started_at: null,
+        last_error: (error instanceof Error ? error.message : String(error)).slice(0, 4000),
+        updated_at: new Date().toISOString(),
+      })
+      .eq("stripe_event_id", event.id)
+      .eq("endpoint", "stripe-webhook")
+      .eq("processing_started_at", claimStartedAt);
+
     return new Response(
-      JSON.stringify({
-        error:
-          error instanceof Error
-            ? error.message
-            : "Error procesando webhook",
-      }),
-      {
-        status: 500,
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
+      JSON.stringify({ error: "Error procesando webhook" }),
+      { status: 500, headers: { "Content-Type": "application/json" } },
     );
   }
 });
+// ============================================================
+// RESERVA ATÓMICA DEL EVENTO (S-15)
+// ============================================================
+const WEBHOOK_PROCESSING_TIMEOUT_MS = 10 * 60 * 1000;
+
+async function claimWebhookEvent(
+  eventId: string,
+  eventType: string,
+): Promise<{ result: "claimed" | "processed" | "busy" | "error"; startedAt: string }> {
+  const now = new Date().toISOString();
+  // Evento ya registrado antes de la migración 189.
+  const legacy = await supabase
+    .from("stripe_webhook_events")
+    .select("id")
+    .eq("stripe_event_id", eventId)
+    .eq("endpoint", "legacy")
+    .limit(1)
+    .maybeSingle();
+  if (legacy.error) {
+    console.error("Error comprobando evento legacy:", legacy.error);
+    return { result: "error", startedAt: now };
+  }
+  if (legacy.data) return { result: "processed", startedAt: now };
+
+  const insert = await supabase
+    .from("stripe_webhook_events")
+    .insert({
+      stripe_event_id: eventId,
+      event_type: eventType,
+      endpoint: "stripe-webhook",
+      status: "processing",
+      attempt_count: 1,
+      processing_started_at: now,
+      updated_at: now,
+    });
+  if (!insert.error) return { result: "claimed", startedAt: now };
+  if (insert.error.code !== "23505") {
+    console.error("Error reservando evento:", insert.error);
+    return { result: "error", startedAt: now };
+  }
+
+  const { data: row, error } = await supabase
+    .from("stripe_webhook_events")
+    .select("id, status, attempt_count, processing_started_at")
+    .eq("stripe_event_id", eventId)
+    .eq("endpoint", "stripe-webhook")
+    .maybeSingle();
+  if (error || !row) {
+    console.error("Error leyendo evento reservado:", error);
+    return { result: "error", startedAt: now };
+  }
+  if (row.status === "processed") return { result: "processed", startedAt: now };
+
+  const started = row.processing_started_at ? new Date(row.processing_started_at).getTime() : NaN;
+  const stale = !Number.isFinite(started) || Date.now() - started >= WEBHOOK_PROCESSING_TIMEOUT_MS;
+  if (row.status === "processing" && !stale) return { result: "busy", startedAt: now };
+
+  // Reintento de un evento fallido o de una reserva caducada: solo gana
+  // quien actualiza la fila tal y como la leyó.
+  let retry = supabase
+    .from("stripe_webhook_events")
+    .update({
+      status: "processing",
+      attempt_count: Number(row.attempt_count || 0) + 1,
+      processing_started_at: now,
+      processed_at: null,
+      last_error: null,
+      updated_at: now,
+    })
+    .eq("id", row.id)
+    .eq("status", row.status);
+  retry = row.processing_started_at
+    ? retry.eq("processing_started_at", row.processing_started_at)
+    : retry.is("processing_started_at", null);
+  const { data: won, error: retryError } = await retry.select("id").maybeSingle();
+  if (retryError) {
+    console.error("Error reintentando evento:", retryError);
+    return { result: "error", startedAt: now };
+  }
+  return { result: won ? "claimed" : "busy", startedAt: now };
+}

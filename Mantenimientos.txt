@@ -1,0 +1,763 @@
+﻿MODELO COMERCIAL DEFINITIVO — MODIRA CARE
+La idea central sería:
+El precio del mantenimiento depende de dos variables:
+1. El nivel de servicio que quiere el cliente.
+2. La complejidad del ecosistema que Modira debe mantener.
+Esto evita precisamente el problema que detectaste.
+Una automatización sencilla de emails no debería costar lo mismo de mantener que una plataforma con web, CRM, APIs, IA, Stripe, base de datos y múltiples automatizaciones.
+________________
+
+
+1. Los tres planes
+Yo establecería estos precios:
+Plan
+	Precio
+	Horas/mes
+	Alcance técnico
+	Essential
+	149 €/mes
+	hasta 3 h
+	Básico
+	Growth
+	299 €/mes
+	hasta 6 h
+	Estándar
+	Business
+	499 €/mes
+	hasta 12 h
+	Avanzado
+	Custom
+	A medida
+	A medida
+	Cualquier alcance
+	Precios CON IVA.
+________________
+
+
+2. Pero el precio no depende solamente de las horas
+Este es el cambio más importante.
+No queremos que ocurra esto:
+"Tengo una aplicación completa, pero solo necesito 2 horas de soporte, así que contrato Essential por 149 €."
+No.
+Las horas determinan cuánto trabajo puede realizar Modira dentro del contrato, pero el alcance determina qué infraestructura está aceptando Modira mantener.
+Por tanto:
+Las horas limitan el trabajo.
+El alcance limita la complejidad cubierta.
+Son dos límites diferentes.
+________________
+
+
+3. ALCANCE TÉCNICO
+Yo crearía internamente tres niveles.
+A. ALCANCE BÁSICO
+Pensado para sistemas pequeños.
+Puede incluir:
+* 1–3 automatizaciones sencillas.
+* Hasta 3 integraciones externas.
+* Automatizaciones de email.
+* Formularios sencillos.
+* Notificaciones.
+* Automatizaciones básicas con Make, Zapier, n8n u otras plataformas.
+* Flujos con lógica sencilla.
+* Integraciones estándar.
+* Sin infraestructura backend personalizada relevante.
+* Sin procesos empresariales críticos.
+* Sin arquitectura compleja.
+Ejemplo
+Una empresa tiene:
+Formulario web → CRM → email automático
+y además:
+Nuevo cliente → email de bienvenida.
+Eso puede entrar perfectamente en Essential.
+________________
+
+
+4. ALCANCE ESTÁNDAR
+Aquí ya tenemos una solución empresarial más seria.
+Puede incluir:
+* Hasta aproximadamente 8 automatizaciones.
+* Varias automatizaciones relacionadas.
+* Hasta 6 integraciones.
+* APIs.
+* CRM.
+* Bases de datos.
+* Automatizaciones con IA.
+* Webhooks.
+* Procesos con varias condiciones.
+* Flujos con cierta dependencia entre sistemas.
+* Automatizaciones que afectan a procesos internos relevantes.
+* Integraciones entre varias herramientas.
+Ejemplo
+Una empresa tiene:
+Web → formulario → CRM → IA → email → seguimiento comercial
+y además:
+CRM → facturación → email → registro en base de datos.
+Esto ya no debería entrar en un mantenimiento de 149 €.
+Sería Growth como mínimo.
+________________
+
+
+5. ALCANCE AVANZADO
+Aquí entra el tipo de ecosistema que Modira está construyendo actualmente.
+Puede incluir:
+* Aplicaciones web.
+* Áreas de cliente.
+* Backend personalizado.
+* Bases de datos.
+* Supabase/PostgreSQL.
+* APIs propias.
+* Stripe.
+* IA.
+* Múltiples automatizaciones interdependientes.
+* Sistemas con varios usuarios/roles.
+* Procesos empresariales críticos.
+* Integraciones múltiples.
+* Sistemas de facturación.
+* Sistemas de gestión.
+* Automatizaciones que afectan directamente a operaciones importantes de la empresa.
+* Monitorización avanzada.
+* Arquitecturas donde un fallo puede afectar a varios procesos.
+Por ejemplo:
+Web + área cliente + Supabase + Stripe + facturación + CRM + IA + automatizaciones + almacenamiento de documentos.
+Eso sería Business.
+No importa que ese mes solo haya utilizado 2 horas de Modira.
+El coste de responsabilidad y mantenimiento del ecosistema es superior.
+________________
+
+
+6. Regla fundamental para asignar el plan
+Esto lo pondría literalmente en las condiciones comerciales:
+El plan de mantenimiento se determina conjuntamente por el nivel de servicio contratado y por la complejidad técnica de las soluciones incluidas en el alcance del contrato.
+La contratación de un nivel de servicio inferior no permite incluir sistemas cuya complejidad técnica exceda el alcance correspondiente a dicho nivel.
+Así solucionamos el problema de raíz.
+________________
+
+
+7. Entonces, ¿qué compra realmente el cliente?
+Aquí es donde entra la estructura que ya tienes en la base de datos.
+La arquitectura actual de Modira ya separa correctamente planes comerciales y contratos concretos. La migración 049 crea maintenance_plans como catálogo y maintenance_contracts como contrato específico, además de guardar un plan_snapshot para conservar las condiciones contratadas históricamente.
+Yo mantendría exactamente esa filosofía.
+La estructura conceptual sería:
+MODIRA CARE
+│
+├── PLAN
+│   ├── Essential
+│   ├── Growth
+│   └── Business
+│
+├── ALCANCE TÉCNICO
+│   ├── Básico
+│   ├── Estándar
+│   └── Avanzado
+│
+├── CONTRATO
+│   ├── Empresa
+│   ├── Plan
+│   ├── Precio
+│   ├── Horas
+│   ├── Alcance
+│   ├── Soluciones cubiertas
+│   ├── Proyectos cubiertos
+│   ├── Automatizaciones cubiertas
+│   └── Condiciones
+│
+└── TRABAJO
+    ├── Incidencia
+    ├── Consulta
+    ├── Mantenimiento
+    ├── Ajuste
+    ├── Optimización
+    └── Mejora
+Y fuera de esto:
+NUEVO PROYECTO
+    ↓
+Presupuesto independiente
+________________
+
+
+8. DESCRIPCIÓN COMERCIAL DE LOS PLANES
+01 — ESSENTIAL
+149 €/mes
+Soporte y mantenimiento esencial para soluciones sencillas.
+Pensado para empresas con un ecosistema de automatización reducido que necesitan mantener sus soluciones funcionando correctamente y disponer de soporte técnico cuando sea necesario.
+Incluye
+* Soporte técnico sobre soluciones cubiertas.
+* Resolución de incidencias.
+* Corrección de errores.
+* Consultas técnicas.
+* Ajustes menores.
+* Adaptaciones menores por cambios de herramientas.
+* Revisión mensual.
+* Mantenimiento preventivo básico.
+* Hasta 3 horas de trabajo al mes.
+* Soporte estándar.
+Alcance técnico
+Básico.
+Hasta aproximadamente:
+* 3 automatizaciones sencillas.
+* 3 integraciones.
+* Flujos sin arquitectura backend compleja.
+________________
+
+
+9. 02 — GROWTH
+299 €/mes
+Soporte, mantenimiento y evolución de soluciones empresariales.
+Pensado para empresas que dependen de varias automatizaciones conectadas entre sí y necesitan no solo resolver incidencias, sino también optimizar y adaptar sus procesos.
+Incluye todo lo de Essential, además de:
+* Soporte prioritario.
+* Revisión quincenal.
+* Optimización de automatizaciones.
+* Ajustes de lógica y condiciones.
+* Mejoras de rendimiento.
+* Adaptación a cambios de procesos.
+* Adaptaciones de integraciones.
+* Pequeñas mejoras funcionales.
+* Revisión de dependencias.
+* Hasta 6 horas de trabajo al mes.
+Alcance técnico
+Estándar.
+Puede incluir:
+* Varias automatizaciones relacionadas.
+* APIs.
+* CRM.
+* IA.
+* Bases de datos.
+* Webhooks.
+* Integraciones múltiples.
+________________
+
+
+10. 03 — BUSINESS
+499 €/mes
+Mantenimiento continuo de ecosistemas digitales avanzados.
+Pensado para empresas cuya actividad depende de una infraestructura digital compuesta por múltiples sistemas, automatizaciones e integraciones.
+Incluye todo lo de Growth, además de:
+* Atención prioritaria.
+* Gestión prioritaria de incidencias críticas.
+* Monitorización avanzada.
+* Revisión del ecosistema.
+* Seguimiento de dependencias.
+* Optimización continua.
+* Asesoramiento técnico.
+* Evolución de las soluciones existentes.
+* Reunión periódica de seguimiento.
+* Hasta 12 horas de trabajo al mes.
+Alcance técnico
+Avanzado.
+Puede incluir:
+* Aplicaciones web.
+* Áreas privadas.
+* Backend.
+* Bases de datos.
+* APIs propias.
+* Stripe.
+* IA.
+* Sistemas de facturación.
+* Múltiples automatizaciones.
+* Integraciones críticas.
+________________
+
+
+11. CUSTOM
+Precio personalizado
+No lo plantearía como un cuarto plan.
+Lo presentaría como:
+Soluciones de mantenimiento personalizadas
+Para empresas que necesitan:
+* Mayor número de horas.
+* Ecosistemas de gran tamaño.
+* Monitorización específica.
+* SLA personalizado.
+* Soporte fuera del horario estándar.
+* Tiempos de respuesta específicos.
+* Sistemas críticos.
+* Múltiples aplicaciones.
+* Múltiples empresas.
+* Requisitos específicos de seguridad.
+* Equipos técnicos dedicados.
+* Reuniones adicionales.
+El precio se determina según alcance, criticidad, soporte y dedicación requerida.
+________________
+
+
+12. TABLA PARA LA WEB
+Yo pondría algo así:
+
+
+	Essential
+	Growth
+	Business
+	Precio
+	149 €/mes
+	299 €/mes
+	499 €/mes
+	Soporte técnico
+	✓
+	✓
+	✓
+	Resolución de incidencias
+	✓
+	✓
+	✓
+	Corrección de errores
+	✓
+	✓
+	✓
+	Consultas técnicas
+	✓
+	✓
+	✓
+	Ajustes menores
+	✓
+	✓
+	✓
+	Adaptación a cambios de herramientas
+	✓
+	✓
+	✓
+	Revisión
+	Mensual
+	Quincenal
+	Continua
+	Soporte prioritario
+	—
+	✓
+	✓
+	Optimización
+	—
+	✓
+	✓
+	Ajustes de lógica
+	—
+	✓
+	✓
+	Mejoras funcionales
+	—
+	✓
+	✓
+	Monitorización avanzada
+	—
+	—
+	✓
+	Incidencias críticas prioritarias
+	—
+	—
+	✓
+	Asesoramiento técnico
+	—
+	✓
+	✓
+	Reunión periódica
+	—
+	—
+	✓
+	Horas incluidas
+	3 h
+	6 h
+	12 h
+	Alcance técnico
+	Básico
+	Estándar
+	Avanzado
+	Y debajo:
+¿Tu sistema necesita un alcance diferente?
+Diseñamos un contrato personalizado según tus soluciones, integraciones, necesidades de soporte y nivel de criticidad.
+________________
+
+
+13. UNA COSA MUY IMPORTANTE: NO PUBLICAR "HASTA X AUTOMATIZACIONES" COMO ÚNICO CRITERIO
+Aquí quiero hacer una distinción importante.
+No pondría en grande:
+"Essential = hasta 3 automatizaciones."
+Porque una automatización puede tener 2 nodos y otra puede tener 50.
+El criterio comercial debería ser:
+complejidad del ecosistema
+y el número de automatizaciones sería simplemente uno de los indicadores internos.
+De hecho, hay proveedores que expresamente están abandonando el precio por número de workflows y lo vinculan a la complejidad del sistema. (SetebosStudio)
+________________
+
+
+14. QUÉ ESTÁ INCLUIDO EN EL MANTENIMIENTO
+Esta parte la dejaría prácticamente cerrada así:
+Incluido
+El mantenimiento cubre el soporte, mantenimiento y evolución de las soluciones expresamente incluidas en el contrato, siempre que las actuaciones realizadas se encuentren dentro del alcance técnico contratado y de las horas disponibles del periodo.
+Ejemplos:
+* Corregir un error existente.
+* Cambiar una condición.
+* Modificar un parámetro.
+* Cambiar un destinatario.
+* Modificar un texto automático.
+* Adaptar una integración existente.
+* Resolver una incidencia.
+* Ajustar una automatización.
+* Optimizar un flujo existente.
+* Adaptar una solución ante cambios de una herramienta externa.
+* Realizar pequeñas mejoras funcionales.
+* Resolver consultas técnicas relacionadas con las soluciones cubiertas.
+________________
+
+
+15. QUÉ NO ESTÁ INCLUIDO
+Esto es fundamental para proteger a Modira:
+No incluido
+Quedan fuera del mantenimiento:
+* Nuevas automatizaciones.
+* Nuevas integraciones.
+* Nuevas aplicaciones.
+* Nuevos módulos.
+* Rediseños completos.
+* Migraciones.
+* Desarrollo de nuevas funcionalidades.
+* Cambios sustanciales de arquitectura.
+* Nuevos sistemas de terceros.
+* Desarrollo de APIs nuevas.
+* Creación de nuevos procesos empresariales.
+* Ampliaciones que incrementen significativamente el alcance técnico contratado.
+Estas actuaciones podrán presupuestarse independientemente.
+Y algo muy importante:
+Que el cliente todavía disponga de horas disponibles no convierte una nueva funcionalidad o proyecto en una actuación incluida en mantenimiento.
+Esta frase nos protege muchísimo.
+________________
+
+
+16. GARANTÍA ≠ MANTENIMIENTO
+Esto también lo mantendría exactamente como concepto separado.
+Garantía de implementación
+Si aparece un error directamente atribuible a la implementación original realizada por Modira durante el periodo de garantía:
+Modira lo corrige sin consumir las horas del contrato de mantenimiento.
+Mantenimiento
+Una vez superada la garantía, o cuando la actuación no corresponda a un defecto de implementación, se aplican las condiciones del contrato de mantenimiento.
+________________
+
+
+17. LAS HORAS
+Yo establecería:
+Essential
+3 h/mes
+Growth
+6 h/mes
+Business
+12 h/mes
+Y añadiría:
+Las horas incluidas se utilizan para actuaciones de soporte, diagnóstico, mantenimiento, ajustes, optimización y pequeñas mejoras que estén dentro del alcance contratado.
+Y:
+Las horas no utilizadas no se acumulan ni se trasladan al siguiente periodo de facturación.
+Esto es importante para que el retainer tenga sentido económico.
+________________
+
+
+18. ¿Y SI SE PASAN DE LAS HORAS?
+Yo no publicaría todavía una tarifa universal.
+Antes de dar soporte se presupuesta el tiempo que requerirá y si se pasa del tiempo: 
+Pondría:
+Cuando una actuación incluida en el alcance requiera superar las horas disponibles del periodo, Modira podrá presupuestar las horas adicionales necesarias antes de realizar el trabajo.
+aproximadamente en 80–180 €/h, dependiendo del nivel de especialización y del tipo de trabajo. 
+Para Modira, una referencia interna razonable podría ser 90 €/h para trabajos adicionales estándar y una tarifa superior para desarrollos especializados, aunque no lo publicaría como parte principal del plan.
+________________
+
+
+19. EL CONTRATO
+Aquí es donde realmente solucionamos el problema inicial.
+Cada contrato debería decir algo parecido a:
+Empresa:
+XXXX
+
+
+Plan:
+Growth
+
+
+Precio:
+349 €/mes
+
+
+Periodicidad:
+Mensual
+
+
+Horas incluidas:
+6 h/mes
+
+
+Alcance técnico:
+Estándar
+
+
+Soluciones cubiertas:
+- Automatización comercial
+- Sistema de seguimiento de leads
+- Integración CRM
+- Automatización de facturación
+
+
+Proyectos cubiertos:
+- Proyecto A
+- Proyecto B
+
+
+Automatizaciones cubiertas:
+- Automation 1
+- Automation 2
+- Automation 3
+- Automation 4
+
+
+Fecha de inicio:
+01/10/2026
+
+
+Condiciones:
+...
+Esto es muchísimo más sólido que:
+"El cliente tiene mantenimiento de las automatizaciones de Modira."
+________________
+
+
+20. Y ESTO ENCAJA MUY BIEN CON TU DB ACTUAL
+Tu migración 049 ya tiene precisamente la separación que necesitamos:
+* maintenance_plans
+* maintenance_contracts
+* maintenance_contract_projects
+* maintenance_contract_automations
+y además plan_snapshot.
+Actualmente maintenance_contracts ya guarda el plan contratado y su snapshot comercial, mientras que las tablas de relación permiten determinar qué proyectos y automatizaciones están cubiertos.
+Por tanto, no tenemos que tirar lo que has construido.
+Lo que necesitamos hacer ahora es añadir al concepto de contrato el alcance técnico contratado.
+________________
+
+
+21. Yo añadiría un "scope snapshot"
+Por ejemplo:
+{
+  "scope_level": "standard",
+  "scope_name": "Alcance estándar",
+  "max_complexity": "standard",
+  "included_hours": 6,
+  "covered_solutions": [
+    "Sistema comercial",
+    "Automatización CRM",
+    "Automatización de seguimiento"
+  ],
+  "integrations": [
+    "CRM",
+    "Email",
+    "Webhook",
+    "API"
+  ],
+  "captured_at": "2026-09-25T..."
+}
+¿Por qué?
+Porque igual que ya haces con plan_snapshot, queremos que el contrato conserve qué compró exactamente el cliente en ese momento.
+No queremos que dentro de dos años alguien cambie la definición de Growth y que eso modifique retroactivamente contratos antiguos.
+Tu propia migración 049 ya utiliza este principio para conservar las condiciones comerciales del plan.
+________________
+
+
+22. REGLA DE AMPLIACIÓN
+Esta sería otra regla fundamental:
+Si el cliente añade una nueva solución de Modira...
+no entra automáticamente en el mantenimiento existente.
+Primero se evalúa:
+1. Qué solución es.
+2. Su complejidad.
+3. Sus integraciones.
+4. Su criticidad.
+5. Si cabe dentro del alcance contratado.
+Después puede ocurrir:
+Caso A
+Cabe en el alcance.
+→ Se añade al contrato.
+Caso B
+Supera el alcance actual.
+→ Cambio de plan.
+Caso C
+Es una nueva solución demasiado grande.
+→ Nuevo proyecto + actualización posterior del mantenimiento.
+________________
+
+
+23. EJEMPLOS REALES
+Esto creo que te va a dejar clarísimo cómo funcionaría.
+Cliente A
+Tiene:
+Automatización de emails.
+Quiere:
+Soporte básico.
+Resultado:
+Essential — 149 €/mes
+Perfecto.
+________________
+
+
+Cliente B
+Tiene:
+Web + CRM + 5 automatizaciones + IA.
+Quiere:
+Soporte básico.
+No puede contratar Essential simplemente porque quiera "soporte básico".
+Su infraestructura entra en:
+Alcance estándar
+Por tanto:
+Growth — 299 €/mes mínimo.
+________________
+
+
+Cliente C
+Tiene:
+Web + área cliente + Supabase + Stripe + facturación + IA + CRM + automatizaciones.
+Aunque diga:
+"Solo quiero 2 horas de soporte."
+Su ecosistema sigue siendo avanzado.
+Por tanto:
+Business — 649 €/mes mínimo.
+________________
+
+
+Cliente D
+Tiene una automatización sencilla pero quiere:
+atención prioritaria + revisiones quincenales + optimización.
+Puede contratar:
+Growth — 299 €/mes
+aunque su infraestructura sea pequeña.
+Es decir:
+la complejidad establece el mínimo; el nivel de servicio puede hacer que el cliente suba de plan.
+Esta es, para mí, la pieza clave del modelo.
+________________
+
+
+24. REGLA INTERNA PARA CALCULAR EL PLAN
+Podemos formalizarlo así:
+Paso 1 — Se calcula el alcance técnico
+Básico
+Estándar
+Avanzado
+Paso 2 — Se determina el nivel de servicio solicitado
+Essential
+Growth
+Business
+Paso 3 — Se aplica el nivel superior de los dos criterios.
+Por ejemplo:
+Alcance técnico
+	Servicio solicitado
+	Contrato mínimo
+	Básico
+	Essential
+	Essential
+	Básico
+	Growth
+	Growth
+	Básico
+	Business
+	Business
+	Estándar
+	Essential
+	Growth
+	Estándar
+	Growth
+	Growth
+	Estándar
+	Business
+	Business
+	Avanzado
+	Essential
+	Business
+	Avanzado
+	Growth
+	Business
+	Avanzado
+	Business
+	Business
+	Esto es muy potente comercialmente.
+Porque ya no puedes tener:
+Ecosistema avanzado + 149 €/mes.
+________________
+
+
+25. POSICIONAMIENTO FINAL
+Yo dejaría la propuesta de Modira así:
+MODIRA CARE
+Tu automatización no termina cuando se pone en producción.
+Modira Care mantiene, supervisa y evoluciona las soluciones que hacen funcionar tu negocio.
+Essential
+149 €/mes
+Para soluciones sencillas que necesitan soporte y mantenimiento.
+Growth
+299 €/mes
+Para ecosistemas conectados que necesitan soporte, optimización y evolución.
+Business
+499 €/mes
+Para sistemas avanzados donde la continuidad y evolución tecnológica son críticas.
+Custom
+A medida
+Para ecosistemas, necesidades de soporte o niveles de servicio que requieren condiciones personalizadas.
+________________
+
+
+26. Y YO CAMBIARÍA UNA FRASE CLAVE DE TU PROPUESTA ACTUAL
+Actualmente el concepto que teníamos era parecido a:
+"Soporte y mantenimiento de las automatizaciones implementadas por Modira."
+Lo cambiaría por:
+"Soporte, mantenimiento y evolución de las soluciones expresamente incluidas en el alcance del contrato."
+Porque esta frase te protege muchísimo mejor.
+Una empresa puede tener:
+* 10 automatizaciones de Modira,
+* 3 proyectos,
+* una aplicación,
+* una web,
+pero si solo ha contratado el mantenimiento de una solución concreta, las demás no están automáticamente cubiertas.
+________________
+
+
+27. MI ESTRUCTURA DEFINITIVA PARA MODIRA
+Yo dejaría el modelo entero así:
+                        MODIRA
+                           │
+                     IMPLEMENTACIÓN
+                           │
+                    Garantía inicial
+                           │
+                           ▼
+                     MODIRA CARE
+                           │
+              ┌────────────┴────────────┐
+              │                         │
+       NIVEL DE SERVICIO          ALCANCE TÉCNICO
+              │                         │
+       Essential 149 €              Básico
+       Growth 299 €                 Estándar
+       Business 499 €               Avanzado
+              │                         │
+              └────────────┬────────────┘
+                           │
+                           ▼
+                       CONTRATO
+                           │
+       ┌───────────────────┼───────────────────┐
+       │                   │                   │
+      Precio             Horas          Soluciones cubiertas
+       │                                       │
+       │                              Proyectos / automatizaciones
+       │
+       └──────────────► Stripe
+                           │
+                           ▼
+                     MANTENIMIENTO
+                           │
+          ┌────────────────┼────────────────┐
+          │                │                │
+      Incidencias       Ajustes        Optimización
+          │                │                │
+          └────────────────┼────────────────┘
+                           │
+                    Horas consumidas
+                           │
+                           ▼
+                  Si excede alcance
+                           │
+                ┌──────────┴──────────┐
+                │                     │
+             Upgrade            Nuevo presupuesto
+Y esto además encaja muy bien con la infraestructura que ya has creado en la 049: catálogo separado de contratos, relaciones contrato-proyecto/automatización, snapshots comerciales y facturación independiente de mantenimiento.
+En resumen, yo fijaría ya como precios oficiales de Modira Care: 149 €,299 € y 499 € al mes, manteniendo Custom a medida. El verdadero cambio no es solo subir precios: es que el precio mínimo queda condicionado por la complejidad del ecosistema, mientras que las horas y el nivel de soporte determinan qué servicio recibe el cliente. Eso hace que el modelo sea escalable y evita que un cliente con una plataforma grande se esconda detrás del plan de 149 €.
+Si quieres, el siguiente paso lógico es convertir exactamente este modelo en la especificación técnica de Modira: qué nuevas columnas/tablas añadir a maintenance_plans y maintenance_contracts, cómo guardar el scope_snapshot, cómo debe funcionar el cambio de plan, cómo calcular las horas consumidas y cómo debe reflejarse todo en Stripe + Supabase + frontend, sin romper la migración 049 que ya tienes.

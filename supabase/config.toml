@@ -22,8 +22,12 @@
 
 project_id = "modira"
 
+# modira-ai atiende también a visitantes sin sesión (cuotas por IP
+# con hash salado) y verifica ella misma el JWT de usuario contra
+# /auth/v1/user. Está desplegada con verify_jwt = false; esta entrada
+# evita que un redespliegue desde el repo la cambie.
 [functions.modira-ai]
-verify_jwt = true
+verify_jwt = false
 
 [functions.create-checkout-session]
 verify_jwt = true
@@ -32,6 +36,28 @@ verify_jwt = true
 # JWT de usuario. Si tu plataforma lo requiere, configúralo como
 # secreto compartido en Stripe y mantén verify_jwt = false SOLO aquí.
 [functions.stripe-webhook]
+verify_jwt = false
+
+# maintenance-stripe recibe también el webhook de Stripe (firma HMAC,
+# constructEventAsync) y valida el usuario con auth.getUser() en las
+# llamadas autenticadas. Está desplegada con verify_jwt = false; sin
+# esta entrada un redespliegue desde el repo la pasaría a true y
+# rompería el webhook.
+[functions.maintenance-stripe]
+verify_jwt = false
+
+# Alta de cuentas desde el área de empleados (solo Dirección; migración
+# 194). Exige JWT y además comprueba current_worker_is_direction().
+[functions.create-user-account]
+verify_jwt = true
+
+# Validación y cuarentena de archivos subidos (migración 206).
+# Exige JWT; además comprueba en la BD que quien llama subió el objeto.
+[functions.scan-uploaded-file]
+verify_jwt = true
+
+# Purga de archivos no validados; la invoca pg_cron con un secreto de Vault (migración 211).
+[functions.file-scan-purge]
 verify_jwt = false
 
 [auth]

@@ -1,3 +1,4 @@
+import { SESSION_BLOCK_MESSAGE, sessionSecurityBlock } from "../_shared/session_gate.ts";
 import Stripe from "npm:stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -239,6 +240,10 @@ Deno.serve(async (req) => {
         401,
         corsHeaders,
       );
+    }
+
+    if (await sessionSecurityBlock(accessToken)) {
+      return jsonResponse({ success: false, error: SESSION_BLOCK_MESSAGE }, 403, corsHeaders);
     }
 
     // --------------------------------------------------------

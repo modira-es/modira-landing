@@ -1,4 +1,8 @@
-import type { ReactNode } from "react";
+/*
+ * Renderiza el texto plano de un documento legal (legal_documents.content):
+ * párrafos separados por línea en blanco; los encabezados numerados o en
+ * mayúsculas se muestran como <h2>. El texto no se modifica.
+ */
 
 interface LegalDocumentContentProps {
   content: string;
@@ -10,75 +14,38 @@ interface ContentBlock {
 }
 
 function parseLegalContent(content: string): ContentBlock[] {
-  const normalizedContent = content
-    .replace(/\r\n/g, "\n")
-    .replace(/\r/g, "\n")
-    .trim();
+  const normalizedContent = content.replace(/\r\n/g, "\n").replace(/\r/g, "\n").trim();
+  if (!normalizedContent) return [];
 
-  if (!normalizedContent) {
-    return [];
-  }
-
-  const paragraphs = normalizedContent
+  return normalizedContent
     .split(/\n\s*\n/)
     .map((paragraph) => paragraph.trim())
-    .filter(Boolean);
-
-  return paragraphs.map((text) => {
-    const isNumberedHeading =
-      /^\d+(?:\.\d+)*\.?\s+\S/.test(text) &&
-      text.length < 180 &&
-      !text.includes("\n");
-
-    const isUppercaseHeading =
-      text.length < 140 &&
-      !text.includes("\n") &&
-      /[A-ZÁÉÍÓÚÜÑ]/.test(text) &&
-      text === text.toLocaleUpperCase("es-ES") &&
-      /[A-ZÁÉÍÓÚÜÑ]/.test(text);
-
-    if (isNumberedHeading || isUppercaseHeading) {
-      return {
-        type: "heading",
-        text,
-      };
-    }
-
-    return {
-      type: "paragraph",
-      text,
-    };
-  });
+    .filter(Boolean)
+    .map((text) => {
+      const isNumberedHeading =
+        /^\d+(?:\.\d+)*\.?\s+\S/.test(text) && text.length < 180 && !text.includes("\n");
+      const isUppercaseHeading =
+        text.length < 140 &&
+        !text.includes("\n") &&
+        /[A-ZÁÉÍÓÚÜÑ]/.test(text) &&
+        text === text.toLocaleUpperCase("es-ES");
+      return { type: isNumberedHeading || isUppercaseHeading ? "heading" : "paragraph", text };
+    });
 }
 
-export default function LegalDocumentContent({
-  content,
-}: LegalDocumentContentProps) {
+export default function LegalDocumentContent({ content }: LegalDocumentContentProps) {
   const blocks = parseLegalContent(content);
-
   return (
-    <div className="space-y-5">
-      {blocks.map((block, index): ReactNode => {
-        if (block.type === "heading") {
-          return (
-            <h2
-              key={`${index}-${block.text}`}
-              className="text-lg md:text-xl font-semibold text-[#1E3A8A] leading-7 pt-3"
-            >
-              {block.text}
-            </h2>
-          );
-        }
-
-        return (
-          <p
-            key={`${index}-${block.text}`}
-            className="text-gray-600 leading-8 whitespace-pre-line"
-          >
+    <div>
+      {blocks.map((block, index) =>
+        block.type === "heading" ? (
+          <h2 key={`${index}-${block.text}`}>{block.text}</h2>
+        ) : (
+          <p key={`${index}-${block.text}`} className="whitespace-pre-line">
             {block.text}
           </p>
-        );
-      })}
+        )
+      )}
     </div>
   );
 }

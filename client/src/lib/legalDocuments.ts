@@ -1,4 +1,4 @@
-import { supabase } from "@/lib/supabase";
+import { select } from "@/lib/publicApi";
 
 export type LegalDocumentType =
   | "terms_of_use"
@@ -17,42 +17,28 @@ export interface LegalDocument {
   effective_from: string;
 }
 
+/** Versión vigente de un documento legal (misma consulta que antes, vía PostgREST). */
 export async function getCurrentLegalDocument(
   documentType: LegalDocumentType
 ): Promise<LegalDocument> {
   const now = new Date().toISOString();
-
-  const { data, error } = await supabase
-    .from("legal_documents")
-    .select(
-      "id, document_type, version, title, content, content_hash, effective_from"
-    )
-    .eq("document_type", documentType)
-    .eq("is_current", true)
-    .lte("effective_from", now)
-    .or(`effective_until.is.null,effective_until.gt.${now}`)
-    .order("effective_from", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  if (error) {
-    console.error(
-      `Error al consultar el documento legal "${documentType}":`,
-      error
-    );
-
-    throw new Error(
-      "No se ha podido cargar el documento legal."
-    );
+  let rows: LegalDocument[];
+  try {
+    rows = await select<LegalDocument>("legal_documents", {
+      select: "id,document_type,version,title,content,content_hash,effective_from",
+      document_type: `eq.${documentType}`,
+      is_current: "eq.true",
+      effective_from: `lte.${now}`,
+      or: `(effective_until.is.null,effective_until.gt.${now})`,
+      order: "effective_from.desc",
+      limit: "1",
+    });
+  } catch (error) {
+    console.error(`Error al consultar el documento legal "${documentType}":`, error);
+    throw new Error("No se ha podido cargar el documento legal.");
   }
-
-  if (!data) {
-    throw new Error(
-      `No existe una versión vigente del documento "${documentType}".`
-    );
+  if (!rows.length) {
+    throw new Error(`No existe una versión vigente del documento "${documentType}".`);
   }
-
-  const document = data as unknown as LegalDocument;
-
-  return document;
+  return rows[0];
 }

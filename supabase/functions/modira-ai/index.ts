@@ -227,6 +227,54 @@ function isValidUuid(
 
 
 // ============================================================
+// CLAVE PÚBLICA DEL PROYECTO (VISITANTE SIN SESIÓN)
+// ============================================================
+//
+// Detecta la clave anon/publishable que supabase-js envía cuando no
+// hay sesión. Solo se usa para tratar la petición como anónima; no
+// concede ningún privilegio, por lo que no requiere verificar firma.
+
+function isPublicProjectKey(
+  token: string
+): boolean {
+  const configuredAnonKey =
+    Deno.env.get("SUPABASE_ANON_KEY");
+
+  if (configuredAnonKey && token === configuredAnonKey) {
+    return true;
+  }
+
+  if (token.startsWith("sb_publishable_")) {
+    return true;
+  }
+
+  const parts = token.split(".");
+
+  if (parts.length !== 3) {
+    return false;
+  }
+
+  try {
+    const payloadJson = atob(
+      parts[1]
+        .replace(/-/g, "+")
+        .replace(/_/g, "/")
+        .padEnd(Math.ceil(parts[1].length / 4) * 4, "=")
+    );
+
+    const payload = JSON.parse(payloadJson) as {
+      role?: unknown;
+      sub?: unknown;
+    };
+
+    return payload.role === "anon" && !payload.sub;
+  } catch {
+    return false;
+  }
+}
+
+
+// ============================================================
 // IP / IDENTIDAD ANÓNIMA
 // ============================================================
 //
@@ -1662,6 +1710,12 @@ async function callOpenAI(
 
               max_output_tokens:
                 maxOutputTokens,
+
+              // No conservar la conversación en OpenAI: el
+              // historial necesario ya se guarda en ai_messages con
+              // la retención de 90 días definida en la BD.
+              store:
+                false,
             }),
         }
       );
@@ -2266,7 +2320,20 @@ Deno.serve(
       );
     }
 
-    if (authHeader) {
+    // Sin sesión, supabase-js envía la clave pública del proyecto
+    // como Bearer. Esa clave no identifica a ningún usuario: se trata
+    // como visitante anónimo (solo puede reducir privilegios, nunca
+    // ampliarlos), en lugar de rechazarla como sesión inválida.
+    const bearerToken =
+      authHeader
+        ? authHeader.replace(/^Bearer\s+/i, "").trim()
+        : null;
+
+    const isPublicKeyToken =
+      bearerToken !== null &&
+      isPublicProjectKey(bearerToken);
+
+    if (authHeader && !isPublicKeyToken) {
       try {
         const userResponse =
           await fetch(

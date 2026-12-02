@@ -1,0 +1,327 @@
+{
+  "$meta": {
+    "name": "Modira Landing Tokens",
+    "version": "1.0.0",
+    "date": "2026-12-01",
+    "scope": "Landing pública de Modira. NO aplica a Modira Employee ni a Modira Client, que usan MODIRA-DESIGN/01-BRAND/design-tokens.json",
+    "relation": "Hereda el tono azul (217°), la tipografía Archivo, el símbolo y los grises azulados del producto. Cambia el fondo a oscuro y añade un complementario cálido.",
+    "units": "Cadenas CSS con unidad explícita. Base rem 16px.",
+    "authority": "Única fuente de verdad para valores de la landing."
+  },
+  "color": {
+    "ground": {
+      "base": {
+        "hex": "#050E1F",
+        "use": "Fondo de la página. Es la sala del estudio: todo lo demás se ve contra esto"
+      },
+      "deep": {
+        "hex": "#020814",
+        "use": "Pie de página y viñeta de los bordes"
+      },
+      "surface": {
+        "hex": "#0C1A30",
+        "use": "Panel o tarjeta elevada sobre el fondo"
+      },
+      "glass": {
+        "hex": "rgba(255, 255, 255, 0.03)",
+        "use": "Panel translúcido sobre el fondo"
+      },
+      "glassStrong": {
+        "hex": "rgba(255, 255, 255, 0.06)",
+        "use": "Panel translúcido con más presencia"
+      }
+    },
+    "line": {
+      "subtle": {
+        "hex": "rgba(255, 255, 255, 0.08)",
+        "use": "Separador entre secciones"
+      },
+      "base": {
+        "hex": "rgba(255, 255, 255, 0.10)",
+        "use": "Borde de panel"
+      },
+      "strong": {
+        "hex": "rgba(255, 255, 255, 0.18)",
+        "use": "Borde de botón secundario"
+      }
+    },
+    "text": {
+      "primary": {
+        "hex": "#F4F7FC",
+        "contrastOnGround": 17.96,
+        "use": "Titulares y texto principal"
+      },
+      "secondary": {
+        "hex": "#A8BBD6",
+        "contrastOnGround": 9.87,
+        "use": "Párrafos y entradillas. Mismo valor que onSecondary.muted del producto"
+      },
+      "muted": {
+        "hex": "#7E95BB",
+        "contrastOnGround": 6.34,
+        "use": "Pies, etiquetas y metadatos. Mismo valor que onSecondary.label del producto"
+      },
+      "faint": {
+        "hex": "#566B8C",
+        "contrastOnGround": 3.56,
+        "use": "SOLO numeración decorativa y texto de 18px o mayor. Nunca texto corrido"
+      },
+      "ink": {
+        "hex": "#050E1F",
+        "use": "Texto sobre relleno cobre"
+      }
+    },
+    "accent": {
+      "copper": {
+        "hex": "#E09A4F",
+        "contrastOnGround": 8.18,
+        "inkOnIt": 8.18,
+        "use": "Llamada a la acción, antetítulos de sección, luz principal del estudio. ÚNICO elemento cálido de la página"
+      },
+      "copperHover": {
+        "hex": "#EBAA62",
+        "inkOnIt": 9.6,
+        "use": "Puntero encima del CTA"
+      },
+      "copperActive": {
+        "hex": "#C9833A",
+        "inkOnIt": 6.24,
+        "use": "CTA pulsado"
+      },
+      "brand": {
+        "hex": "#2E7CF6",
+        "contrastOnGround": 4.89,
+        "use": "Resplandores, pulso de activación, luz de relleno. Es el `accent` del producto, aquí promovido"
+      },
+      "brandText": {
+        "hex": "#5B93F8",
+        "contrastOnGround": 6.4,
+        "contrastOnSurface": 5.78,
+        "use": "Enlaces en texto corrido"
+      },
+      "brandTextHover": {
+        "hex": "#8FB4F5",
+        "contrastOnGround": 9.2,
+        "use": "Puntero encima de un enlace en texto corrido"
+      }
+    },
+    "steel": {
+      "note": "Paradas del degradado del objeto. En el render real son reflejos, no un degradado; estos valores son la referencia para maquetas estáticas y para el color base del material.",
+      "highlight": "#EAF0F8",
+      "light": "#A9BDD6",
+      "mid": "#93A7C2",
+      "shadow": "#4C5F7E",
+      "core": "#1E2C44",
+      "tint": {
+        "hex": "#A7B4C6",
+        "use": "color del MeshPhysicalMaterial: en un metal el color solo tiñe el reflejo"
+      }
+    },
+    "light": {
+      "key": {
+        "hex": "#FFD9A8",
+        "intensity": 7.5,
+        "use": "Softbox principal, cálido. Es lo que hace que el cobre del CTA parezca la misma luz"
+      },
+      "fill": {
+        "hex": "#9FC4FF",
+        "intensity": 3.2,
+        "use": "Tira lateral fría"
+      },
+      "rim": {
+        "hex": "#CFE0FF",
+        "intensity": 4.0,
+        "use": "Tira de contorno, dibuja la arista contra el fondo"
+      }
+    }
+  },
+  "typography": {
+    "fontFamily": {
+      "ui": "Archivo, 'Helvetica Neue', Arial, sans-serif",
+      "wordmark": "'Modira Wordmark', Archivo, sans-serif"
+    },
+    "note": "Misma familia que el producto. Lo que cambia es la escala: aquí los titulares son grandes porque la página se mira, no se trabaja.",
+    "scale": {
+      "hero": {
+        "fontSize": "60px",
+        "lineHeight": "64px",
+        "fontWeight": 600,
+        "letterSpacing": "-0.03em",
+        "mobile": "38px / 42px"
+      },
+      "sectionXl": {
+        "fontSize": "44px",
+        "lineHeight": "50px",
+        "fontWeight": 600,
+        "letterSpacing": "-0.03em",
+        "mobile": "32px / 38px"
+      },
+      "section": {
+        "fontSize": "38px",
+        "lineHeight": "44px",
+        "fontWeight": 600,
+        "letterSpacing": "-0.025em",
+        "mobile": "28px / 34px"
+      },
+      "subsection": {
+        "fontSize": "19px",
+        "lineHeight": "26px",
+        "fontWeight": 600,
+        "letterSpacing": "-0.01em"
+      },
+      "lead": {
+        "fontSize": "19px",
+        "lineHeight": "29px",
+        "fontWeight": 400,
+        "letterSpacing": "0",
+        "mobile": "17px / 27px"
+      },
+      "body": {
+        "fontSize": "17px",
+        "lineHeight": "27px",
+        "fontWeight": 400,
+        "letterSpacing": "0"
+      },
+      "bodySm": {
+        "fontSize": "15px",
+        "lineHeight": "23px",
+        "fontWeight": 400,
+        "letterSpacing": "0"
+      },
+      "caption": {
+        "fontSize": "13px",
+        "lineHeight": "20px",
+        "fontWeight": 400,
+        "letterSpacing": "0"
+      },
+      "eyebrow": {
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": 600,
+        "letterSpacing": "0.1em",
+        "textTransform": "uppercase"
+      },
+      "label": {
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": 600,
+        "letterSpacing": "0.08em",
+        "textTransform": "uppercase"
+      },
+      "stat": {
+        "fontSize": "28px",
+        "lineHeight": "32px",
+        "fontWeight": 600,
+        "letterSpacing": "-0.02em",
+        "tabularNums": true
+      },
+      "button": {
+        "fontSize": "16px",
+        "lineHeight": "20px",
+        "fontWeight": 600
+      }
+    },
+    "minFontSize": "13px"
+  },
+  "space": {
+    "1": "4px",
+    "2": "8px",
+    "3": "12px",
+    "4": "16px",
+    "5": "20px",
+    "6": "24px",
+    "8": "32px",
+    "10": "40px",
+    "12": "48px",
+    "14": "56px",
+    "16": "64px",
+    "20": "80px",
+    "24": "96px"
+  },
+  "size": {
+    "contentMaxWidth": "1240px",
+    "pagePadding": {
+      "desktop": "32px",
+      "mobile": "20px"
+    },
+    "sectionPadding": {
+      "desktop": "96px",
+      "tablet": "72px",
+      "mobile": "56px"
+    },
+    "headerHeight": "72px",
+    "control": {
+      "md": "44px",
+      "lg": "52px"
+    },
+    "navItemHeight": "44px"
+  },
+  "radius": {
+    "sm": "6px",
+    "md": "8px",
+    "lg": "14px",
+    "xl": "20px",
+    "full": "999px",
+    "note": "Un paso por encima del producto (6/10/14 → 8/14/20). La landing respira más, pero sigue sin usar formas de píldora salvo en elementos realmente redondos."
+  },
+  "shadow": {
+    "panel": "0 18px 48px rgba(0, 0, 0, 0.45)",
+    "cta": "0 10px 30px rgba(224, 154, 79, 0.22)",
+    "focus": "0 0 0 3px rgba(224, 154, 79, 0.55)",
+    "note": "Sobre fondo oscuro la sombra apenas se ve; la profundidad la dan los resplandores y los bordes claros, no las sombras."
+  },
+  "glow": {
+    "warm": {
+      "color": "rgba(224, 154, 79, 0.13)",
+      "blur": "110px",
+      "use": "Resplandor de la luz principal, arriba"
+    },
+    "cool": {
+      "color": "rgba(46, 124, 246, 0.16)",
+      "blur": "120px",
+      "use": "Resplandor de relleno, abajo a la derecha"
+    },
+    "rule": "Dos resplandores por pantalla como máximo, uno cálido y uno frío, siempre detrás del contenido y nunca bajo un texto."
+  },
+  "motion": {
+    "duration": {
+      "fast": "120ms",
+      "base": "200ms",
+      "slow": "320ms",
+      "reveal": "600ms"
+    },
+    "easing": {
+      "standard": "cubic-bezier(0.2, 0, 0, 1)",
+      "out": "cubic-bezier(0, 0, 0.2, 1)"
+    },
+    "cameraLerp": 0.085,
+    "cursorLerp": 0.06,
+    "note": "El suavizado de cámara y cursor es por fotograma, independiente de la tasa de refresco: usar lerp con corrección por delta time."
+  },
+  "scene": {
+    "unit": "1 unidad de escena = 1 mm",
+    "objectBounds": {
+      "width": "120mm",
+      "height": "120mm",
+      "depth": "18mm"
+    },
+    "fov": 32,
+    "near": 1,
+    "far": 4000,
+    "exposure": 1.05,
+    "toneMapping": "ACESFilmic",
+    "background": "#050E1F"
+  },
+  "breakpoint": {
+    "sm": "480px",
+    "md": "768px",
+    "lg": "1024px",
+    "xl": "1280px"
+  },
+  "zIndex": {
+    "canvas": 0,
+    "content": 10,
+    "header": 50,
+    "overlay": 100
+  }
+}

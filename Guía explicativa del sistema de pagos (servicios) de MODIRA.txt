@@ -1,0 +1,206 @@
+﻿Guía explicativa del sistema de pagos de MODIRA
+El sistema de pagos de MODIRA está diseñado para adaptar la forma de cobro a las características reales de cada proyecto, buscando un equilibrio entre la protección económica de MODIRA y una estructura de pagos clara y razonable para el cliente.
+La distribución de los pagos no se determina únicamente por la complejidad técnica del proyecto. Para establecerla se valoran conjuntamente tres variables principales:
+A. Complejidad
+Se analiza la dificultad técnica y organizativa necesaria para construir la solución.
+B. Duración
+Se tiene en cuenta cuánto tiempo tendrá que trabajar MODIRA antes de poder completar y entregar el proyecto.
+C. Riesgo y exposición
+Se valora cuánto tiempo, recursos, capacidad y costes puede comprometer MODIRA antes de recibir el siguiente pago, especialmente ante una posible cancelación del proyecto.
+La combinación de estas tres variables determina la categoría económica del proyecto y su correspondiente estructura de pagos.
+Un proyecto técnicamente sencillo, pero que requiera varios meses de trabajo, no debería recibir el mismo tratamiento que un proyecto pequeño y de corta duración.
+________________
+
+
+1. Categorías internas de MODIRA
+MODIRA utilizará internamente cuatro categorías principales para determinar la distribución de los pagos:
+Categoría
+	Estructura de pagos
+	🟢 Baja
+	50 % / 50 %
+	🟡 Media
+	40 % / 30 % / 30 %
+	🟠 Alta
+	30 % / 30 % / 25 % / 15 %
+	🔴 Muy alta / estratégica
+	25 % / 25 % / 25 % / 25 %
+	⚫ Excepcional
+	Distribución personalizada por hitos
+	Estas categorías y porcentajes constituyen una herramienta interna de MODIRA para determinar la estructura económica adecuada de cada proyecto.
+El cliente no tiene por qué visualizar la categoría asignada.
+En su lugar, el presupuesto le mostrará directamente el plan de pagos correspondiente.
+Por ejemplo:
+Plan de pagos
+Pago inicial — 30 %
+Hito de desarrollo — 30 %
+Fase de pruebas — 25 %
+Entrega — 15 %
+________________
+
+
+2. Matriz para determinar la categoría
+Para clasificar un proyecto, MODIRA podrá valorar diferentes factores:
+Factor
+	Bajo
+	Medio
+	Alto
+	Duración
+	Corta
+	Media
+	Larga
+	Integraciones
+	0–1
+	2–3
+	4+
+	APIs
+	Ninguna / simple
+	Varias
+	Complejas
+	Lógica
+	Simple
+	Moderada
+	Compleja
+	Base de datos
+	No / sencilla
+	Moderada
+	Compleja
+	Desarrollo propio
+	Poco
+	Moderado
+	Alto
+	IA
+	No
+	Puntual
+	Fundamental
+	Testing
+	Básico
+	Moderado
+	Extenso
+	Dependencias externas
+	Pocas
+	Algunas
+	Muchas
+	Riesgo
+	Bajo
+	Medio
+	Alto
+	A estos factores se añade uno especialmente importante:
+Exposición de MODIRA
+Se analiza cuánto trabajo y recursos tendría que asumir MODIRA antes de recibir el siguiente pago.
+Esto permite evitar que un proyecto aparentemente sencillo termine generando una exposición económica elevada para MODIRA debido a su duración, dependencia de terceros o cantidad de trabajo previo a la entrega.
+________________
+
+
+3. Estructura según la categoría
+🟢 Complejidad baja — 50 / 50
+Pago inicial → 50 %
+Entrega → 50 %
+Adecuado para proyectos de alcance definido, corta duración y bajo riesgo.
+________________
+
+
+🟡 Complejidad media — 40 / 30 / 30
+Inicio → 40 %
+Hito de desarrollo → 30 %
+Entrega → 30 %
+Permite distribuir el cobro cuando el proyecto requiere varias fases de trabajo.
+________________
+
+
+🟠 Complejidad alta — 30 / 30 / 25 / 15
+Inicio → 30 %
+Desarrollo principal → 30 %
+Pruebas → 25 %
+Entrega → 15 %
+Adecuado para proyectos con mayor duración, complejidad técnica, integraciones, desarrollo propio o riesgo.
+________________
+
+
+🔴 Complejidad muy alta / estratégica — 25 / 25 / 25 / 25
+Inicio → 25 %
+Hito 1 → 25 %
+Hito 2 → 25 %
+Entrega → 25 %
+Se utilizará cuando el proyecto sea especialmente grande, prolongado o estratégico y resulte conveniente repartir el cobro en varias fases claramente definidas.
+________________
+
+
+⚫ Proyecto excepcional — personalizado
+Cuando las características del proyecto hagan que ninguno de los modelos anteriores resulte adecuado, MODIRA podrá establecer una estructura de pagos personalizada, siempre vinculada a hitos objetivos y previamente definidos.
+________________
+
+
+4. Los pagos están vinculados al avance real del proyecto
+Los porcentajes no representan simplemente fechas de pago.
+Cada pago debe estar asociado, cuando corresponda, a un momento concreto del proyecto o a un hito de ejecución.
+Por ejemplo:
+Aceptación del presupuesto
+          ↓
+     Pago inicial
+          ↓
+       Inicio
+          ↓
+   Hito de desarrollo
+          ↓
+     Pago del hito
+          ↓
+    Fase de pruebas
+          ↓
+     Pago del hito
+          ↓
+       Entrega
+          ↓
+      Pago final
+De esta forma, el sistema mantiene una relación clara entre:
+avance del proyecto → hito → pago → siguiente fase.
+________________
+
+
+5. La distribución queda fijada al contratar
+Una vez que el cliente acepta el presupuesto, la distribución de pagos queda fijada en las condiciones del proyecto.
+MODIRA no debería modificar unilateralmente los porcentajes durante la ejecución.
+Esto proporciona previsibilidad tanto para MODIRA como para el cliente.
+El presupuesto aceptado constituye, por tanto, la referencia de:
+* importe total;
+* distribución de pagos;
+* hitos;
+* condiciones de cada pago;
+* alcance del proyecto.
+________________
+
+
+6. Cambios importantes de alcance
+Si durante el proyecto el cliente solicita funcionalidades, integraciones o trabajos que no estaban incluidos inicialmente y que suponen una ampliación relevante del proyecto:
+Nuevo alcance → nuevo presupuesto → nueva distribución de pagos.
+La ampliación no debería modificar silenciosamente las condiciones del proyecto original.
+Esto permite mantener separados:
+Proyecto contratado
+y
+trabajo adicional solicitado posteriormente.
+________________
+
+
+7. Principio general del sistema
+El modelo económico de MODIRA puede resumirse así:
+COMPLEJIDAD
+     +
+DURACIÓN
+     +
+RIESGO / EXPOSICIÓN
+     ↓
+CATEGORÍA DEL PROYECTO
+     ↓
+ESTRUCTURA DE PAGOS
+     ↓
+PRESUPUESTO
+     ↓
+ACEPTACIÓN
+     ↓
+HITOS
+     ↓
+FACTURACIÓN
+     ↓
+PAGOS
+En esencia:
+MODIRA adapta la distribución de los pagos a las características y al riesgo de cada proyecto, en lugar de aplicar un único porcentaje de forma indiscriminada.
+El objetivo es que MODIRA no tenga que financiar unilateralmente proyectos de larga duración o elevada complejidad, al mismo tiempo que el cliente dispone desde el principio de una estructura de pagos transparente, previsible y vinculada al progreso real del proyecto.

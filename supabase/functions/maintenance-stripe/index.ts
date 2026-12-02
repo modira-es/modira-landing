@@ -1,3 +1,4 @@
+import { SESSION_BLOCK_MESSAGE, sessionSecurityBlock } from "../_shared/session_gate.ts";
 // MODIRA — Supabase Edge Function: maintenance-stripe
 //
 // Handles the secure server-side lifecycle of Modira maintenance
@@ -72,12 +73,26 @@ const stripe = new Stripe(STRIPE_SECRET_KEY, {
   maxNetworkRetries: 2,
 });
 
+// Mismo criterio que el resto de funciones con sesión de usuario: solo
+// se devuelve Access-Control-Allow-Origin a los orígenes configurados en
+// MODIRA_ALLOWED_ORIGINS (ver withAllowedOrigin en Deno.serve). Los
+// webhooks de Stripe son servidor a servidor y no dependen de CORS.
+const ALLOWED_ORIGINS = new Set(
+  (Deno.env.get("MODIRA_ALLOWED_ORIGINS") ?? "")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean),
+);
+
+function withAllowedOrigin(response: Response, origin: string | null): Response {
+  if (origin && ALLOWED_ORIGINS.has(origin)) {
+    response.headers.set("Access-Control-Allow-Origin", origin);
+    response.headers.set("Vary", "Origin");
+  }
+  return response;
+}
+
 const getCorsHeaders = () => ({
-  // CORS no sustituye a la autenticación: las operaciones protegidas
-  // siguen exigiendo el Bearer token en requireActiveUser/requireActiveWorker.
-  // Se permite cualquier origen para evitar que MODIRA_APP_URL mal configurada
-  // bloquee el preflight del navegador.
-  "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Max-Age": "86400",
@@ -119,6 +134,10 @@ async function requireActiveUser(req: Request) {
     throw new HttpError(401, "Sesión no válida");
   }
 
+  if (await sessionSecurityBlock(token)) {
+    throw new HttpError(403, SESSION_BLOCK_MESSAGE);
+  }
+
   const userId = data.user.id;
 
   const { data: profile, error: profileError } = await supabase
@@ -153,6 +172,10 @@ async function requireActiveWorker(req: Request) {
 
   if (error || !data.user) {
     throw new HttpError(401, "Sesión no válida");
+  }
+
+  if (await sessionSecurityBlock(token)) {
+    throw new HttpError(403, SESSION_BLOCK_MESSAGE);
   }
 
   const { data: worker, error: workerError } = await supabase
@@ -317,7 +340,7 @@ async function getCompany(companyId: string) {
 
   throw new HttpError(
     500,
-    `No se pudo cargar la empresa: ${error.message}`,
+    "No se pudo cargar la empresa",
   );
 }
 
@@ -648,10 +671,49 @@ function getInvoiceSubscriptionId(invoice: Stripe.Invoice): string | null {
   return null;
 }
 
-function getInvoicePaymentIntentId(invoice: Stripe.Invoice): string | null {
-  const value = stripeInvoiceRecord(invoice).payment_intent;
+function readPaymentIntentRef(value: unknown): string | null {
   if (typeof value === "string" && value.trim()) return value;
-  if (value && typeof value === "object" && typeof value.id === "string") return value.id;
+  if (
+    value &&
+    typeof value === "object" &&
+    typeof (value as { id?: unknown }).id === "string"
+  ) {
+    return (value as { id: string }).id;
+  }
+  return null;
+}
+
+// Desde la API 2025-03-31.basil (stripe@18) la factura ya no expone
+// payment_intent: el pago está en invoice.payments, que el payload del
+// webhook no incluye. Se conserva el campo antiguo por compatibilidad y,
+// si falta, se consulta InvoicePayments en Stripe.
+async function getInvoicePaymentIntentId(invoice: Stripe.Invoice): Promise<string | null> {
+  const legacy = readPaymentIntentRef(stripeInvoiceRecord(invoice).payment_intent);
+  if (legacy) return legacy;
+
+  const record = stripeInvoiceRecord(invoice);
+  const embedded = record.payments as { data?: Array<Record<string, any>> } | undefined;
+  const fromEmbedded = (embedded?.data ?? [])
+    .filter((p) => p?.status === "paid")
+    .map((p) => readPaymentIntentRef(p?.payment?.payment_intent))
+    .find((id): id is string => !!id);
+  if (fromEmbedded) return fromEmbedded;
+
+  if (!invoice.id) return null;
+
+  const payments = await stripe.invoicePayments.list({
+    invoice: invoice.id,
+    limit: 10,
+  });
+
+  for (const payment of payments.data) {
+    if (payment.status !== "paid") continue;
+    const id = readPaymentIntentRef(
+      (payment.payment as { payment_intent?: unknown } | null)?.payment_intent,
+    );
+    if (id) return id;
+  }
+
   return null;
 }
 
@@ -1926,6 +1988,8 @@ async function pauseBillingForFiscalProblem(
   try {
     await stripe.subscriptions.update(subscription.id, {
       pause_collection: { behavior: "keep_as_draft" },
+      // Solo las pausas por datos fiscales puede reanudarlas el cliente.
+      metadata: { modira_pause_reason: "fiscal_data" },
     });
   } catch (error) {
     console.error("[maintenance-stripe] could not pause subscription collection", error);
@@ -1994,8 +2058,24 @@ async function resumeBillingAfterFiscalUpdate(
     throw new HttpError(409, "La suscripción Stripe ya está cancelada");
   }
 
+  // El cliente solo puede reanudar una pausa provocada por datos
+  // fiscales pendientes. Las pausas por impago o por incoherencia de
+  // precio requieren intervención de Modira.
+  const pauseReason = subscription.metadata?.modira_pause_reason;
+  const blockReason = String(contract.billing_block_reason ?? "");
+  if (
+    (subscription.pause_collection && pauseReason !== "fiscal_data") ||
+    blockReason.startsWith("payment_failed")
+  ) {
+    throw new HttpError(
+      409,
+      "Esta suscripción está pausada por un motivo que debe revisar Modira",
+    );
+  }
+
   await stripe.subscriptions.update(contract.stripe_subscription_id, {
     pause_collection: null,
+    metadata: { modira_pause_reason: "" },
   });
 
   const { data, error } = await supabase
@@ -4154,7 +4234,7 @@ async function registerMaintenancePayment(invoice: Stripe.Invoice) {
   const localInvoice = localInvoiceQuery.data;
   if (!localInvoice) return;
 
-  const paymentIntentId = getInvoicePaymentIntentId(invoice);
+  const paymentIntentId = await getInvoicePaymentIntentId(invoice);
 
   if (!paymentIntentId) return;
 
@@ -4279,6 +4359,7 @@ async function pauseSubscriptionForPaymentFailure(
   try {
     await stripe.subscriptions.update(subscription.id, {
       pause_collection: { behavior: "keep_as_draft" },
+      metadata: { modira_pause_reason: "payment_failure" },
     });
   } catch (error) {
     console.error(
@@ -4329,6 +4410,7 @@ async function handleInvoicePaid(invoice: Stripe.Invoice) {
     try {
       await stripe.subscriptions.update(subscription.id, {
         pause_collection: null,
+        metadata: { modira_pause_reason: "" },
       });
     } catch (error) {
       console.error(
@@ -4370,6 +4452,7 @@ async function handleSubscriptionUpdated(subscription: Stripe.Subscription) {
         try {
           await stripe.subscriptions.update(subscription.id, {
             pause_collection: { behavior: "keep_as_draft" },
+            metadata: { modira_pause_reason: "price_integrity" },
           });
         } catch (pauseError) {
           console.error("[maintenance-stripe] could not pause invalid price subscription", pauseError);
@@ -4508,51 +4591,72 @@ function webhookErrorMessage(error: unknown): string {
   }
 }
 
+// Idempotencia por (endpoint, stripe_event_id) — migración 189. Stripe
+// entrega el mismo evt_ a cada endpoint suscrito: cada función lleva su
+// propio registro. Las filas 'legacy' (anteriores a la 189) se siguen
+// respetando para no reprocesar eventos históricos.
+const WEBHOOK_ENDPOINT = "maintenance-stripe";
+const WEBHOOK_ENDPOINTS_OWNED = [WEBHOOK_ENDPOINT, "legacy"];
+
+async function findOwnedWebhookEventRow(eventId: string) {
+  const { data, error } = await supabase
+    .from("stripe_webhook_events")
+    .select(
+      "id, status, attempt_count, processing_started_at, processed_at, updated_at, endpoint",
+    )
+    .eq("stripe_event_id", eventId)
+    .in("endpoint", WEBHOOK_ENDPOINTS_OWNED)
+    // 'maintenance-stripe' > 'legacy': se prefiere la fila propia.
+    .order("endpoint", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) {
+    console.error("[maintenance-stripe] webhook event claim lookup failed", error);
+    throw error;
+  }
+
+  return data;
+}
+
 async function claimStripeWebhookEvent(event: Stripe.Event): Promise<
   | { claimed: true }
   | { claimed: false; reason: "processed" | "processing" }
 > {
   const now = new Date();
 
-  const insert = await supabase
-    .from("stripe_webhook_events")
-    .insert({
-      stripe_event_id: event.id,
-      event_type: event.type,
-      status: "processing",
-      attempt_count: 1,
-      processing_started_at: now.toISOString(),
-      processed_at: null,
-      last_error: null,
-      updated_at: now.toISOString(),
-    })
-    .select("id")
-    .maybeSingle();
+  let existing = await findOwnedWebhookEventRow(event.id);
 
-  if (!insert.error) {
-    return { claimed: true };
-  }
+  if (!existing) {
+    const insert = await supabase
+      .from("stripe_webhook_events")
+      .insert({
+        stripe_event_id: event.id,
+        event_type: event.type,
+        endpoint: WEBHOOK_ENDPOINT,
+        status: "processing",
+        attempt_count: 1,
+        processing_started_at: now.toISOString(),
+        processed_at: null,
+        last_error: null,
+        updated_at: now.toISOString(),
+      })
+      .select("id")
+      .maybeSingle();
 
-  // The table has a UNIQUE constraint on stripe_event_id. Only that conflict
-  // means that another invocation has already registered this event. Any
-  // other database error must remain a real error and must not be interpreted
-  // as a duplicate.
-  if (insert.error.code !== "23505") {
-    console.error("[maintenance-stripe] webhook event claim insert failed", insert.error);
-    throw insert.error;
-  }
+    if (!insert.error) {
+      return { claimed: true };
+    }
 
-  const { data: existing, error: readError } = await supabase
-    .from("stripe_webhook_events")
-    .select(
-      "id, status, attempt_count, processing_started_at, processed_at, updated_at",
-    )
-    .eq("stripe_event_id", event.id)
-    .maybeSingle();
+    // Solo el conflicto UNIQUE (endpoint, stripe_event_id) significa que
+    // otra invocación de esta misma función ya registró el evento.
+    // Cualquier otro error de BD es un error real.
+    if (insert.error.code !== "23505") {
+      console.error("[maintenance-stripe] webhook event claim insert failed", insert.error);
+      throw insert.error;
+    }
 
-  if (readError) {
-    console.error("[maintenance-stripe] webhook event claim lookup failed", readError);
-    throw readError;
+    existing = await findOwnedWebhookEventRow(event.id);
   }
 
   if (!existing) {
@@ -4675,6 +4779,7 @@ async function markStripeWebhookEventProcessed(eventId: string) {
       updated_at: now,
     })
     .eq("stripe_event_id", eventId)
+    .in("endpoint", WEBHOOK_ENDPOINTS_OWNED)
     .eq("status", "processing")
     .select("id")
     .maybeSingle();
@@ -4711,6 +4816,7 @@ async function markStripeWebhookEventFailed(eventId: string, error: unknown) {
       updated_at: new Date().toISOString(),
     })
     .eq("stripe_event_id", eventId)
+    .in("endpoint", WEBHOOK_ENDPOINTS_OWNED)
     .eq("status", "processing")
     .select("id")
     .maybeSingle();
@@ -4949,6 +5055,10 @@ async function hashMaintenanceInvoiceDocument(
   body: Record<string, unknown>,
 ) {
   await requireActiveWorker(req);
+  // Fijar la huella de un documento fiscal requiere un permiso de
+  // gestión de mantenimiento o de facturación, no solo ser worker.
+  // Mismo permiso que exige la RPC set_maintenance_invoice_document_hash.
+  await requireWorkerPermission(req, "maintenance.update");
   const invoiceId = String(body.invoice_id || "").trim();
 
   if (!/^[0-9a-f-]{36}$/i.test(invoiceId)) {
@@ -5209,7 +5319,11 @@ async function dispatchAuthenticated(req: Request, body: Record<string, unknown>
   }
 }
 
-Deno.serve(async (req) => {
+Deno.serve(async (req) =>
+  withAllowedOrigin(await handleRequest(req), req.headers.get("Origin"))
+);
+
+async function handleRequest(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: getCorsHeaders() });
   }
@@ -5235,4 +5349,4 @@ Deno.serve(async (req) => {
     console.error("[maintenance-stripe] unhandled error", error);
     return json({ error: "Error interno del servidor" }, 500);
   }
-});
+}

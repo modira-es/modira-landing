@@ -38,14 +38,14 @@ export function PasswordStrengthIndicator({
     <div className="space-y-3 mt-2">
       <div className="space-y-1">
         <div className="flex justify-between items-center">
-          <span className="text-xs font-semibold text-gray-600">
+          <span className="text-xs font-semibold text-fg-muted">
             Fortaleza de contraseña
           </span>
-          <span className="text-xs font-semibold text-gray-600">
+          <span className="text-xs font-semibold text-fg-muted">
             {getStrengthLabel()}
           </span>
         </div>
-        <div className="w-full bg-gray-200 rounded-full h-2">
+        <div className="w-full bg-glass-strong rounded-full h-2">
           <div
             className={`h-2 rounded-full transition-all ${getStrengthColor()}`}
             style={{ width: `${strengthPercentage}%` }}
@@ -56,55 +56,55 @@ export function PasswordStrengthIndicator({
       <div className="space-y-2">
         <div className="flex gap-2 items-center">
           {checks.length ? (
-            <CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />
+            <CheckCircle className="h-4 w-4 text-brand-text flex-shrink-0" />
           ) : (
-            <XCircle className="h-4 w-4 text-gray-300 flex-shrink-0" />
+            <XCircle className="h-4 w-4 text-fg-faint flex-shrink-0" />
           )}
-          <span className="text-xs text-gray-600">
+          <span className="text-xs text-fg-muted">
             Mínimo 10 caracteres
           </span>
         </div>
 
         <div className="flex gap-2 items-center">
           {checks.uppercase ? (
-            <CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />
+            <CheckCircle className="h-4 w-4 text-brand-text flex-shrink-0" />
           ) : (
-            <XCircle className="h-4 w-4 text-gray-300 flex-shrink-0" />
+            <XCircle className="h-4 w-4 text-fg-faint flex-shrink-0" />
           )}
-          <span className="text-xs text-gray-600">
+          <span className="text-xs text-fg-muted">
             Al menos una mayúscula
           </span>
         </div>
 
         <div className="flex gap-2 items-center">
           {checks.lowercase ? (
-            <CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />
+            <CheckCircle className="h-4 w-4 text-brand-text flex-shrink-0" />
           ) : (
-            <XCircle className="h-4 w-4 text-gray-300 flex-shrink-0" />
+            <XCircle className="h-4 w-4 text-fg-faint flex-shrink-0" />
           )}
-          <span className="text-xs text-gray-600">
+          <span className="text-xs text-fg-muted">
             Al menos una minúscula
           </span>
         </div>
 
         <div className="flex gap-2 items-center">
           {checks.number ? (
-            <CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />
+            <CheckCircle className="h-4 w-4 text-brand-text flex-shrink-0" />
           ) : (
-            <XCircle className="h-4 w-4 text-gray-300 flex-shrink-0" />
+            <XCircle className="h-4 w-4 text-fg-faint flex-shrink-0" />
           )}
-          <span className="text-xs text-gray-600">
+          <span className="text-xs text-fg-muted">
             Al menos un número
           </span>
         </div>
 
         <div className="flex gap-2 items-center">
           {checks.special ? (
-            <CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />
+            <CheckCircle className="h-4 w-4 text-brand-text flex-shrink-0" />
           ) : (
-            <XCircle className="h-4 w-4 text-gray-300 flex-shrink-0" />
+            <XCircle className="h-4 w-4 text-fg-faint flex-shrink-0" />
           )}
-          <span className="text-xs text-gray-600">
+          <span className="text-xs text-fg-muted">
             Al menos un carácter especial (!@#$%^&*)
           </span>
         </div>

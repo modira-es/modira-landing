@@ -1,5 +1,23 @@
+import { SESSION_BLOCK_MESSAGE, sessionSecurityBlock } from "../_shared/session_gate.ts";
 import Stripe from "npm:stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
+
+// Mensaje de error apto para el cliente: conserva los mensajes de
+// negocio (RAISE de la BD con P0001/42501 y errores propios) y oculta
+// detalles internos de Stripe, restricciones de BD y otros códigos SQL.
+function publicErrorMessage(error: unknown, fallback: string): string {
+  if (!error || typeof error !== "object") return fallback;
+  const e = error as { message?: unknown; code?: unknown; type?: unknown };
+  if (typeof e.type === "string" && e.type.startsWith("Stripe")) return fallback;
+  if (typeof e.code === "string" && !["P0001", "42501"].includes(e.code)) return fallback;
+  if (typeof e.message !== "string" || e.message.length === 0) return fallback;
+  // Auditoría 2026-12-01 (S-25): los errores envueltos como
+  // "No se ha podido X: <detalle interno>" solo exponen la primera parte.
+  const wrapped = e.message.match(/^([^:]{0,200}?no se ha(?:n)? podido[^:]{0,200}): /i);
+  if (wrapped) return wrapped[1] + ".";
+  return e.message.length <= 300 ? e.message : fallback;
+}
+
 
 // ============================================================
 // STRIPE
@@ -510,6 +528,10 @@ Deno.serve(async (req) => {
         401,
         corsHeaders,
       );
+    }
+
+    if (await sessionSecurityBlock(req.headers.get("Authorization"))) {
+      return jsonResponse({ error: SESSION_BLOCK_MESSAGE }, 403, corsHeaders);
     }
 
     console.log(
@@ -1428,9 +1450,7 @@ Deno.serve(async (req) => {
 
         return jsonResponse(
           {
-            error: stripeError instanceof Error
-              ? stripeError.message
-              : "Stripe ha rechazado la creación del Checkout",
+            error: "No se ha podido iniciar el pago con Stripe. Inténtalo de nuevo en unos minutos.",
             code: "STRIPE_CHECKOUT_CREATION_ERROR",
           },
           500,
@@ -1494,9 +1514,7 @@ Deno.serve(async (req) => {
     return jsonResponse(
       {
         error:
-          error instanceof Error
-            ? error.message
-            : "Error interno al crear el pago",
+          publicErrorMessage(error, "Error interno al crear el pago"),
         code:
           "CREATE_CHECKOUT_SESSION_ERROR",
       },
