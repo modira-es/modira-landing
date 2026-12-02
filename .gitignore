@@ -13,6 +13,7 @@ playwright-report/
 .env
 .env.*
 !.env.example
+!.env.production
 
 # Supabase: archivos locales del CLI (incluyen secretos y URL del pooler)
 supabase/.temp/
