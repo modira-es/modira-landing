@@ -5,6 +5,8 @@
  * (slot "visual", normalmente <HeroVisual />). En pantallas estrechas el
  * visual se oculta para que todo el hero quepa al entrar.
  */
+import { updatedLabel } from "../data/updated";
+
 interface Props {
   eyebrow: string;
   title: string;
@@ -12,8 +14,11 @@ interface Props {
   primary?: { href: string; label: string; id?: string };
   secondary?: { href: string; label: string; id?: string };
   status?: boolean;
+  /** Ruta con fecha en src/data/updated.ts: pinta «Actualizado: mes año». */
+  updatedPath?: string;
 }
-const { eyebrow, title, lead, primary, secondary, status = true } = Astro.props;
+const { eyebrow, title, lead, primary, secondary, status = true, updatedPath } = Astro.props;
+const updated = updatedPath ? updatedLabel(updatedPath) : null;
 const hasVisual = Astro.slots.has("visual");
 ---
 
@@ -44,6 +49,7 @@ const hasVisual = Astro.slots.has("visual");
           </div>
         )
       }
+      {updated && <p class="updated mono">Actualizado: <time datetime={updated.iso}>{updated.text}</time></p>}
     </div>
     {hasVisual && <div class="ph-visual"><slot name="visual" /></div>}
   </div>
@@ -57,6 +63,7 @@ const hasVisual = Astro.slots.has("visual");
   .ph-copy { display: flex; flex-direction: column; gap: clamp(16px, 2.6svh, 24px); min-inline-size: 0; }
   .ph-copy :global(h1) { max-width: 18ch; }
   .ph-visual { min-inline-size: 0; }
+  .updated { margin: 0; font-size: 12px; color: var(--fg3); }
   @media (max-width: 899px) {
     .ph-in--split { grid-template-columns: minmax(0, 1fr); }
     .ph-visual { display: none; }

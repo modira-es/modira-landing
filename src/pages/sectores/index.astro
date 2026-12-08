@@ -13,7 +13,7 @@ const jsonLd = graph(webPage({ path: "/sectores", title, description, type: "Col
 ---
 
 <Base title={title} description={description} jsonLd={jsonLd}>
-  <PageHero
+  <PageHero updatedPath="/sectores"
     eyebrow="Sectores"
     title="Conocemos cómo trabaja tu sector"
     lead="Empezamos por dos sectores donde el trabajo repetitivo se come más horas. Si el tuyo no está, el diagnóstico gratuito sirve igual."
@@ -40,7 +40,7 @@ const jsonLd = graph(webPage({ path: "/sectores", title, description, type: "Col
             <div class="sec-copy">
               <span class="mono accent">{s.name}</span>
               <h2 class="disp h2 sec-title">{s.pain}</h2>
-              <p class="muted">{s.lead}</p>
+              <p class="muted">{s.summary}</p>
               <span class="link-arrow">Ver {s.name.toLowerCase()} <span class="arr" aria-hidden="true">→</span></span>
             </div>
             <div class="panel sec-flow" aria-hidden="true">

@@ -25,7 +25,7 @@ const sectors = s.sectors.map(sectorBySlug).filter(Boolean);
 ---
 
 <Base title={s.title} description={s.description} jsonLd={jsonLd}>
-  <PageHero
+  <PageHero updatedPath={path}
     eyebrow={s.area}
     title={s.h1}
     lead={s.lead}

@@ -20,7 +20,7 @@ const more = SERVICES.filter((s) => s.tier === 2);
 ---
 
 <Base title={title} description={description} jsonLd={jsonLd}>
-  <PageHero
+  <PageHero updatedPath="/servicios"
     eyebrow="Servicios"
     title="Automatizamos el trabajo repetitivo. Y lo mantenemos."
     lead="Seis servicios, un mismo método: diagnóstico gratuito, precio cerrado, implantación por hitos y mantenimiento cada mes. Elige por el problema que quieres quitarte de encima."
@@ -77,7 +77,7 @@ const more = SERVICES.filter((s) => s.tier === 2);
             <a class="card tile" href={`/servicios/${s.slug}`} data-reveal style={`--d:${i * 60}ms`} data-track="service_click" data-track-service={s.slug} data-track-location="servicios">
               <span class="mono accent">{s.area}</span>
               <h3 class="disp h3">{s.name}</h3>
-              <p class="muted">{s.lead}</p>
+              <p class="muted">{s.summary}</p>
               <span class="link-arrow">Ver servicio <span class="arr" aria-hidden="true">→</span></span>
             </a>
           ))

@@ -69,7 +69,10 @@ export type Service = {
   title: string; // <title> ≤ 60
   description: string; // meta ≤ 155
   promise: string; // mensaje clave
+  /** Primer párrafo bajo el h1: qué es, para quién y qué resultado da (40-60 palabras). */
   lead: string;
+  /** Versión corta para las tarjetas de /servicios. */
+  summary: string;
   problems: string[];
   examples: { title: string; text: string }[];
   flow: { layer: "regla" | "ia" | "persona"; text: string }[];
@@ -92,7 +95,8 @@ export const SERVICES: Service[] = [
     description:
       "Facturas, cobros, documentos e informes que se registran solos. Implantación con precio cerrado y mantenimiento. Pide tu diagnóstico gratuito.",
     promise: "La administración deja de teclear y pasa a revisar.",
-    lead: "Quitamos de tu equipo el trabajo de pasar datos: facturas de proveedores, recordatorios de cobro, documentación e informes. Lo que necesita criterio sigue pasando por una persona.",
+    lead: "Automatizamos el trabajo administrativo de pymes que hoy pasan datos a mano: facturas de proveedores que se leen y registran solas, recordatorios de cobro escalonados, documentos clasificados e informes semanales que llegan al correo. Lo que no cuadra no se registra sin que una persona lo apruebe. Tu programa de contabilidad se queda.",
+    summary: "Quitamos de tu equipo el trabajo de pasar datos: facturas de proveedores, recordatorios de cobro, documentación e informes. Lo que necesita criterio sigue pasando por una persona.",
     problems: [
       "Facturas de proveedores que alguien copia a mano en la contabilidad.",
       "Cobros vencidos que se reclaman tarde o no se reclaman.",
@@ -139,7 +143,8 @@ export const SERVICES: Service[] = [
     description:
       "Leads respondidos en minutos, citas agendadas y seguimiento sin olvidos en tu CRM. Automatización comercial y de WhatsApp con IA y supervisión humana.",
     promise: "Ningún cliente sin respuesta, ningún seguimiento olvidado.",
-    lead: "Cada contacto que llega por la web, el correo o WhatsApp recibe respuesta, queda registrado en tu CRM y tiene un siguiente paso programado.",
+    lead: "Automatizamos la parte comercial y la atención de pymes que reciben contactos por la web, el correo o WhatsApp. Cada contacto recibe respuesta en minutos, queda registrado en tu CRM y tiene un siguiente paso programado: cita, seguimiento o aviso. Las respuestas delicadas siguen pasando por una persona.",
+    summary: "Cada contacto que llega por la web, el correo o WhatsApp recibe respuesta, queda registrado en tu CRM y tiene un siguiente paso programado.",
     problems: [
       "Leads que escriben por la web y reciben respuesta al día siguiente.",
       "El mismo WhatsApp contestado veinte veces.",
@@ -185,7 +190,8 @@ export const SERVICES: Service[] = [
     description:
       "Conectamos tu web, CRM, ERP, facturación y hojas de cálculo para que un dato se escriba una sola vez. Implantación con precio cerrado y mantenimiento mensual.",
     promise: "Un dato se escribe una vez.",
-    lead: "Cuando tus programas no se hablan, tu equipo hace de puente copiando datos. Los conectamos para que la información viaje sola y llegue completa.",
+    lead: "Conectamos la web, el CRM, el ERP, la facturación y las hojas de cálculo de pymes cuyo equipo hace de puente copiando datos entre programas. Así un dato se escribe una sola vez y llega completo a donde hace falta. Trabajamos con tus herramientas actuales, sin sustituirlas, con precio cerrado.",
+    summary: "Cuando tus programas no se hablan, tu equipo hace de puente copiando datos. Los conectamos para que la información viaje sola y llegue completa.",
     problems: [
       "El mismo cliente escrito en tres programas distintos.",
       "Un Excel que hace de sistema central porque nada más lo hace.",
@@ -230,7 +236,8 @@ export const SERVICES: Service[] = [
     description:
       "Soporte, mantenimiento y evolución de tus automatizaciones desde 149 €/mes con IVA incluido. Planes Essential, Growth, Business y Custom de renovación mensual.",
     promise: "Tu automatización no termina cuando se pone en producción.",
-    lead: "Las herramientas cambian, las APIs se actualizan y los procesos evolucionan. Modira Care mantiene, supervisa y mejora las soluciones incluidas en tu contrato para que sigan funcionando.",
+    lead: "Modira Care es el mantenimiento mensual de las automatizaciones que implantamos. Las herramientas cambian y las APIs se actualizan: supervisamos, corregimos y mejoramos los flujos incluidos en tu contrato para que sigan funcionando. Hay cuatro planes con IVA incluido: Essential 149 €, Growth 299 €, Business 499 € al mes y Custom.",
+    summary: "Las herramientas cambian, las APIs se actualizan y los procesos evolucionan. Modira Care mantiene, supervisa y mejora las soluciones incluidas en tu contrato para que sigan funcionando.",
     problems: [
       "Automatizaciones que dejan de funcionar cuando cambia una herramienta.",
       "Nadie revisa si los flujos siguen haciendo lo que deben.",
@@ -275,7 +282,8 @@ export const SERVICES: Service[] = [
     description:
       "Asistentes de IA con tareas concretas: leer documentos, atender consultas frecuentes y resumir llamadas. Siempre con supervisión humana y registro de todo.",
     promise: "Asistentes con tareas concretas, no robots que lo hacen todo.",
-    lead: "Un agente de IA es un asistente que hace una tarea concreta: leer un documento, responder una consulta frecuente o resumir una conversación. Lo integramos dentro de un proceso, con límites claros y una persona al mando de lo importante.",
+    lead: "Un agente de IA es un asistente que hace una tarea concreta: leer un documento, responder una consulta frecuente o resumir una conversación. Lo integramos en un proceso de tu empresa, con límites claros, registro de lo que hace y una persona al mando de lo importante, para quitar trabajo repetitivo a personas cualificadas.",
+    summary: "Un agente de IA es un asistente que hace una tarea concreta: leer un documento, responder una consulta frecuente o resumir una conversación. Lo integramos dentro de un proceso, con límites claros y una persona al mando de lo importante.",
     problems: [
       "Tareas que exigen leer y entender: contratos, correos, formularios.",
       "Consultas repetidas que ocupan a personas cualificadas.",
@@ -318,7 +326,8 @@ export const SERVICES: Service[] = [
     description:
       "Cuando conectar herramientas no basta: CRM, áreas de cliente, aplicaciones internas y webs conectadas a tu sistema comercial. Con precio cerrado por hitos.",
     promise: "Cuando no existe la herramienta, la construimos.",
-    lead: "A veces el proceso no cabe en ningún programa estándar. Construimos la pieza que falta: un CRM a la medida de tu forma de trabajar, un área privada para tus clientes, un panel interno o una web que registra cada contacto.",
+    lead: "Cuando el proceso no cabe en ningún programa estándar, construimos la pieza que falta: un CRM a la medida de tu forma de trabajar, un área privada para tus clientes, un panel interno o una web que registra cada contacto. Es para cuando conectar herramientas no basta, con precio cerrado por hitos.",
+    summary: "A veces el proceso no cabe en ningún programa estándar. Construimos la pieza que falta: un CRM a la medida de tu forma de trabajar, un área privada para tus clientes, un panel interno o una web que registra cada contacto.",
     problems: [
       "Un CRM que nadie usa porque no encaja con cómo trabajáis.",
       "Clientes que piden por correo lo que podrían consultar solos.",
@@ -368,7 +377,10 @@ export type Sector = {
   title: string;
   description: string;
   pain: string;
+  /** Primer párrafo bajo el h1: qué es, para quién y qué resultado da (40-60 palabras). */
   lead: string;
+  /** Versión corta para las tarjetas de /sectores. */
+  summary: string;
   day: string[];
   flow: string[];
   automations: { title: string; text: string }[];
@@ -389,7 +401,8 @@ export const SECTORS: Sector[] = [
     description:
       "Del aviso a la factura sin papeles: recepción de avisos, órdenes de trabajo, partes digitales y facturación conectados. Diagnóstico gratuito.",
     pain: "Avisos que se pierden, partes en papel, facturas que llegan tarde.",
-    lead: "Climatización, fontanería, electricidad, ascensores, limpieza, PCI: el trabajo está en la calle, pero la administración se queda en la oficina esperando papeles. Conectamos el circuito completo para que cada aviso termine en factura sin teclear dos veces.",
+    lead: "Para empresas de climatización, fontanería, electricidad, ascensores, limpieza o PCI con técnicos en la calle y la administración esperando papeles. Conectamos el circuito completo: aviso, orden de trabajo, parte digital desde el móvil, factura y revisión programada. Así cada aviso termina en factura sin teclear dos veces y sin cambiar tu programa.",
+    summary: "Climatización, fontanería, electricidad, ascensores, limpieza, PCI: el trabajo está en la calle, pero la administración se queda en la oficina esperando papeles. Conectamos el circuito completo para que cada aviso termine en factura sin teclear dos veces.",
     day: [
       "Avisos que llegan por teléfono y WhatsApp y se apuntan donde se puede.",
       "Partes de trabajo en papel que vuelven a la oficina días después.",
@@ -422,7 +435,8 @@ export const SECTORS: Sector[] = [
     description:
       "Documentación sin perseguir a nadie: recordatorios, recepción y clasificación de documentos con IA y portal de cliente. Diagnóstico gratuito.",
     pain: "Documentación sin perseguir a nadie.",
-    lead: "Asesorías, gestorías, despachos, ingenierías y consultoras dedican horas a pedir documentos, clasificarlos y responder lo mismo a cada cliente. Automatizamos esa parte para que el equipo dedique su tiempo al trabajo técnico.",
+    lead: "Para asesorías, gestorías, despachos, ingenierías y consultoras que dedican horas a pedir documentos, clasificarlos y responder lo mismo a cada cliente. Automatizamos los recordatorios, la recepción y la clasificación de documentos con IA y un portal de cliente, para que el equipo dedique su tiempo al trabajo técnico.",
+    summary: "Asesorías, gestorías, despachos, ingenierías y consultoras dedican horas a pedir documentos, clasificarlos y responder lo mismo a cada cliente. Automatizamos esa parte para que el equipo dedique su tiempo al trabajo técnico.",
     day: [
       "Correos para pedir el mismo documento tres veces.",
       "Documentos que llegan por cinco canales distintos y hay que ordenar.",
