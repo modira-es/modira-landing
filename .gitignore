@@ -62,3 +62,7 @@ e2e/local-stack/supabase/.temp/
 # Documentación interna (vive en Modira/docs, fuera de este repo público)
 docs/qa/
 docs/propuestas/
+
+# Pruebas E2E: viven en Modira/modira-e2e, fuera de este repo público
+/e2e/
+/scripts/e2e/
