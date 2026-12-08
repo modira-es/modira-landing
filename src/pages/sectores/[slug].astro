@@ -5,21 +5,15 @@ import PageHero from "../../components/PageHero.astro";
 import FaqList from "../../components/FaqList.astro";
 import CtaFinal from "../../components/CtaFinal.astro";
 import { SECTORS, serviceBySlug, type Sector } from "../../data/site";
-import { breadcrumb, faqPage, graph, service as serviceLd, webPage } from "../../lib/seo";
+import { faqPage, graph, service as serviceLd, webPage } from "../../lib/seo";
 
 export function getStaticPaths() {
   return SECTORS.map((s) => ({ params: { slug: s.slug }, props: { s } }));
 }
 const { s } = Astro.props as { s: Sector };
 const path = `/sectores/${s.slug}`;
-const crumbs = [
-  { name: "Inicio", path: "/" },
-  { name: "Sectores", path: "/sectores" },
-  { name: s.name, path },
-];
 const jsonLd = graph(
-  webPage({ path, title: s.title, description: s.description, crumbs }),
-  breadcrumb(path, crumbs),
+  webPage({ path, title: s.title, description: s.description }),
   serviceLd({ path, name: s.packageName, description: s.packageText, serviceType: "Automatización de procesos", audience: s.name }),
   faqPage(path, s.faqs),
 );
@@ -27,7 +21,7 @@ const services = s.services.map(serviceBySlug).filter(Boolean);
 ---
 
 <Base title={s.title} description={s.description} jsonLd={jsonLd}>
-  <PageHero eyebrow={s.name} title={s.h1} lead={s.lead} crumbs={crumbs} primary={{ href: `/diagnostico?sector=${s.slug}`, label: "Reservar diagnóstico gratuito" }} >
+  <PageHero eyebrow={s.name} title={s.h1} lead={s.lead} primary={{ href: `/diagnostico?sector=${s.slug}`, label: "Reservar diagnóstico gratuito" }} >
     <HeroVisual
       slot="visual"
       label={`Ilustración: circuito automatizado de ejemplo para ${s.name.toLowerCase()}`}

@@ -5,15 +5,11 @@ import PageHero from "../components/PageHero.astro";
 import FaqList from "../components/FaqList.astro";
 import CtaFinal from "../components/CtaFinal.astro";
 import { CARE_MATRIX, CARE_PLANS, SCOPES } from "../data/site";
-import { breadcrumb, careCatalog, faqPage, graph, webPage } from "../lib/seo";
+import { careCatalog, faqPage, graph, webPage } from "../lib/seo";
 
 const title = "Precios de automatización y Modira Care | MODIRA";
 const description =
   "Diagnóstico gratuito, implantación con precio cerrado y mantenimiento Modira Care desde 149 €/mes con IVA incluido. Qué cubre cada plan y qué va aparte.";
-const crumbs = [
-  { name: "Inicio", path: "/" },
-  { name: "Precios", path: "/precios" },
-];
 const FAQS = [
   { q: "¿Por qué no publicáis el precio de la implantación?", a: "Porque depende de lo que haya que automatizar y de tus herramientas. Tras el diagnóstico gratuito te damos un precio cerrado por escrito, con pagos vinculados a hitos del proyecto." },
   { q: "¿Qué plan de mantenimiento necesito?", a: "El plan mínimo depende de la complejidad de lo que mantenemos (alcance básico, estándar o avanzado). Las horas y el nivel de soporte deciden después cuánto servicio recibes cada mes." },
@@ -21,7 +17,7 @@ const FAQS = [
   { q: "¿Qué pasa si falla algo que construisteis vosotros?", a: "Si es un error atribuible a nuestra implantación y estamos dentro del periodo de garantía, lo corregimos sin consumir horas de mantenimiento." },
   { q: "¿Quién paga las herramientas de terceros?", a: "Tú, directamente y a tu nombre: plataforma de automatización, API de IA o WhatsApp Business. No les ponemos sobrecoste." },
 ];
-const jsonLd = graph(webPage({ path: "/precios", title, description, crumbs }), breadcrumb("/precios", crumbs), careCatalog(), faqPage("/precios", FAQS));
+const jsonLd = graph(webPage({ path: "/precios", title, description }), careCatalog(), faqPage("/precios", FAQS));
 const MIN: Record<string, string> = { basico: "essential", estandar: "growth", avanzado: "business" };
 const INCLUDED = [
   "Corregir un error existente",
@@ -47,7 +43,6 @@ const EXCLUDED = [
     eyebrow="Precios · IVA incluido"
     title="Precios claros desde el principio"
     lead="El diagnóstico es gratis. La implantación tiene precio cerrado antes de empezar. Y el mantenimiento, una cuota mensual que sabes desde el primer día."
-    crumbs={crumbs}
   >
     <HeroVisual
       slot="visual"

@@ -6,15 +6,11 @@ import LayersFlow from "../components/LayersFlow.astro";
 import FaqList from "../components/FaqList.astro";
 import CtaFinal from "../components/CtaFinal.astro";
 import { SERVICES } from "../data/site";
-import { breadcrumb, faqPage, graph, webPage } from "../lib/seo";
+import { faqPage, graph, webPage } from "../lib/seo";
 
 const title = "Cómo trabajamos: diagnóstico, propuesta e implantación | MODIRA";
 const description =
   "Diagnóstico gratuito de 30 minutos, propuesta de una página con precio cerrado, implantación por hitos y mantenimiento mensual con Modira Care.";
-const crumbs = [
-  { name: "Inicio", path: "/" },
-  { name: "Cómo trabajamos", path: "/como-trabajamos" },
-];
 const STEPS = [
   {
     n: "01", name: "Diagnóstico", tag: "Gratis · 30 min",
@@ -43,7 +39,7 @@ const FAQS = [
   { q: "¿Cómo se paga la implantación?", a: "Con un precio cerrado y un plan de pagos por hitos, vinculado al avance real del proyecto. Lo verás por escrito en la propuesta antes de empezar." },
   { q: "¿De quién es lo que construís?", a: "Tuyo: flujos, código y documentación. Las cuentas de herramientas de terceros están a tu nombre." },
 ];
-const jsonLd = graph(webPage({ path: "/como-trabajamos", title, description, crumbs }), breadcrumb("/como-trabajamos", crumbs), faqPage("/como-trabajamos", FAQS));
+const jsonLd = graph(webPage({ path: "/como-trabajamos", title, description }), faqPage("/como-trabajamos", FAQS));
 ---
 
 <Base title={title} description={description} jsonLd={jsonLd}>
@@ -51,7 +47,6 @@ const jsonLd = graph(webPage({ path: "/como-trabajamos", title, description, cru
     eyebrow="Método"
     title="De la primera llamada a resultados medidos"
     lead="Cuatro pasos. Sabes qué vas a recibir, cuánto cuesta y cómo vamos a medirlo antes de firmar nada."
-    crumbs={crumbs}
     primary={{ href: "/diagnostico", label: "Reservar diagnóstico gratuito" }}
   >
     <HeroVisual

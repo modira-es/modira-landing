@@ -4,16 +4,12 @@ import HeroVisual from "../../components/HeroVisual.astro";
 import PageHero from "../../components/PageHero.astro";
 import CtaFinal from "../../components/CtaFinal.astro";
 import { SECTORS } from "../../data/site";
-import { breadcrumb, graph, webPage } from "../../lib/seo";
+import { graph, webPage } from "../../lib/seo";
 
 const title = "Automatización por sectores: mantenimiento y asesorías | MODIRA";
 const description =
   "Automatizaciones pensadas para empresas de mantenimiento e instalaciones y para asesorías, despachos e ingenierías. Diagnóstico gratuito.";
-const crumbs = [
-  { name: "Inicio", path: "/" },
-  { name: "Sectores", path: "/sectores" },
-];
-const jsonLd = graph(webPage({ path: "/sectores", title, description, type: "CollectionPage", crumbs }), breadcrumb("/sectores", crumbs));
+const jsonLd = graph(webPage({ path: "/sectores", title, description, type: "CollectionPage" }));
 ---
 
 <Base title={title} description={description} jsonLd={jsonLd}>
@@ -21,7 +17,6 @@ const jsonLd = graph(webPage({ path: "/sectores", title, description, type: "Col
     eyebrow="Sectores"
     title="Conocemos cómo trabaja tu sector"
     lead="Empezamos por dos sectores donde el trabajo repetitivo se come más horas. Si el tuyo no está, el diagnóstico gratuito sirve igual."
-    crumbs={crumbs}
     primary={{ href: "/diagnostico", label: "Reservar diagnóstico gratuito" }}
   >
     <HeroVisual

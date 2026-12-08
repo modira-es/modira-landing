@@ -8,7 +8,7 @@
  */
 import Base from "./Base.astro";
 import { LEGAL_DOCS } from "../data/site";
-import { breadcrumb, graph, webPage } from "../lib/seo";
+import { graph, webPage } from "../lib/seo";
 import type { LegalBlock } from "../lib/legalDocs";
 
 interface Props {
@@ -23,11 +23,7 @@ interface Props {
   docType?: string;
 }
 const { title, h1, description, path, blocks, meta, intro, docType } = Astro.props;
-const crumbs = [
-  { name: "Inicio", path: "/" },
-  { name: h1, path },
-];
-const jsonLd = graph(webPage({ path, title, description, crumbs }), breadcrumb(path, crumbs));
+const jsonLd = graph(webPage({ path, title, description }));
 const toc = blocks.filter((b): b is Extract<LegalBlock, { t: "h2" }> => b.t === "h2");
 const others = LEGAL_DOCS.filter((d) => `/legal/${d.slug}` !== path);
 ---
@@ -35,9 +31,6 @@ const others = LEGAL_DOCS.filter((d) => `/legal/${d.slug}` !== path);
 <Base title={title} description={description} jsonLd={jsonLd}>
   <div class="wrap legal" data-legal-type={docType} data-legal-hash={meta?.hash}>
     <header class="legal-head">
-      <nav aria-label="Ruta de navegación" class="crumbs">
-        <ol role="list"><li><a href="/">Inicio</a></li><li><span aria-current="page" data-legal-crumb>{h1}</span></li></ol>
-      </nav>
       <span class="mono eyebrow">Legal</span>
       <h1 class="disp h2" data-legal-h1>{h1}</h1>
       {intro && <p class="lead">{intro}</p>}
@@ -103,11 +96,6 @@ const others = LEGAL_DOCS.filter((d) => `/legal/${d.slug}` !== path);
 <style is:global>
   .legal { padding-top: clamp(40px, 6vw, 72px); padding-bottom: clamp(64px, 8vw, 104px); display: flex; flex-direction: column; gap: 40px; }
   .legal .legal-head { display: flex; flex-direction: column; gap: 16px; max-width: 860px; }
-  .legal .crumbs ol { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
-  .legal .crumbs li { display: flex; align-items: center; gap: 6px; color: var(--fg3); }
-  .legal .crumbs li + li::before { content: "/"; }
-  .legal .crumbs a { color: var(--fg2); text-decoration: none; padding: 4px 0; }
-  .legal .crumbs [aria-current] { color: var(--fg2b); }
   .legal .legal-meta { margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 16px 32px; }
   .legal .legal-meta [hidden] { display: none; }
   .legal .legal-meta dd { margin: 4px 0 0; font-size: 15px; }

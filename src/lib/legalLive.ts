@@ -99,7 +99,7 @@ async function refresh(rootEl: HTMLElement, docType: string) {
   }
   if (tocNav) tocNav.hidden = headings.length <= 2;
 
-  for (const sel of ["[data-legal-h1]", "[data-legal-crumb]"]) {
+  for (const sel of ["[data-legal-h1]"]) {
     const node = rootEl.querySelector<HTMLElement>(sel);
     if (node) node.textContent = doc.title;
   }

@@ -9,7 +9,6 @@ import { CARE_PLANS, SITE } from "../data/site";
 export const ORG_ID = `${SITE.url}/#organization`;
 export const SITE_ID = `${SITE.url}/#website`;
 
-export type Crumb = { name: string; path: string };
 export type Faq = { q: string; a: string };
 
 export const abs = (path: string) => (path === "/" ? `${SITE.url}/` : `${SITE.url}${path}`);
@@ -70,7 +69,7 @@ export function website() {
   };
 }
 
-export function webPage(opts: { path: string; title: string; description: string; type?: string; crumbs?: Crumb[] }) {
+export function webPage(opts: { path: string; title: string; description: string; type?: string }) {
   return {
     "@type": opts.type ?? "WebPage",
     "@id": `${abs(opts.path)}#webpage`,
@@ -80,15 +79,6 @@ export function webPage(opts: { path: string; title: string; description: string
     inLanguage: "es-ES",
     isPartOf: { "@id": SITE_ID },
     about: { "@id": ORG_ID },
-    ...(opts.crumbs ? { breadcrumb: { "@id": `${abs(opts.path)}#breadcrumb` } } : {}),
-  };
-}
-
-export function breadcrumb(path: string, crumbs: Crumb[]) {
-  return {
-    "@type": "BreadcrumbList",
-    "@id": `${abs(path)}#breadcrumb`,
-    itemListElement: crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: abs(c.path) })),
   };
 }
 

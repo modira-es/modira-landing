@@ -4,21 +4,17 @@ import HeroVisual from "../../components/HeroVisual.astro";
 import PageHero from "../../components/PageHero.astro";
 import CtaFinal from "../../components/CtaFinal.astro";
 import { SERVICES } from "../../data/site";
-import { breadcrumb, graph, webPage } from "../../lib/seo";
+import { graph, webPage } from "../../lib/seo";
 
 const title = "Servicios de automatización con IA para pymes | MODIRA";
 const description =
   "Automatización administrativa, comercial y de atención, integración de herramientas, agentes de IA, desarrollo a medida y mantenimiento con Modira Care.";
-const crumbs = [
-  { name: "Inicio", path: "/" },
-  { name: "Servicios", path: "/servicios" },
-];
 const list = {
   "@type": "ItemList",
   "@id": "https://www.modira.es/servicios#lista",
   itemListElement: SERVICES.map((s, i) => ({ "@type": "ListItem", position: i + 1, name: s.name, url: `https://www.modira.es/servicios/${s.slug}` })),
 };
-const jsonLd = graph(webPage({ path: "/servicios", title, description, type: "CollectionPage", crumbs }), breadcrumb("/servicios", crumbs), list);
+const jsonLd = graph(webPage({ path: "/servicios", title, description, type: "CollectionPage" }), list);
 const main = SERVICES.filter((s) => s.tier === 1);
 const more = SERVICES.filter((s) => s.tier === 2);
 ---
@@ -28,7 +24,6 @@ const more = SERVICES.filter((s) => s.tier === 2);
     eyebrow="Servicios"
     title="Automatizamos el trabajo repetitivo. Y lo mantenemos."
     lead="Seis servicios, un mismo método: diagnóstico gratuito, precio cerrado, implantación por hitos y mantenimiento cada mes. Elige por el problema que quieres quitarte de encima."
-    crumbs={crumbs}
     primary={{ href: "/diagnostico", label: "Reservar diagnóstico gratuito" }}
     secondary={{ href: "/precios", label: "Ver precios", id: "precios" }}
   >
