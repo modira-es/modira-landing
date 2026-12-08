@@ -6,7 +6,7 @@ import LayersFlow from "../../components/LayersFlow.astro";
 import FaqList from "../../components/FaqList.astro";
 import CtaFinal from "../../components/CtaFinal.astro";
 import { CARE_PLANS, SERVICES, sectorBySlug, type Service } from "../../data/site";
-import { careCatalog, faqPage, graph, service as serviceLd, webPage } from "../../lib/seo";
+import { CARE_CATALOG_ID, careCatalog, faqPage, graph, service as serviceLd, webPage } from "../../lib/seo";
 
 export function getStaticPaths() {
   return SERVICES.map((s) => ({ params: { slug: s.slug }, props: { s } }));
@@ -16,7 +16,7 @@ const path = `/servicios/${s.slug}`;
 const isCare = s.slug === "modira-care";
 const jsonLd = graph(
   webPage({ path, title: s.title, description: s.description }),
-  serviceLd({ path, name: s.name, description: s.description, serviceType: s.area }),
+  serviceLd({ path, name: s.name, description: s.description, serviceType: s.area, catalogId: isCare ? CARE_CATALOG_ID : undefined }),
   faqPage(path, s.faqs),
   ...(isCare ? [careCatalog()] : []),
 );

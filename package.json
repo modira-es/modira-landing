@@ -12,6 +12,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "check:seo": "node scripts/check-seo.mjs",
     "test": "vitest run",
     "gen:vercel": "node scripts/write-vercel.mjs"
   },
