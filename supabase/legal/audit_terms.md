@@ -1,0 +1,46 @@
+# Condiciones del diagnóstico gratuito
+
+## 1. Qué es el diagnóstico
+El diagnóstico gratuito (también llamado auditoría inicial) es un análisis inicial que MODIRA (Adrián Modino Merino, NIF 06641212P, info@modira.es) ofrece a empresas y profesionales para identificar qué procesos podrían automatizarse. Consiste en:
+- la revisión por una persona de MODIRA de la información que envías en el formulario;
+- una llamada o videollamada de unos 30 minutos para entender tu caso;
+- una valoración honesta de los procesos con más potencial, con una estimación orientativa del ahorro y, si procede, de la solución posible.
+
+## 2. Quién puede solicitarlo
+Está dirigido a empresas, profesionales y autónomos para su actividad. Quien lo solicita en nombre de una empresa declara estar autorizado para facilitar la información que envía. MODIRA puede no atender solicitudes que no correspondan a una actividad empresarial, que estén incompletas, que sean duplicadas o que tengan un fin distinto (por ejemplo, venta de servicios a MODIRA).
+
+## 3. Cómo se solicita
+Rellenas el formulario con tu nombre, correo, empresa, tamaño de la plantilla y una descripción del proceso. Para enviarlo debes confirmar que has leído la Información de privacidad y aceptar estas condiciones. MODIRA guarda como evidencia la versión y la huella SHA-256 de ambos documentos, la fecha, la dirección IP y el navegador.
+Una persona de MODIRA revisa la solicitud y te escribe al correo indicado para acordar la llamada. El formulario tiene límites de uso para evitar abusos.
+
+## 4. Gratuidad y ausencia de compromiso
+- El diagnóstico es gratuito y no te obliga a contratar nada.
+- Tampoco obliga a MODIRA a presentar una propuesta ni a aceptar un proyecto.
+- MODIRA puede ofrecer un número limitado de diagnósticos según su disponibilidad.
+
+## 5. Alcance y resultado
+El diagnóstico se basa en la información que facilitas y en una conversación breve. Por eso:
+- sus conclusiones y estimaciones de ahorro de tiempo o de costes son orientativas;
+- no garantiza que un proceso pueda automatizarse, ni un resultado, ahorro o número de automatizaciones;
+- no es un presupuesto ni una oferta vinculante: si quieres seguir, MODIRA preparará el alcance y el presupuesto por el procedimiento de las Condiciones generales de contratación de proyectos;
+- no es asesoramiento jurídico, fiscal ni laboral.
+
+## 6. Información que compartes
+Comparte solo lo necesario para entender el proceso. No incluyas contraseñas, datos personales de clientes o empleados, ni categorías especiales de datos. Si necesitamos ejemplos, te pediremos que los anonimices.
+MODIRA trata como confidencial la información de tu empresa que conozca en el diagnóstico y solo la usa para valorarlo y, si contratas, para el proyecto.
+
+## 7. Propiedad
+Las ideas, metodologías y materiales que MODIRA comparte en el diagnóstico siguen siendo de MODIRA. Puedes usarlos internamente para tomar decisiones sobre tu empresa.
+
+## 8. Datos personales
+Tus datos se tratan para gestionar la solicitud, contactarte y, si procede, preparar una propuesta, sobre la base de medidas precontractuales que tú solicitas. Si no llegas a contratar, la solicitud se elimina a los 12 meses de la última actuación. Puedes ejercer tus derechos en info@modira.es. Más detalle en la Información de privacidad.
+Solicitar el diagnóstico no te suscribe a comunicaciones comerciales.
+
+## 9. Responsabilidad
+MODIRA hace el diagnóstico con diligencia profesional. Al ser gratuito y orientativo, MODIRA no responde de las decisiones que tomes basándote solo en él, salvo dolo o culpa grave.
+
+## 10. Legislación
+Estas condiciones se rigen por la legislación española. Las controversias se someterán a los juzgados y tribunales de Madrid capital, salvo que una norma imperativa establezca otro fuero.
+
+## 11. Versión
+Versión 2.0. En vigor desde el 4 de diciembre de 2026. Sustituye a la versión 1.0 de 14 de septiembre de 2026.

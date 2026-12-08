@@ -47,3 +47,18 @@ desktop.ini
 
 # Material de referencia (no forma parte del despliegue)
 modira-landing-antiguo/
+
+# E2E local
+e2e/node_modules/
+e2e/local-stack/dump/
+e2e/local-stack/.env.functions
+e2e/test-results/
+e2e/playwright-report/
+e2e/.state/
+e2e/local-stack/supabase/functions
+e2e/local-stack/supabase/.branches/
+e2e/local-stack/supabase/.temp/
+
+# Documentación interna (vive en Modira/docs, fuera de este repo público)
+docs/qa/
+docs/propuestas/

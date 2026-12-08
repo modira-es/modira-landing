@@ -26,7 +26,7 @@ src/pages/          rutas (servicios, sectores, precios, diagnóstico, legal...)
 src/components/     Header, Footer, CookieConsent, ModiraAI, AuditForm...
 src/data/site.ts    contenido comercial (fuente de verdad)
 src/lib/            api (fetch a Supabase), consent, analytics, modiraAi, legalDocs, boot
-supabase/           migraciones 001-214 y Edge Functions del proyecto compartido
+supabase/           migraciones 001-249 y Edge Functions del proyecto compartido
 ```
 
 ## Integraciones Supabase usadas por la web
@@ -35,9 +35,65 @@ supabase/           migraciones 001-214 y Edge Functions del proyecto compartido
 - Lectura de `legal_documents` vigentes en el build.
 - Edge Functions `modira-ai` (chat) y `web-tracking` (eventos clave con consentimiento).
 
+## Supabase compartido: automatizaciones y coberturas (2026-12-03)
+
+Esta carpeta es la canónica también para lo que usan las otras apps:
+
+- **215** `automation_registry_and_sync`:
+  - Registro de automatizaciones agnóstico del proveedor: interna, de cliente o sin clasificar.
+  - Conexiones del agente (hash del token en `automation_connection_secrets`, sin políticas).
+  - Lotes idempotentes (`automation_sync_runs`), ejecuciones, incidencias y eventos.
+  - pg_cron `modira-automation-monitor` cada 15 min.
+- **216** `service_coverage_maintenance_warranty`:
+  - Coberturas de mantenimiento (derivadas de `maintenance_contracts` por trigger) y garantías manuales.
+  - Elementos, equipo y periodos de consumo flexibles (horas, bolsas, intervenciones, sin bolsa).
+  - Tareas de cobertura (columnas nuevas en `project_tasks`) y `work_time_entries`.
+  - pg_cron `modira-service-coverage-daily`.
+- **217** retención de `automation_sync_runs`; **218/219** el latido del agente devuelve las ejecuciones abiertas. La 219 corrige la columna de la 218. **220** índices de FK; **221** resync con `automations.integrations.manage` y límite de frecuencia al activar o desactivar una conexión; **222** valida los vínculos de `work_time_entries` (incidencia y automatización de la cobertura); **223** `automations.external_url` solo http(s).
+- **224** `project_automation_coverage_traceability`:
+  - Una cobertura (garantía o mantenimiento) que incluye un **proyecto** cubre sola las automatizaciones de cliente vinculadas a él. Son elementos con `origin = 'project'`, que se crean y retiran por trigger.
+  - No se quitan a mano: se desvincula la automatización del proyecto. Las coberturas canceladas o completadas conservan sus elementos.
+  - Los contratos cubren todos sus proyectos. `classify_automation` valida que el proyecto sea del cliente.
+  - Notas con autoría: `add_service_coverage_note` (manage o time.log).
+  - Vistas por permisos: `get_project_service_trace`, `get_company_service_trace`.
+- **225** fin de cobertura de contrato = `fecha_fin` de Stripe − 1 día (Stripe da un límite exclusivo). Recorta los periodos sobrantes que no tienen tiempo registrado.
+- **226** `client_service_overview`:
+  - `get_client_service_overview()` es la única vía del cliente a coberturas, horas, tareas y automatizaciones. Devuelve vigencia y renovación, horas restantes del periodo, historial, tareas completadas visibles, registro de tiempo sin descripciones y estado de automatizaciones sin errores técnicos.
+  - `project_tasks.client_visible` (por defecto sí) y `set_coverage_task_client_visible` (`project_tasks.update`).
+- **235** `automation_assignment_lock_and_complexity` (aplicada 2026-12-04; pruebas `supabase/tests/235_automation_assignment_lock.sql`, 49 OK):
+  - La etiqueta `cliente-…` de n8n solo **propone**; el cliente solo ve automatizaciones con `client_assignment_confirmed_at` y `client_visible`. `modira-auxiliar` las oculta al crearlas.
+  - Asignación confirmada = bloqueada: solo Dirección la cambia (`classify_automation`); el resto usa `request_/approve_/reject_/cancel_automation_assignment_change` (Dirección decide, se notifica). Cambiar de proyecto dentro del mismo cliente sí está permitido.
+  - `confirm_automation_assignment`, `set_automation_client_settings` (visibilidad, `installed_on`), `set_automation_complexity` + historial `automation_complexity_changes` (dato interno, no factura), `preview_automation_complexity_change` (sin comparación hasta que exista la modalidad de hosting).
+  - Trigger `automations_guard_governed_columns`: esas columnas no se escriben por la API, solo por RPC.
+- **236-239** ciclo de vida del proyecto (aplicadas 2026-12-04; pruebas `supabase/tests/236_project_lifecycle.sql`, 119 OK; reversión en `../docs/propuestas/reversion-236-237.md`):
+  - Estados: Pendiente → Activo («En curso») ⇄ Pausado → Entregado → Aprobación pendiente → Aprobado → En servicio → Completado (`closure_type` finished|cancelled). El trigger `projects_enforce_lifecycle` rechaza cualquier otro salto, también con escritura directa: las RPC autorizadas marcan `modira.project_transition` con `project_set_transition`. Cada cambio queda en `activity_log` (`project.status_changed`, con motivo).
+  - `update_project_by_worker` solo cambia Pendiente/Activo/Pausado. Acciones: `deliver_project` (exige `hosting_tier` y complejidad de las automatizaciones confirmadas; cierra la ventana de cambios), `reopen_project_delivery`, `accept_project_delivery` (cliente), `register_project_real_use_acceptance`, `complete_project`, `resolve_legacy_project` + `list_legacy_projects` (Dirección), `activate_project_service` + `get_project_activation_preview` (solo Dirección; facturas sin pagar exigen motivo).
+  - Aceptación: `project_delivery_acceptances` (un ciclo abierto por proyecto), 10 días hábiles (`business_holidays`, `add_business_days`, Europe/Madrid, vence a las 23:59), recordatorios deduplicados (`notifications_dedup_key_uidx`), cron horario `modira-delivery-acceptance` → `process_expired_delivery_acceptances`. Incidencia abierta = ciclo en pausa; al cerrarse la última, periodo `correction` de máx(días restantes, 5).
+  - Soporte: `support_tickets.category` (general|delivery_incident|automation), `support_ticket_events`; el cliente crea tickets solo con `create_support_ticket` (sin INSERT directo, prioridad normal). Incidencias de entrega: `open_/withdraw_/resolve_delivery_incident`; no se cierran con UPDATE ni con `close_support_ticket`.
+  - Hosting: `projects.hosting_tier` (none|basic|professional|advanced) solo con `set_project_hosting_tier` (primera vez `projects.update`; después Dirección, motivo, 2 cambios/día) + `project_hosting_tier_changes`.
+  - Garantía: al activar, cobertura `warranty` con `origin = project_activation`, 90 días naturales, `project_service_activations`. Desde la 238 las coberturas por proyecto solo incluyen automatizaciones confirmadas. La 239 añade `closure_type`, `hosting_tier` y `approval_method` a `get_worker_projects`.
+  - `process-account-deletion` bloquea por empresa proyectos entregados/en servicio y mantenimientos activos o pausados.
+- **240** `client_service_screens_support` (aplicada 2026-12-04; pruebas `supabase/tests/240_client_service_screens.sql`, 46 OK; reversión en `../docs/propuestas/reversion-240.md`):
+  - `automation_incidents.client_summary` (máx. 500, `set_automation_incident_client_summary`, `automations.update`); sin resumen el cliente ve un texto neutro.
+  - Ficha interna `automation_service_sheet` en `get_automations_registry`/`get_automation_detail`; el cobro del hosting sale como `pending_setup` hasta la Fase 4.
+  - Soporte: `add_support_ticket_comment` (trabajador, nota interna opcional), `add_client_support_ticket_comment`, `create_automation_support_request` (el servidor decide `request_kind` warranty|maintenance|quote y lo guarda en `support_tickets.request_kind`).
+  - Cliente: `get_client_automation_detail`, `get_client_pending_deliveries`, `get_client_projects_service`; `get_client_service_overview` añade garantía, mantenimiento, consumo de 30 días y `support_mode` por automatización.
+- **241** `quotation_hosting_tier` y **242** `hosting_billing` (**aplicadas 2026-12-05**; pruebas `supabase/tests/241_*.sql` 25 OK y `242_*.sql` 85 OK en seco; reversión en `../docs/propuestas/reversion-241-243.md`):
+  - 241: `quotations.hosting_tier`/`hosting_monthly_price` (solo vía `set_quotation_hosting_tier`; invalida el PDF), copia a `content_snapshot` de la versión oficial y, al aceptar, fija la modalidad del proyecto (`project_hosting_tier_changes.source = 'quotation'`).
+  - 242: el hosting reutiliza `maintenance_plans`/`maintenance_contracts`/`maintenance_invoices` distinguido por `plan_kind`/`contract_kind`/`invoice_kind` (las pantallas de mantenimiento filtran `= 'maintenance'`); proyectos del contrato en `hosting_contract_projects`; cola `hosting_billing_requests` (pending_setup hasta tener precios: plantilla `../docs/propuestas/plantilla-precios-hosting.sql`); bajas en `service_cancellation_requests`; IVA provisional en `hosting_vat_configuration`, series H/HR en `invoice_series_for`.
+  - Edge Function nueva `hosting-stripe` (cola, Checkout en modo setup); `maintenance-stripe` atiende los webhooks de hosting (`modira_contract_kind = hosting`). Desplegadas: `hosting-stripe` v1, `maintenance-stripe` v58, `set-quotation-document-hash` v36. Sin precios de Stripe (243 pendiente) no se cobra nada.
+- **243a** `search_path` de `hosting_pending_setup_message`, **243b** `ip`/`user_agent` de `legal_acceptances` fuera del alcance de `authenticated` (permiso por columnas: una columna nueva necesita su `GRANT`), **243c** `hosting_sync_subscription` rellena `cancel_requested_at` (aplicadas 2026-12-05/06). **243-246** (aplicadas 2026-12-07). Estado y pendientes: `../docs/propuestas/estado-fase-4-3.md`.
+- **247** `get_worker_entity_names` (solo nombres, para Contabilidad/Soporte), **248** `support_tickets.ticket_number` (lo pone un trigger; no se puede cambiar), **249** `installed_on` = fecha de activación del servicio (triggers; el de `automations` se llama `zz_…` para correr tras el guard). Aplicadas 2026-12-08; pruebas `supabase/tests/247_249_revision_ui.sql` (20 OK); reversión en `../docs/qa/backup-bd-prod-2026-12-08/antes-de-247-249.sql`.
+- **Edge Function `automation-sync`** (`verify_jwt = false`):
+  - La usa solo el agente local `../modira-automation-agent`.
+  - Se autentica con `Bearer <connection_id>.<secreto>`, comparado por SHA-256.
+  - El adaptador n8n está en `providers.ts`, con tests en `providers.test.ts` (`deno test`).
+- **Pruebas de BD:** `supabase/tests/215_216_automation_coverage_checks.sql`. Se ejecuta siempre en transacción con ROLLBACK (93 comprobaciones: ingesta, RBAC, aislamiento, trazabilidad, fin de contrato y vista del cliente).
+
 ## Reglas
 
 - `supabase/migrations/` es historial: no reordenar ni renombrar; añadir migraciones nuevas posteriores.
-- La migración 205 no está aplicada en remoto.
+- La migración 205 no está aplicada en remoto. 215-226 sí (2026-12-03); 227-240 sí (2026-12-04). 241-243c sí (2026-12-05/06); 243-246 sí (2026-12-07); 247-249 sí (2026-12-08).
+- La documentación interna (`docs/qa`, `docs/propuestas`) vive en la raíz `Modira/docs`, **no en este repo** (es público): están en `.gitignore`. No volver a copiarla aquí.
 - Si cambias `src/lib/boot.ts`, ejecuta `npm run gen:vercel` (los tests comprueban el hash CSP).
 - No subas `.env`, `supabase/.temp/` ni `backups/`.
