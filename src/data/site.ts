@@ -40,13 +40,22 @@ export const CLIENT_PORTAL_URL: string =
 /* Navegación                                                          */
 /* ------------------------------------------------------------------ */
 
-export const NAV = [
-  { href: "/servicios", label: "Servicios" },
-  { href: "/sectores", label: "Sectores" },
+/**
+ * `menu` indica que el elemento abre un panel con sus páginas hijas, leídas de
+ * SERVICES o SECTORS (nunca escritas a mano). Sin JS, el elemento es un enlace
+ * a la página índice.
+ */
+export type NavItem = { href: string; label: string; menu?: "services" | "sectors" };
+
+export const NAV: readonly NavItem[] = [
+  { href: "/servicios", label: "Servicios", menu: "services" },
+  { href: "/sectores", label: "Sectores", menu: "sectors" },
   { href: "/como-trabajamos", label: "Cómo trabajamos" },
   { href: "/precios", label: "Precios" },
-  { href: "/sobre-modira", label: "Sobre MODIRA" },
-] as const;
+];
+
+/** Recursos sueltos que se ofrecen dentro del panel de Servicios. */
+export const RESOURCES = [{ href: "/recursos/calculadora-de-ahorro", label: "Calculadora de ahorro", line: "Calcula cuántas horas y euros te puede ahorrar una tarea." }] as const;
 
 /* ------------------------------------------------------------------ */
 /* Servicios                                                           */
