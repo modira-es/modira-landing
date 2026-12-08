@@ -78,6 +78,8 @@ export type Service = {
   faqs: { q: string; a: string }[];
   sectors: string[]; // slugs
   tier: 1 | 2;
+  /** Último cambio de contenido (sitemap y «Actualizado»). */
+  updated: string;
 };
 
 export const SERVICES: Service[] = [
@@ -126,6 +128,7 @@ export const SERVICES: Service[] = [
     ],
     sectors: ["asesorias-y-despachos", "mantenimiento-e-instalaciones"],
     tier: 1,
+    updated: "2026-12-08",
   },
   {
     slug: "automatizacion-comercial-y-atencion",
@@ -171,6 +174,7 @@ export const SERVICES: Service[] = [
     ],
     sectors: ["mantenimiento-e-instalaciones", "asesorias-y-despachos"],
     tier: 1,
+    updated: "2026-12-08",
   },
   {
     slug: "integracion-de-herramientas",
@@ -215,6 +219,7 @@ export const SERVICES: Service[] = [
     ],
     sectors: ["mantenimiento-e-instalaciones", "asesorias-y-despachos"],
     tier: 1,
+    updated: "2026-12-08",
   },
   {
     slug: "modira-care",
@@ -259,6 +264,7 @@ export const SERVICES: Service[] = [
     ],
     sectors: ["mantenimiento-e-instalaciones", "asesorias-y-despachos"],
     tier: 1,
+    updated: "2026-12-08",
   },
   {
     slug: "agentes-de-ia",
@@ -301,6 +307,7 @@ export const SERVICES: Service[] = [
     ],
     sectors: ["asesorias-y-despachos", "mantenimiento-e-instalaciones"],
     tier: 2,
+    updated: "2026-12-08",
   },
   {
     slug: "desarrollo-a-medida",
@@ -344,6 +351,7 @@ export const SERVICES: Service[] = [
     ],
     sectors: ["mantenimiento-e-instalaciones", "asesorias-y-despachos"],
     tier: 2,
+    updated: "2026-12-08",
   },
 ];
 
@@ -368,6 +376,8 @@ export type Sector = {
   packageText: string;
   services: string[];
   faqs: { q: string; a: string }[];
+  /** Último cambio de contenido (sitemap y «Actualizado»). */
+  updated: string;
 };
 
 export const SECTORS: Sector[] = [
@@ -402,6 +412,7 @@ export const SECTORS: Sector[] = [
       { q: "¿Mis técnicos tienen que aprender un programa nuevo?", a: "Lo mínimo. Siempre que podemos, el técnico sigue usando el móvil como hasta ahora (WhatsApp, formulario sencillo) y lo demás ocurre detrás." },
       { q: "¿Sirve si ya tengo un programa de gestión?", a: "Sí. Conectamos con él en lugar de sustituirlo, si tiene forma de integrarse." },
     ],
+    updated: "2026-12-08",
   },
   {
     slug: "asesorias-y-despachos",
@@ -433,6 +444,7 @@ export const SECTORS: Sector[] = [
       { q: "¿Qué pasa con la confidencialidad de los documentos?", a: "Definimos por escrito qué datos se tratan, dónde y con qué proveedor. La IA solo procesa lo necesario y una persona revisa lo importante." },
       { q: "¿Funciona con mi programa de gestión de despacho?", a: "Lo revisamos en el diagnóstico. Si tiene forma de conectarse, trabajamos sobre él." },
     ],
+    updated: "2026-12-08",
   },
 ];
 
