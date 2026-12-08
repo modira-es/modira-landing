@@ -1,0 +1,88 @@
+/**
+ * llms.txt y llms-full.txt (formato https://llmstxt.org): resumen de MODIRA para
+ * modelos de lenguaje, generado en el build desde src/data/site.ts para que no
+ * se desincronice de la web. Solo datos que la web ya publica.
+ */
+import { CARE_PLANS, HOME_FAQS, LEGAL_DOCS, SECTORS, SERVICES, SITE } from "../data/site";
+
+const url = (path: string) => `${SITE.url}${path}`;
+const eur = (n: number) => `${n} €`;
+const plans = CARE_PLANS.map((p) => `${p.name} ${eur(p.price)}/mes (hasta ${p.hours} h/mes, alcance ${p.scope.toLowerCase()})`).join(", ");
+
+function head(): string[] {
+  return [
+    "# MODIRA",
+    "",
+    `> ${SITE.description}`,
+    "",
+    "Datos clave:",
+    `- Sede: ${SITE.address.locality} (${SITE.address.region}), España. Contacto: ${SITE.email}`,
+    "- Público: pymes de servicios, sobre todo de 5 a 100 personas, con administración o equipo comercial saturados.",
+    "- Método: diagnóstico gratuito (30 min) → propuesta de una página con precio cerrado → implantación por hitos → mantenimiento Modira Care.",
+    "- Principio: reglas automáticas para lo que siempre es igual, IA para lo que hay que entender y una persona para lo que hay que decidir.",
+    "- Propiedad: los flujos, el código y la documentación que construimos son del cliente.",
+    "- MODIRA no publica todavía casos de clientes ni testimonios.",
+    "",
+  ];
+}
+
+const pricing = () => [
+  "## Precios (IVA incluido)",
+  "",
+  `- [Precios](${url("/precios")}): diagnóstico gratuito; implantación con presupuesto cerrado tras el diagnóstico y pagos por hitos; mantenimiento Modira Care ${plans} y Custom a medida. Las horas no consumidas no se acumulan. Nuevas automatizaciones o cambios de alcance se presupuestan aparte.`,
+  "",
+];
+
+const more = () => [
+  "## Más información",
+  "",
+  `- [Cómo trabajamos](${url("/como-trabajamos")})`,
+  `- [Diagnóstico gratuito](${url("/diagnostico")})`,
+  `- [Calculadora de ahorro](${url("/recursos/calculadora-de-ahorro")})`,
+  `- [Contacto](${url("/contacto")})`,
+  "",
+  "## Legal",
+  "",
+  ...LEGAL_DOCS.map((d) => `- [${d.label}](${url(`/legal/${d.slug}`)})`),
+  "",
+];
+
+export function llmsTxt(): string {
+  return [
+    ...head(),
+    "## Servicios",
+    "",
+    ...SERVICES.map((s) => `- [${s.name}](${url(`/servicios/${s.slug}`)}): ${s.promise}`),
+    "",
+    "## Sectores",
+    "",
+    ...SECTORS.map((s) => `- [${s.name}](${url(`/sectores/${s.slug}`)}): ${s.pain}`),
+    "",
+    ...pricing(),
+    ...more(),
+    "## Opcional",
+    "",
+    `- [Versión completa para modelos de lenguaje](${url("/llms-full.txt")}): servicios, sectores, precios y preguntas frecuentes con todo el texto.`,
+    "",
+  ].join("\n");
+}
+
+export function llmsFullTxt(): string {
+  const out = [...head(), "## Servicios", ""];
+  for (const s of SERVICES) {
+    out.push(`### ${s.name}`, "", `URL: ${url(`/servicios/${s.slug}`)}`, "", s.lead, "", "Problemas que resuelve:");
+    out.push(...s.problems.map((p) => `- ${p}`), "", "Ejemplos:");
+    out.push(...s.examples.map((e) => `- ${e.title}: ${e.text}`), "", "Preguntas frecuentes:");
+    out.push(...s.faqs.map((f) => `- ${f.q} ${f.a}`), "");
+  }
+  out.push("## Sectores", "");
+  for (const s of SECTORS) {
+    out.push(`### ${s.name}`, "", `URL: ${url(`/sectores/${s.slug}`)}`, "", s.lead, "", `Paquete «${s.packageName}»: ${s.packageText}`, "", "Qué automatizamos:");
+    out.push(...s.automations.map((a) => `- ${a.title}: ${a.text}`), "", "Preguntas frecuentes:");
+    out.push(...s.faqs.map((f) => `- ${f.q} ${f.a}`), "");
+  }
+  out.push(...pricing(), "### Planes Modira Care", "");
+  for (const p of CARE_PLANS) out.push(`- ${p.name}: ${eur(p.price)}/mes, IVA incluido. ${p.pitch} Hasta ${p.hours} h de trabajo al mes. Alcance técnico ${p.scope.toLowerCase()}.`);
+  out.push("", "## Preguntas frecuentes", "", ...HOME_FAQS.map((f) => `- ${f.q} ${f.a}`), "", ...more());
+  return out.join("\n");
+}
