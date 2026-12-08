@@ -4,7 +4,9 @@
 
 Web pública de Modira (www.modira.es). Desde el 2026-12-02 es el sitio **estático Astro 7** que antes vivía en `../Modira-Web`. Repositorio GitHub `modira-es/modira-landing`; cada push a `main` despliega en Vercel.
 
-Lee primero `..\CLAUDE.md`, después este archivo y `README.md`. No hay React, Express, tRPC ni Stripe en el cliente: el portal privado es `modira-client` (`/auth` y `/area-cliente` redirigen a `https://app.modira.es`).
+Lee primero `..\CLAUDE.md`, después este archivo y `README.md`. No hay React, Express, tRPC ni Stripe en el cliente: el portal privado es `modira-client`, publicado en `https://app.modira.es` desde el 2026-12-08 (`/auth` y `/area-cliente` redirigen ahí, y los enlaces «Área de clientes» toman `CLIENT_PORTAL_URL`); el CRM está en `https://team.modira.es`.
+
+La remodelación de la web se hace en la rama `feat/remodelacion-web` (desde `main`, con la carpeta `supabase/` de `feat/hosting-fase-4-3` integrada). La rama `fix/area-clientes-temporal` está descartada: no la subas.
 
 ## Comandos
 
