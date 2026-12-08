@@ -1,6 +1,13 @@
 ---
+/**
+ * Plantilla de los documentos legales. El texto llega de legal_documents en el
+ * build y, si se indica `docType`, src/lib/legalLive.ts lo vuelve a leer en el
+ * navegador y repinta índice, cuerpo y metadatos si la huella ha cambiado.
+ * Los estilos son globales (prefijo .legal) porque el repintado crea nodos
+ * nuevos que no llevan el atributo de ámbito de Astro.
+ */
 import Base from "./Base.astro";
-import { LEGAL } from "../data/site";
+import { LEGAL_DOCS } from "../data/site";
 import { breadcrumb, graph, webPage } from "../lib/seo";
 import type { LegalBlock } from "../lib/legalDocs";
 
@@ -12,39 +19,34 @@ interface Props {
   blocks: LegalBlock[];
   meta?: { version?: string; effective?: string; hash?: string; source?: string };
   intro?: string;
+  /** Tipo en legal_documents: activa la actualización en vivo. */
+  docType?: string;
 }
-const { title, h1, description, path, blocks, meta, intro } = Astro.props;
+const { title, h1, description, path, blocks, meta, intro, docType } = Astro.props;
 const crumbs = [
   { name: "Inicio", path: "/" },
   { name: h1, path },
 ];
 const jsonLd = graph(webPage({ path, title, description, crumbs }), breadcrumb(path, crumbs));
 const toc = blocks.filter((b): b is Extract<LegalBlock, { t: "h2" }> => b.t === "h2");
-const OTHERS = [
-  { href: LEGAL.aviso, label: "Aviso legal" },
-  { href: LEGAL.privacidad, label: "Información de Privacidad" },
-  { href: LEGAL.cookies, label: "Política de Cookies" },
-  { href: LEGAL.terminos, label: "Términos y Condiciones" },
-  { href: LEGAL.auditoria, label: "Condiciones de la Auditoría Gratuita" },
-  { href: LEGAL.ia, label: "Uso de inteligencia artificial" },
-];
+const others = LEGAL_DOCS.filter((d) => `/legal/${d.slug}` !== path);
 ---
 
 <Base title={title} description={description} jsonLd={jsonLd}>
-  <div class="wrap legal">
+  <div class="wrap legal" data-legal-type={docType} data-legal-hash={meta?.hash}>
     <header class="legal-head">
       <nav aria-label="Ruta de navegación" class="crumbs">
-        <ol role="list"><li><a href="/">Inicio</a></li><li><span aria-current="page">{h1}</span></li></ol>
+        <ol role="list"><li><a href="/">Inicio</a></li><li><span aria-current="page" data-legal-crumb>{h1}</span></li></ol>
       </nav>
       <span class="mono eyebrow">Legal</span>
-      <h1 class="disp h2">{h1}</h1>
+      <h1 class="disp h2" data-legal-h1>{h1}</h1>
       {intro && <p class="lead">{intro}</p>}
       {
         meta && (
-          <dl class="meta">
-            {meta.version && (<div><dt class="mono eyebrow">Versión</dt><dd>{meta.version}</dd></div>)}
-            {meta.effective && (<div><dt class="mono eyebrow">Vigente desde</dt><dd>{meta.effective}</dd></div>)}
-            {meta.hash && (<div class="hash"><dt class="mono eyebrow">Huella SHA-256</dt><dd><code>{meta.hash}</code></dd></div>)}
+          <dl class="legal-meta">
+            <div hidden={!meta.version}><dt class="mono eyebrow">Versión</dt><dd data-legal-version>{meta.version}</dd></div>
+            <div hidden={!meta.effective}><dt class="mono eyebrow">Vigente desde</dt><dd data-legal-effective>{meta.effective}</dd></div>
+            <div class="legal-hash" hidden={!meta.hash}><dt class="mono eyebrow">Huella SHA-256</dt><dd><code data-legal-hash-text>{meta.hash}</code></dd></div>
           </dl>
         )
       }
@@ -52,67 +54,81 @@ const OTHERS = [
     </header>
 
     <div class="legal-grid">
-      {
-        toc.length > 2 && (
-          <nav class="toc" aria-label="Índice del documento">
-            <details open>
-              <summary class="mono eyebrow">Índice</summary>
-              <ol role="list">{toc.map((h) => <li><a href={`#${h.id}`}>{h.text}</a></li>)}</ol>
-            </details>
-          </nav>
-        )
-      }
+      <nav class="legal-toc" aria-label="Índice del documento" hidden={toc.length <= 2}>
+        <details open>
+          <summary class="mono eyebrow">Índice</summary>
+          <ol role="list" data-legal-toc>{toc.map((h) => <li><a href={`#${h.id}`}>{h.text}</a></li>)}</ol>
+        </details>
+      </nav>
       <article class="legal-prose">
-        {
-          blocks.map((b) =>
-            b.t === "h2" ? <h2 id={b.id}>{b.text}</h2>
-            : b.t === "h3" ? <h3 id={b.id}>{b.text}</h3>
-            : b.t === "meta" ? <p class="doc-meta">{b.text}</p>
-            : b.t === "ul" ? <ul>{b.items.map((it) => <li>{it}</li>)}</ul>
-            : b.t === "ol" ? <ol>{b.items.map((it) => <li>{it}</li>)}</ol>
-            : b.t === "label" ? <p><strong>{b.text}</strong></p>
-            : b.t === "dl" ? <dl>{b.rows.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}</dl>
-            : <p>{b.text}</p>,
-          )
-        }
+        <div data-legal-body>
+          {
+            blocks.map((b) =>
+              b.t === "h2" ? <h2 id={b.id}>{b.text}</h2>
+              : b.t === "h3" ? <h3 id={b.id}>{b.text}</h3>
+              : b.t === "meta" ? <p class="doc-meta">{b.text}</p>
+              : b.t === "ul" ? <ul>{b.items.map((it) => <li>{it}</li>)}</ul>
+              : b.t === "ol" ? <ol>{b.items.map((it) => <li>{it}</li>)}</ol>
+              : b.t === "label" ? <p><strong>{b.text}</strong></p>
+              : b.t === "dl" ? <dl>{b.rows.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}</dl>
+              : b.t === "table" ? (
+                  <div class="table-wrap" role="region" tabindex="0" aria-label={`Tabla: ${b.head.join(", ") || "detalle"}. Desplázala en horizontal si no cabe.`}>
+                    <table>
+                      {b.head.length > 0 && <thead><tr>{b.head.map((c) => <th scope="col">{c}</th>)}</tr></thead>}
+                      <tbody>{b.rows.map((r) => <tr>{r.map((c) => <td>{c}</td>)}</tr>)}</tbody>
+                    </table>
+                  </div>
+                )
+              : <p>{b.text}</p>,
+            )
+          }
+        </div>
         <slot />
         {meta?.source && <p class="doc-source">{meta.source}</p>}
       </article>
     </div>
 
-    <nav class="others" aria-label="Otros documentos legales">
+    <nav class="legal-others" aria-label="Otros documentos legales">
       <span class="mono eyebrow">Otros documentos</span>
-      <ul role="list">{OTHERS.filter((o) => o.href !== path).map((o) => <li><a href={o.href}>{o.label}</a></li>)}</ul>
+      <ul role="list">{others.map((o) => <li><a href={`/legal/${o.slug}`}>{o.label}</a></li>)}</ul>
     </nav>
   </div>
 </Base>
 
-<style>
+<script>
+  // Sin docType (data-legal-type vacío) el módulo no hace nada.
+  import "../lib/legalLive";
+</script>
+
+<style is:global>
   .legal { padding-top: clamp(40px, 6vw, 72px); padding-bottom: clamp(64px, 8vw, 104px); display: flex; flex-direction: column; gap: 40px; }
-  .legal-head { display: flex; flex-direction: column; gap: 16px; max-width: 860px; }
-  .crumbs ol { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
-  .crumbs li { display: flex; align-items: center; gap: 6px; color: var(--fg3); }
-  .crumbs li + li::before { content: "/"; }
-  .crumbs a { color: var(--fg2); text-decoration: none; padding: 4px 0; }
-  .crumbs [aria-current] { color: var(--fg2b); }
-  .meta { margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 16px 32px; }
-  .meta dd { margin: 4px 0 0; font-size: 15px; }
-  .meta code { font-family: var(--font-mono); font-size: 12px; overflow-wrap: anywhere; color: var(--fg2b); }
-  .hash { flex: 1 1 320px; min-width: 0; }
-  .legal-grid { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
-  .legal-grid:not(:has(.toc)) { grid-template-columns: minmax(0, 1fr); }
-  .toc { position: sticky; top: 96px; max-height: calc(100dvh - 120px); overflow-y: auto; font-size: 14px; }
-  .toc summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; }
-  .toc ol { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; }
-  .toc a { display: block; padding: 6px 0; color: var(--fg2); text-decoration: none; line-height: 1.35; }
-  .toc a:hover { color: var(--hi); text-decoration: underline; }
+  .legal .legal-head { display: flex; flex-direction: column; gap: 16px; max-width: 860px; }
+  .legal .crumbs ol { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
+  .legal .crumbs li { display: flex; align-items: center; gap: 6px; color: var(--fg3); }
+  .legal .crumbs li + li::before { content: "/"; }
+  .legal .crumbs a { color: var(--fg2); text-decoration: none; padding: 4px 0; }
+  .legal .crumbs [aria-current] { color: var(--fg2b); }
+  .legal .legal-meta { margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 16px 32px; }
+  .legal .legal-meta [hidden] { display: none; }
+  .legal .legal-meta dd { margin: 4px 0 0; font-size: 15px; }
+  .legal .legal-meta code { font-family: var(--font-mono); font-size: 12px; overflow-wrap: anywhere; color: var(--fg2b); }
+  .legal .legal-hash { flex: 1 1 320px; min-width: 0; }
+  .legal .legal-grid { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
+  .legal .legal-grid:has(> .legal-toc[hidden]) { grid-template-columns: minmax(0, 1fr); }
+  .legal .legal-toc[hidden] { display: none; }
+  .legal .legal-toc { position: sticky; top: 96px; max-height: calc(100dvh - 120px); overflow-y: auto; font-size: 14px; }
+  .legal .legal-toc summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; }
+  .legal .legal-toc ol { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; }
+  .legal .legal-toc a { display: block; padding: 6px 0; color: var(--fg2); text-decoration: none; line-height: 1.35; }
+  .legal .legal-toc a:hover { color: var(--hi); text-decoration: underline; }
   @media (max-width: 900px) {
-    .legal-grid { grid-template-columns: minmax(0, 1fr); }
-    .toc { position: static; max-height: none; border: 1px solid rgba(var(--lnA), 0.1); border-radius: var(--r-md); padding: 12px 16px; }
+    .legal .legal-grid { grid-template-columns: minmax(0, 1fr); }
+    .legal .legal-toc { position: static; max-height: none; border: 1px solid rgba(var(--lnA), 0.1); border-radius: var(--r-md); padding: 12px 16px; }
   }
-  .doc-meta, .doc-source { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--fg3); }
-  .doc-source { margin-top: 32px; text-transform: none; letter-spacing: 0; }
-  .others { border-top: 1px solid rgba(var(--lnA), 0.1); padding-top: 24px; display: flex; flex-direction: column; gap: 12px; }
-  .others ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px 24px; }
-  .others a { color: var(--fg2b); display: inline-block; padding: 6px 0; }
+  .legal .legal-prose h2, .legal .legal-prose h3 { scroll-margin-top: 96px; }
+  .legal .doc-meta, .legal .doc-source { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--fg3); }
+  .legal .doc-source { margin-top: 32px; text-transform: none; letter-spacing: 0; }
+  .legal .legal-others { border-top: 1px solid rgba(var(--lnA), 0.1); padding-top: 24px; display: flex; flex-direction: column; gap: 12px; }
+  .legal .legal-others ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px 24px; }
+  .legal .legal-others a { color: var(--fg2b); display: inline-block; padding: 6px 0; }
 </style>

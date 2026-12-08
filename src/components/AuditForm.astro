@@ -84,12 +84,12 @@ const { location, compact = false, id = "diagnostico-form" } = Astro.props;
   <div class="stack" style="gap:14px">
     <label class="check">
       <input type="checkbox" name="privacy" required aria-describedby={`${id}-privacy-err`} />
-      <span>He leído la <a href={LEGAL.privacidad} target="_blank" rel="noopener">Información de Privacidad<span class="sr-only"> (se abre en una pestaña nueva)</span></a> y sé cómo se tratarán mis datos. <span class="req" aria-hidden="true">*</span></span>
+      <span>He leído la <a href={LEGAL.privacidad} target="_blank" rel="noopener">Información de privacidad<span class="sr-only"> (se abre en una pestaña nueva)</span></a> y sé cómo se tratarán mis datos. <span class="req" aria-hidden="true">*</span></span>
     </label>
     <span class="field-error" id={`${id}-privacy-err`}></span>
     <label class="check">
       <input type="checkbox" name="terms" required aria-describedby={`${id}-terms-err`} />
-      <span>Acepto las <a href={LEGAL.auditoria} target="_blank" rel="noopener">Condiciones de la Auditoría Gratuita<span class="sr-only"> (se abre en una pestaña nueva)</span></a>. <span class="req" aria-hidden="true">*</span></span>
+      <span>Acepto las <a href={LEGAL.auditoria} target="_blank" rel="noopener">Condiciones del diagnóstico gratuito<span class="sr-only"> (se abre en una pestaña nueva)</span></a>. <span class="req" aria-hidden="true">*</span></span>
     </label>
     <span class="field-error" id={`${id}-terms-err`}></span>
   </div>

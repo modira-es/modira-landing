@@ -540,12 +540,45 @@ export const SECTOR_OPTIONS = [
   "Otro",
 ] as const;
 
-/** Rutas legales. Los textos vigentes viven en Supabase (legal_documents) salvo el aviso legal. */
+/**
+ * Documentos legales. TODOS los textos viven en Supabase (legal_documents):
+ * la página /legal/<slug> pinta la versión vigente de `type` en el build y la
+ * vuelve a leer en el navegador, así que publicar una versión nueva desde el
+ * SQL editor (publish_legal_document_version) actualiza la web al momento.
+ */
+export type LegalDocEntry = {
+  key: string;
+  slug: string;
+  type: string;
+  label: string;
+  description: string;
+};
+
+export const LEGAL_DOCS: readonly LegalDocEntry[] = [
+  { key: "aviso", slug: "aviso-legal", type: "legal_notice", label: "Aviso legal", description: "Datos identificativos del titular de www.modira.es y condiciones de acceso y uso del sitio web." },
+  { key: "privacidad", slug: "privacidad", type: "privacy_information", label: "Información de privacidad", description: "Qué datos personales trata MODIRA, para qué, con qué base jurídica, durante cuánto tiempo, con qué proveedores y cómo ejercer tus derechos." },
+  { key: "cookies", slug: "cookies", type: "cookie_policy", label: "Política de cookies", description: "Cookies y almacenamiento que usa www.modira.es, para qué sirven, cuánto duran y cómo aceptarlas, rechazarlas o retirar el consentimiento." },
+  { key: "terminos", slug: "terminos", type: "terms_of_use", label: "Términos de uso", description: "Condiciones de uso del sitio web y del Área de Cliente de MODIRA: registro, cuenta, uso permitido y responsabilidades." },
+  { key: "contratacion", slug: "condiciones-contratacion", type: "contract_terms", label: "Condiciones de contratación de proyectos", description: "Cómo se contratan los proyectos de MODIRA: presupuesto, aceptación y firma, pagos por hitos, entrega, garantía de 90 días y propiedad de lo desarrollado." },
+  { key: "mantenimiento", slug: "mantenimiento", type: "maintenance_contract_terms", label: "Condiciones de mantenimiento Modira Care", description: "Condiciones generales del mantenimiento Modira Care: qué incluye, horas, renovación mensual, preaviso de 7 días, cambios de plan e impagos." },
+  { key: "mantenimientoPlanes", slug: "mantenimiento-planes", type: "maintenance_specific_conditions", label: "Condiciones particulares de los planes Modira Care", description: "Precios con IVA incluido, horas mensuales, nivel técnico y prestaciones de los planes Essential, Growth, Business y Custom." },
+  { key: "encargo", slug: "encargo-tratamiento", type: "data_processing_agreement", label: "Encargo del tratamiento de datos", description: "Acuerdo de encargo del tratamiento (artículo 28 RGPD) entre MODIRA y sus clientes, con subencargados y medidas de seguridad." },
+  { key: "auditoria", slug: "condiciones-auditoria", type: "audit_terms", label: "Condiciones del diagnóstico gratuito", description: "Qué incluye el diagnóstico gratuito de MODIRA, qué no garantiza y cómo se tratan los datos de la solicitud." },
+  { key: "ia", slug: "uso-de-ia", type: "ai_usage", label: "Uso de inteligencia artificial", description: "Qué es Modira AI, qué datos trata, qué proveedor usa, cuánto se conservan las conversaciones y qué no hace el asistente." },
+  { key: "privacidadPersonal", slug: "privacidad-personal", type: "worker_privacy_information", label: "Privacidad del personal de MODIRA", description: "Qué datos trata MODIRA de las personas que trabajan para ella, con qué base jurídica, durante cuánto tiempo y cómo ejercer los derechos." },
+] as const;
+
+/** Rutas legales por clave (para enlaces). */
 export const LEGAL = {
   aviso: "/legal/aviso-legal",
   privacidad: "/legal/privacidad",
   cookies: "/legal/cookies",
   terminos: "/legal/terminos",
+  contratacion: "/legal/condiciones-contratacion",
+  mantenimiento: "/legal/mantenimiento",
+  mantenimientoPlanes: "/legal/mantenimiento-planes",
+  encargo: "/legal/encargo-tratamiento",
   auditoria: "/legal/condiciones-auditoria",
   ia: "/legal/uso-de-ia",
+  privacidadPersonal: "/legal/privacidad-personal",
 } as const;

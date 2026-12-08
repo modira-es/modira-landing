@@ -9,8 +9,8 @@ export const GA_HOSTS = ["www.modira.es", "modira.es"];
 
 /**
  * Versión de la política de cookies. DEBE coincidir con la constante
- * v_policy_version de la RPC public.record_cookie_consent ('2026-09').
+ * v_policy_version de la RPC public.record_cookie_consent ('2026-12').
  * Si se publica una política nueva, cambia ambas: los visitantes vuelven
  * a decidir.
  */
-export const COOKIE_POLICY_VERSION = "2026-09";
+export const COOKIE_POLICY_VERSION = "2026-12";

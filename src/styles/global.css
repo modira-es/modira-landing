@@ -422,6 +422,23 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .legal-prose dt { color: var(--fg3); font-size: 14px; }
 .legal-prose dd { overflow-wrap: anywhere; }
 @media (max-width: 560px) { .legal-prose dl { grid-template-columns: 1fr; } .legal-prose dd { margin-bottom: 8px; } }
+/* Tablas legales: se desplazan en horizontal dentro de su marco y lo enseñan
+   con una sombra en el borde por el que queda contenido (scroll shadows). */
+.legal-prose .table-wrap {
+  margin: 0 0 18px; overflow-x: auto; border: 1px solid rgba(var(--lnA), 0.12); border-radius: var(--r-md);
+  background:
+    linear-gradient(to right, var(--surface) 30%, transparent) left center / 40px 100% no-repeat local,
+    linear-gradient(to left, var(--surface) 30%, transparent) right center / 40px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgba(var(--lnA), 0.22), transparent) left center / 14px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgba(var(--lnA), 0.22), transparent) right center / 14px 100% no-repeat scroll,
+    var(--surface);
+}
+.legal-prose .table-wrap:focus-visible { outline: 2px solid var(--hi); outline-offset: 2px; }
+.legal-prose table { inline-size: 100%; min-inline-size: 560px; border-collapse: collapse; font-size: 14px; line-height: 1.45; overflow-wrap: normal; }
+.legal-prose th, .legal-prose td { text-align: start; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid rgba(var(--lnA), 0.08); }
+.legal-prose th { color: var(--fg); font-weight: 600; background: rgba(var(--lnA), 0.04); }
+.legal-prose tbody tr:last-child td { border-bottom: 0; }
+.legal-prose td:first-child { color: var(--fg); }
 
 /* --- Hero a pantalla completa -------------------------------------------
    Todo el hero cabe en la primera pantalla del dispositivo (100svh: la altura
