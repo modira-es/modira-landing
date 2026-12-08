@@ -103,7 +103,8 @@ async function refresh(rootEl: HTMLElement, docType: string) {
     const node = rootEl.querySelector<HTMLElement>(sel);
     if (node) node.textContent = doc.title;
   }
-  document.title = `${doc.title} | MODIRA`;
+  // Solo si el título cabe en 60 caracteres; si no, se queda el corto del build.
+  if (`${doc.title} | MODIRA`.length <= 60) document.title = `${doc.title} | MODIRA`;
 
   const set = (sel: string, value: string) => {
     const node = rootEl.querySelector<HTMLElement>(sel);

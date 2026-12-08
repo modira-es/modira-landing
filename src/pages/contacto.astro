@@ -6,8 +6,8 @@ import AiConsult from "../components/AiConsult.astro";
 import { CLIENT_PORTAL_URL, SITE } from "../data/site";
 import { graph, webPage } from "../lib/seo";
 
-const title = "Contacto | MODIRA";
-const description = "Habla con MODIRA: diagnóstico gratuito, correo info@modira.es, asistente Modira AI y área de clientes.";
+const title = "Contacto: diagnóstico, correo y Modira AI | MODIRA";
+const description = "Habla con MODIRA: reserva el diagnóstico gratuito de 30 minutos, escríbenos a info@modira.es, pregunta a Modira AI o entra en tu área de clientes.";
 const jsonLd = graph(webPage({ path: "/contacto", title, description, type: "ContactPage" }));
 ---
 

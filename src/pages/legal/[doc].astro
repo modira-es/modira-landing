@@ -16,10 +16,12 @@ export function getStaticPaths() {
 const { entry } = Astro.props as { entry: LegalDocEntry };
 const doc = await fetchLegalDoc(entry.type);
 const blocks = parseLegal(doc.content, doc.title);
+/** <title> ≤ 60 caracteres: el título del documento si cabe; si no, su etiqueta corta. */
+const legalTitle = (t: string, label: string) => (`${t} | MODIRA`.length <= 60 ? `${t} | MODIRA` : `${label} | MODIRA`);
 ---
 
 <Legal
-  title={`${doc.title} | MODIRA`}
+  title={legalTitle(doc.title, entry.label)}
   h1={doc.title}
   description={entry.description}
   path={`/legal/${entry.slug}`}

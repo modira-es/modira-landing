@@ -137,7 +137,7 @@ export const SERVICES: Service[] = [
     h1: "Automatización comercial y atención al cliente",
     title: "Automatización comercial y de WhatsApp | MODIRA",
     description:
-      "Leads respondidos en minutos, citas agendadas y seguimiento sin olvidos en tu CRM. Automatización comercial con IA y supervisión humana.",
+      "Leads respondidos en minutos, citas agendadas y seguimiento sin olvidos en tu CRM. Automatización comercial y de WhatsApp con IA y supervisión humana.",
     promise: "Ningún cliente sin respuesta, ningún seguimiento olvidado.",
     lead: "Cada contacto que llega por la web, el correo o WhatsApp recibe respuesta, queda registrado en tu CRM y tiene un siguiente paso programado.",
     problems: [
@@ -183,7 +183,7 @@ export const SERVICES: Service[] = [
     h1: "Integración de herramientas empresariales",
     title: "Integración de CRM, ERP y facturación | MODIRA",
     description:
-      "Conectamos tu web, CRM, ERP, facturación y hojas de cálculo para que un dato se escriba una sola vez. Precio cerrado y mantenimiento.",
+      "Conectamos tu web, CRM, ERP, facturación y hojas de cálculo para que un dato se escriba una sola vez. Implantación con precio cerrado y mantenimiento mensual.",
     promise: "Un dato se escribe una vez.",
     lead: "Cuando tus programas no se hablan, tu equipo hace de puente copiando datos. Los conectamos para que la información viaje sola y llegue completa.",
     problems: [
@@ -226,9 +226,9 @@ export const SERVICES: Service[] = [
     area: "Modira Care",
     name: "Mantenimiento y mejora continua · Modira Care",
     h1: "Mantenimiento de automatizaciones: Modira Care",
-    title: "Mantenimiento de automatizaciones · Modira Care",
+    title: "Mantenimiento de automatizaciones: Modira Care | MODIRA",
     description:
-      "Soporte, mantenimiento y evolución de tus automatizaciones desde 149 €/mes IVA incluido. Planes Essential, Growth, Business y Custom.",
+      "Soporte, mantenimiento y evolución de tus automatizaciones desde 149 €/mes con IVA incluido. Planes Essential, Growth, Business y Custom de renovación mensual.",
     promise: "Tu automatización no termina cuando se pone en producción.",
     lead: "Las herramientas cambian, las APIs se actualizan y los procesos evolucionan. Modira Care mantiene, supervisa y mejora las soluciones incluidas en tu contrato para que sigan funcionando.",
     problems: [
@@ -273,7 +273,7 @@ export const SERVICES: Service[] = [
     h1: "Agentes de IA para empresas, con supervisión",
     title: "Agentes de IA para empresas con supervisión | MODIRA",
     description:
-      "Asistentes de IA con tareas concretas: leer documentos, atender consultas y resumir llamadas. Siempre con supervisión humana y registro.",
+      "Asistentes de IA con tareas concretas: leer documentos, atender consultas frecuentes y resumir llamadas. Siempre con supervisión humana y registro de todo.",
     promise: "Asistentes con tareas concretas, no robots que lo hacen todo.",
     lead: "Un agente de IA es un asistente que hace una tarea concreta: leer un documento, responder una consulta frecuente o resumir una conversación. Lo integramos dentro de un proceso, con límites claros y una persona al mando de lo importante.",
     problems: [
@@ -316,7 +316,7 @@ export const SERVICES: Service[] = [
     h1: "Desarrollo a medida: CRM, portales y webs conectadas",
     title: "CRM, portales y desarrollo a medida | MODIRA",
     description:
-      "Cuando conectar herramientas no basta: CRM, áreas de cliente, aplicaciones internas y webs conectadas al sistema comercial. Precio cerrado.",
+      "Cuando conectar herramientas no basta: CRM, áreas de cliente, aplicaciones internas y webs conectadas a tu sistema comercial. Con precio cerrado por hitos.",
     promise: "Cuando no existe la herramienta, la construimos.",
     lead: "A veces el proceso no cabe en ningún programa estándar. Construimos la pieza que falta: un CRM a la medida de tu forma de trabajar, un área privada para tus clientes, un panel interno o una web que registra cada contacto.",
     problems: [
@@ -576,17 +576,17 @@ export type LegalDocEntry = {
 };
 
 export const LEGAL_DOCS: readonly LegalDocEntry[] = [
-  { key: "aviso", slug: "aviso-legal", type: "legal_notice", label: "Aviso legal", description: "Datos identificativos del titular de www.modira.es y condiciones de acceso y uso del sitio web." },
-  { key: "privacidad", slug: "privacidad", type: "privacy_information", label: "Información de privacidad", description: "Qué datos personales trata MODIRA, para qué, con qué base jurídica, durante cuánto tiempo, con qué proveedores y cómo ejercer tus derechos." },
-  { key: "cookies", slug: "cookies", type: "cookie_policy", label: "Política de cookies", description: "Cookies y almacenamiento que usa www.modira.es, para qué sirven, cuánto duran y cómo aceptarlas, rechazarlas o retirar el consentimiento." },
-  { key: "terminos", slug: "terminos", type: "terms_of_use", label: "Términos de uso", description: "Condiciones de uso del sitio web y del Área de Cliente de MODIRA: registro, cuenta, uso permitido y responsabilidades." },
+  { key: "aviso", slug: "aviso-legal", type: "legal_notice", label: "Aviso legal", description: "Datos identificativos del titular de www.modira.es (nombre, NIF, domicilio y correo de contacto) y condiciones de acceso y de uso del sitio web de MODIRA." },
+  { key: "privacidad", slug: "privacidad", type: "privacy_information", label: "Información de privacidad", description: "Qué datos personales trata MODIRA, para qué, con qué base jurídica, durante cuánto tiempo, con qué proveedores y cómo puedes ejercer tus derechos." },
+  { key: "cookies", slug: "cookies", type: "cookie_policy", label: "Política de cookies", description: "Cookies y almacenamiento que usa www.modira.es, para qué sirven, cuánto duran y cómo aceptarlas, rechazarlas o retirar el consentimiento en cualquier momento." },
+  { key: "terminos", slug: "terminos", type: "terms_of_use", label: "Términos de uso", description: "Condiciones de uso del sitio web y del Área de Cliente de MODIRA: registro, cuenta de usuario, uso permitido de la plataforma y responsabilidades de cada parte." },
   { key: "contratacion", slug: "condiciones-contratacion", type: "contract_terms", label: "Condiciones de contratación de proyectos", description: "Cómo se contratan los proyectos de MODIRA: presupuesto, aceptación y firma, pagos por hitos, entrega, garantía de 90 días y propiedad de lo desarrollado." },
-  { key: "mantenimiento", slug: "mantenimiento", type: "maintenance_contract_terms", label: "Condiciones de mantenimiento Modira Care", description: "Condiciones generales del mantenimiento Modira Care: qué incluye, horas, renovación mensual, preaviso de 7 días, cambios de plan e impagos." },
-  { key: "mantenimientoPlanes", slug: "mantenimiento-planes", type: "maintenance_specific_conditions", label: "Condiciones particulares de los planes Modira Care", description: "Precios con IVA incluido, horas mensuales, nivel técnico y prestaciones de los planes Essential, Growth, Business y Custom." },
-  { key: "encargo", slug: "encargo-tratamiento", type: "data_processing_agreement", label: "Encargo del tratamiento de datos", description: "Acuerdo de encargo del tratamiento (artículo 28 RGPD) entre MODIRA y sus clientes, con subencargados y medidas de seguridad." },
-  { key: "auditoria", slug: "condiciones-auditoria", type: "audit_terms", label: "Condiciones del diagnóstico gratuito", description: "Qué incluye el diagnóstico gratuito de MODIRA, qué no garantiza y cómo se tratan los datos de la solicitud." },
-  { key: "ia", slug: "uso-de-ia", type: "ai_usage", label: "Uso de inteligencia artificial", description: "Qué es Modira AI, qué datos trata, qué proveedor usa, cuánto se conservan las conversaciones y qué no hace el asistente." },
-  { key: "privacidadPersonal", slug: "privacidad-personal", type: "worker_privacy_information", label: "Privacidad del personal de MODIRA", description: "Qué datos trata MODIRA de las personas que trabajan para ella, con qué base jurídica, durante cuánto tiempo y cómo ejercer los derechos." },
+  { key: "mantenimiento", slug: "mantenimiento", type: "maintenance_contract_terms", label: "Condiciones de mantenimiento Modira Care", description: "Condiciones generales de Modira Care: qué incluye el mantenimiento, horas mensuales, renovación mensual, preaviso de 7 días, cambios de plan e impagos." },
+  { key: "mantenimientoPlanes", slug: "mantenimiento-planes", type: "maintenance_specific_conditions", label: "Condiciones particulares de los planes Modira Care", description: "Precios con IVA incluido, horas mensuales, nivel técnico y prestaciones de cada plan Modira Care: Essential, Growth, Business y Custom, con sus diferencias." },
+  { key: "encargo", slug: "encargo-tratamiento", type: "data_processing_agreement", label: "Encargo del tratamiento de datos", description: "Acuerdo de encargo del tratamiento (artículo 28 del RGPD) entre MODIRA y sus clientes: objeto del encargo, subencargados y medidas de seguridad aplicadas." },
+  { key: "auditoria", slug: "condiciones-auditoria", type: "audit_terms", label: "Condiciones del diagnóstico gratuito", description: "Qué incluye el diagnóstico gratuito de MODIRA, qué no garantiza, cuánto dura y cómo se tratan los datos que envías en el formulario de solicitud de diagnóstico." },
+  { key: "ia", slug: "uso-de-ia", type: "ai_usage", label: "Uso de inteligencia artificial", description: "Qué es Modira AI, el asistente de la web: qué datos trata, qué proveedor de IA usa, cuánto se conservan las conversaciones y qué no hace ni decide el asistente." },
+  { key: "privacidadPersonal", slug: "privacidad-personal", type: "worker_privacy_information", label: "Privacidad del personal de MODIRA", description: "Qué datos trata MODIRA de las personas que trabajan para ella, con qué base jurídica, durante cuánto tiempo, con qué proveedores y cómo ejercer los derechos." },
 ] as const;
 
 /** Rutas legales por clave (para enlaces). */
