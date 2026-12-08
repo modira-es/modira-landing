@@ -2,7 +2,7 @@
  * Contenido central de www.modira.es.
  *
  * Fuente de verdad del texto comercial. Todo lo que aparece aquí está
- * respaldado por la documentación de Modira-Web (docs 01–08, Mantenimientos.txt,
+ * respaldado por la documentación de Modira-Web (docs 01 a 08, Mantenimientos.txt,
  * guía de pagos) o por datos legales ya publicados. Reglas:
  *  - No se inventan clientes, testimonios, cifras de resultados ni sellos.
  *  - Los datos de ejemplo se etiquetan como tales en la interfaz.
@@ -502,18 +502,20 @@ export const CARE_PLANS = [
 ] as const;
 
 /** Tabla comparativa de Mantenimientos.txt §12. */
-export const CARE_MATRIX: { label: string; values: [string, string, string] }[] = [
-  { label: "Soporte técnico, incidencias y errores", values: ["✓", "✓", "✓"] },
-  { label: "Consultas técnicas y ajustes menores", values: ["✓", "✓", "✓"] },
-  { label: "Adaptación a cambios de herramientas", values: ["✓", "✓", "✓"] },
+/** "yes" / "no" se pintan como icono con texto para lectores de pantalla; otro texto se muestra tal cual. */
+export type CareCell = "yes" | "no" | (string & {});
+export const CARE_MATRIX: { label: string; values: [CareCell, CareCell, CareCell] }[] = [
+  { label: "Soporte técnico, incidencias y errores", values: ["yes", "yes", "yes"] },
+  { label: "Consultas técnicas y ajustes menores", values: ["yes", "yes", "yes"] },
+  { label: "Adaptación a cambios de herramientas", values: ["yes", "yes", "yes"] },
   { label: "Revisión", values: ["Mensual", "Quincenal", "Continua"] },
-  { label: "Soporte prioritario", values: ["—", "✓", "✓"] },
-  { label: "Optimización y ajustes de lógica", values: ["—", "✓", "✓"] },
-  { label: "Mejoras funcionales", values: ["—", "✓", "✓"] },
-  { label: "Asesoramiento técnico", values: ["—", "✓", "✓"] },
-  { label: "Monitorización avanzada", values: ["—", "—", "✓"] },
-  { label: "Incidencias críticas prioritarias", values: ["—", "—", "✓"] },
-  { label: "Reunión periódica", values: ["—", "—", "✓"] },
+  { label: "Soporte prioritario", values: ["no", "yes", "yes"] },
+  { label: "Optimización y ajustes de lógica", values: ["no", "yes", "yes"] },
+  { label: "Mejoras funcionales", values: ["no", "yes", "yes"] },
+  { label: "Asesoramiento técnico", values: ["no", "yes", "yes"] },
+  { label: "Monitorización avanzada", values: ["no", "no", "yes"] },
+  { label: "Incidencias críticas prioritarias", values: ["no", "no", "yes"] },
+  { label: "Reunión periódica", values: ["no", "no", "yes"] },
 ];
 
 export const SCOPES = [

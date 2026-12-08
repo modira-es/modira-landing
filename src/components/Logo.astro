@@ -12,10 +12,12 @@ interface Props {
   wordmark?: boolean;
   title?: string;
   class?: string;
+  /** Tamaño del texto MODIRA en px; por defecto proporcional al símbolo. */
+  wordSize?: number;
 }
-const { size = 28, wordmark = true, title, class: cls } = Astro.props;
+const { size = 28, wordmark = true, title, class: cls, wordSize } = Astro.props;
 const gap = Math.round(size * 0.34);
-const fs = Math.round(size * 0.525);
+const fs = wordSize ?? Math.round(size * 0.525);
 ---
 
 <span class:list={["logo", cls]} style={`gap:${gap}px`}>

@@ -307,7 +307,7 @@ const PROBLEMS: [string, string][] = [
   /* En el móvil la tarjeta (que reacciona al cursor) no cabe junto al texto: se omite. */
   @media (max-width: 599px), (max-width: 899px) and (max-height: 720px) { .hero-visual { display: none; } }
   .dim { color: var(--sched); }
-  :global(:root.light) .dim { color: #6b727a; }
+  :global(:root.light) .dim { color: var(--fg3); }
   .hero-visual { min-width: 0; }
   @media (prefers-reduced-motion: no-preference) {
     .hero-copy > * { animation: heroIn 0.7s var(--ease-out) both; }
@@ -351,7 +351,7 @@ const PROBLEMS: [string, string][] = [
   .method li { padding: 28px 24px 0 0; display: flex; flex-direction: column; gap: 12px; }
   .step-n { font-size: clamp(40px, 1.6rem + 1.6vw, 52px); }
   .dimn { color: var(--sched); }
-  :global(:root.light) .dimn { color: #6b727a; }
+  :global(:root.light) .dimn { color: var(--fg3); }
 
   .sector { padding: 32px; flex-direction: column; gap: 20px; min-height: 300px; }
   .sector-chips { margin-top: auto; }
