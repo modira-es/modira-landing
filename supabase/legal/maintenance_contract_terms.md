@@ -18,7 +18,7 @@ Forman el contrato, por este orden de prevalencia:
 
 ## 3. Cómo se contrata
 - El cliente elige el plan (o recibe una propuesta Custom) y el proyecto que quiere cubrir.
-- Antes de pagar, el Área de Cliente muestra el precio con impuestos, la periodicidad y los enlaces a estas condiciones y a las condiciones particulares, y avisa de la renovación automática y del preaviso de cancelación.
+- Antes de pagar, el Área de Cliente muestra el precio con impuestos, la periodicidad y los enlaces a estas condiciones y a las condiciones particulares, y avisa de la renovación automática y de cómo darse de baja.
 - El cliente abre el texto completo y acepta expresamente, marcando una casilla para cada documento, las condiciones generales, las condiciones particulares y, en nombre de su empresa, el Acuerdo de encargo del tratamiento de datos.
 - El pago se hace en la pasarela segura de Stripe.
 - El contrato se celebra cuando Stripe confirma el primer pago. MODIRA registra como evidencia las versiones aceptadas, su huella SHA-256, la fecha, la dirección IP y el navegador, y el contrato aparece en el Área de Cliente.
@@ -87,10 +87,10 @@ El cliente puede pedir un cambio de plan desde el Área de Cliente. El cambio se
 
 ## 14. Duración y cancelación
 - El contrato es mensual, sin permanencia mínima, y dura hasta que una de las partes lo cancela.
-- El cliente puede cancelar desde el Área de Cliente en cualquier momento.
-- Preaviso de 7 días: si cancela al menos 7 días naturales antes de la próxima renovación, no se cobra ningún periodo más y el servicio termina al final del periodo en curso.
-- Si cancela con menos de 7 días naturales de antelación, la próxima renovación se cobra y el servicio termina al final de ese nuevo periodo.
-- El Área de Cliente muestra, antes de confirmar la cancelación, la fecha exacta en la que terminará el servicio.
+- El cliente puede darse de baja desde el Área de Cliente en cualquier momento, sin preaviso, también el día anterior a la renovación.
+- La baja tiene efecto al final del periodo ya pagado y no se cobra ninguna renovación más. Hasta ese día el servicio sigue igual: las horas del periodo, el soporte y el hosting incluido.
+- Si, al pedir la baja, la renovación ya se ha facturado pero todavía no se ha pagado y no han pasado 24 horas desde que se generó, MODIRA la anula y el servicio termina al final del periodo que el cliente ya tenía pagado. Si esa factura ya tenía número, MODIRA emite la factura rectificativa. Una renovación ya pagada abre un periodo pagado: la baja tiene efecto al final de ese periodo.
+- El Área de Cliente muestra, antes de confirmar la baja, el último día en que el plan sigue activo.
 - MODIRA puede cancelar el contrato con un preaviso de 30 días naturales, o de inmediato si el cliente incumple de forma grave y no lo corrige en 15 días desde el requerimiento.
 - Al terminar, el cliente conserva sus soluciones y la documentación. Si MODIRA aloja sus automatizaciones, siguen funcionando con el hosting según las Condiciones generales de contratación de proyectos y hosting, salvo que el cliente pida también su baja. MODIRA retira sus accesos a los sistemas del cliente que ya no necesite y le recomienda cambiar las credenciales compartidas.
 
@@ -110,9 +110,7 @@ MODIRA puede modificar estas condiciones avisando con al menos 30 días naturale
 El contrato se rige por la legislación española. Las partes se someten a los juzgados y tribunales de Madrid capital, salvo que una norma imperativa establezca otro fuero, después de intentar durante 30 días una solución amistosa.
 
 ## 20. Versión
-Versión 3.1. En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 3.0 de 9 de diciembre de 2026. Cambios principales:
-- precisa qué es el hosting incluido en el plan y cómo se presta el mantenimiento cuando las automatizaciones se ejecutan en la infraestructura del cliente (apartado 8);
-- las cuentas y los consumos de servicios de terceros son del cliente, están a su nombre y los paga él (apartados 5 y 9);
-- las horas no usadas no se acumulan en ningún plan, tampoco en Custom (apartado 6);
-- precisa el carácter B2B (apartado 2).
-Los contratos celebrados con versiones anteriores siguen rigiéndose por ellas hasta su siguiente renovación posterior al 8 de enero de 2027, 30 días después de esta publicación.
+Versión 3.2. En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 3.1 de 9 de diciembre de 2026. Cambio principal:
+- la baja ya no exige un preaviso de 7 días: se pide en cualquier momento y tiene efecto al final del periodo ya pagado, sin cobrar ninguna renovación más, igual que la baja del hosting; se explica qué pasa si la renovación ya se ha facturado (apartados 3 y 14).
+El resto del texto no cambia respecto de la 3.1, que el 9 de diciembre de 2026 había sustituido a la 3.0 con estos cambios: qué es el hosting incluido y cómo se presta el mantenimiento cuando las automatizaciones se ejecutan en la infraestructura del cliente (apartado 8); las cuentas y los consumos de servicios de terceros son del cliente (apartados 5 y 9); las horas no usadas no se acumulan en ningún plan, tampoco en Custom (apartado 6); el carácter B2B (apartado 2).
+La nueva regla de baja solo favorece al cliente, por eso MODIRA la aplica desde el 9 de diciembre de 2026 a todos los contratos, también a los celebrados con versiones anteriores. En lo demás, esos contratos siguen rigiéndose por la versión que aceptaron hasta su siguiente renovación posterior al 8 de enero de 2027, como ya se comunicó con la versión 3.1.

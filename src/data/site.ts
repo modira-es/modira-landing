@@ -556,6 +556,18 @@ export const HOSTING_EXCLUDES = [
   "Corrección de errores, cambios y mejoras: van con la garantía, con Modira Care o con un presupuesto.",
 ] as const;
 
+/** Lo esencial de «Sin hosting» para su tarjeta en /precios (el texto completo es HOSTING_NONE). */
+export const HOSTING_NONE_CARD =
+  "No las ejecutamos ni las supervisamos: su disponibilidad, actualización y seguridad dependen de ti.";
+
+/**
+ * Hosting incluido en Modira Care: maintenance_plans.included_hosting_tier (M/242). El plan
+ * Custom no lleva una modalidad fija: va en la propuesta (plan_snapshot del contrato) y las
+ * condiciones particulares de Care, §8, dicen «según la propuesta aceptada».
+ */
+export const HOSTING_CARE =
+  "Con Modira Care no pagas hosting aparte. Essential lo incluye hasta la modalidad Básico, Growth hasta Profesional y Business hasta Avanzado; en Custom, la modalidad incluida se fija en la propuesta.";
+
 export const HOSTING_NONE =
   "Instalamos las automatizaciones en tu propio servidor o en tu cuenta de n8n Cloud, con el acceso que nos des. No las ejecutamos ni las supervisamos, y no hay cuota. Su disponibilidad, actualización y seguridad dependen de ti: la garantía cubre los errores de nuestra implantación, no los de esa infraestructura.";
 
@@ -575,7 +587,6 @@ export const HOSTING_FACTS = [
   "Empieza cuando ponemos el proyecto en servicio, después de que aceptes la entrega.",
   "Cuota mensual, por adelantado y sin permanencia. La baja se pide desde el Área de Cliente y se aplica al final del periodo pagado.",
   "Un cambio de modalidad, al alza o a la baja, se aplica en la siguiente renovación, sin prorrateo, y te avisamos antes de la nueva cuota.",
-  "Con Modira Care no pagas hosting aparte: Essential lo incluye hasta Básico, Growth hasta Profesional y Business hasta Avanzado.",
   "Un impago nunca detiene tus automatizaciones.",
 ] as const;
 
@@ -682,7 +693,7 @@ export const LEGAL_DOCS: readonly LegalDocEntry[] = [
   { key: "cookies", slug: "cookies", type: "cookie_policy", label: "Política de cookies", description: "Cookies y almacenamiento que usa www.modira.es, para qué sirven, cuánto duran y cómo aceptarlas, rechazarlas o retirar el consentimiento en cualquier momento." },
   { key: "terminos", slug: "terminos", type: "terms_of_use", label: "Términos de uso", description: "Condiciones de uso del sitio web y del Área de Cliente de MODIRA: registro, cuenta de usuario, uso permitido de la plataforma y responsabilidades de cada parte." },
   { key: "contratacion", slug: "condiciones-contratacion", type: "contract_terms", label: "Condiciones de contratación de proyectos y hosting", description: "Cómo se contratan los proyectos y el hosting de MODIRA: presupuesto y firma, pagos por hitos, entrega, garantía de 90 días, cuotas de hosting y propiedad." },
-  { key: "mantenimiento", slug: "mantenimiento", type: "maintenance_contract_terms", label: "Condiciones de mantenimiento Modira Care", description: "Condiciones generales de Modira Care: qué incluye el mantenimiento, horas mensuales, renovación mensual, preaviso de 7 días, cambios de plan e impagos." },
+  { key: "mantenimiento", slug: "mantenimiento", type: "maintenance_contract_terms", label: "Condiciones de mantenimiento Modira Care", description: "Condiciones generales de Modira Care: qué incluye el mantenimiento, horas mensuales, renovación mensual, baja sin preaviso, cambios de plan e impagos." },
   { key: "mantenimientoPlanes", slug: "mantenimiento-planes", type: "maintenance_specific_conditions", label: "Condiciones particulares de los planes Modira Care", description: "Precios con IVA incluido, horas mensuales, nivel técnico y prestaciones de cada plan Modira Care: Essential, Growth, Business y Custom, con sus diferencias." },
   { key: "encargo", slug: "encargo-tratamiento", type: "data_processing_agreement", label: "Encargo del tratamiento de datos", description: "Acuerdo de encargo del tratamiento (artículo 28 del RGPD) entre MODIRA y sus clientes: objeto del encargo, subencargados y medidas de seguridad aplicadas." },
   { key: "auditoria", slug: "condiciones-auditoria", type: "audit_terms", label: "Condiciones del diagnóstico gratuito", description: "Qué incluye el diagnóstico gratuito de MODIRA, qué no garantiza, cuánto dura y cómo se tratan los datos que envías en el formulario de solicitud de diagnóstico." },

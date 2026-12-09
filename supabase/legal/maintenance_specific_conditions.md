@@ -46,8 +46,8 @@ El plan Custom se ofrece cuando ningún plan estándar encaja. MODIRA envía una
 - Una funcionalidad nueva nunca entra en el mantenimiento, aunque queden horas disponibles: se presupuesta aparte.
 
 ## 8. Cancelación y cambios de plan
-- Cancelación: desde el Área de Cliente, sin permanencia. Con al menos 7 días naturales antes de la renovación, el servicio termina al final del periodo en curso sin más cargos; con menos de 7 días, se cobra un periodo más y termina al final de ese periodo.
+- Baja: desde el Área de Cliente, sin permanencia y sin preaviso, en cualquier momento. Tiene efecto al final del periodo ya pagado y no se cobra ninguna renovación más; hasta ese día se mantienen las horas, el soporte y el hosting incluido. El caso de una renovación ya facturada se explica en el apartado 14 de las condiciones generales.
 - Cambio de plan: se aplica al inicio del siguiente periodo de facturación, sin prorrateo. Una petición por empresa cada 7 días.
 
 ## 9. Versión
-Versión 3.1. En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 3.0 de 9 de diciembre de 2026: precisa qué es el hosting incluido, que las cuentas y los consumos de servicios de terceros son del cliente y que las horas no se acumulan en ningún plan, tampoco en Custom. Cada contrato queda vinculado a la versión vigente al contratar; los cambios posteriores se comunican con 30 días de antelación.
+Versión 3.2. En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 3.1 de 9 de diciembre de 2026: la baja ya no exige un preaviso de 7 días y tiene efecto al final del periodo ya pagado, sin cobrar ninguna renovación más (apartado 8). La 3.1 había precisado qué es el hosting incluido, que las cuentas y los consumos de servicios de terceros son del cliente y que las horas no se acumulan en ningún plan, tampoco en Custom. Cada contrato queda vinculado a la versión vigente al contratar; los cambios posteriores se comunican con 30 días de antelación. La nueva regla de baja solo favorece al cliente y MODIRA la aplica desde el 9 de diciembre de 2026 a todos los contratos, también a los anteriores.

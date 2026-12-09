@@ -3,7 +3,7 @@
  * modelos de lenguaje, generado en el build desde src/data/site.ts para que no
  * se desincronice de la web. Solo datos que la web ya publica.
  */
-import { CARE_PLANS, HOME_FAQS, HOSTING_EXCLUDES, HOSTING_FACTS, HOSTING_INCLUDES, HOSTING_NONE, HOSTING_TIERS, LEGAL_DOCS, SECTORS, SERVICES, SITE, THIRD_PARTY, WARRANTY_FACTS, eur as eurEs } from "../data/site";
+import { CARE_PLANS, HOME_FAQS, HOSTING_CARE, HOSTING_EXCLUDES, HOSTING_FACTS, HOSTING_INCLUDES, HOSTING_NONE, HOSTING_TIERS, LEGAL_DOCS, SECTORS, SERVICES, SITE, THIRD_PARTY, WARRANTY_FACTS, eur as eurEs } from "../data/site";
 
 const url = (path: string) => `${SITE.url}${path}`;
 const eur = (n: number) => `${n} €`;
@@ -32,7 +32,7 @@ function head(): string[] {
 const pricing = () => [
   "## Precios (IVA incluido)",
   "",
-  `- [Precios](${url("/precios")}): diagnóstico gratuito; implantación con presupuesto cerrado tras el diagnóstico y pagos por hitos; mantenimiento Modira Care ${plans} y Custom a medida. Las horas no consumidas no se acumulan. Nuevas automatizaciones o cambios de alcance se presupuestan aparte.`,
+  `- [Precios](${url("/precios")}): diagnóstico gratuito; implantación con presupuesto cerrado tras el diagnóstico y pagos por hitos; mantenimiento Modira Care ${plans} y Custom a medida, mensual y sin permanencia: la baja se pide en cualquier momento y tiene efecto al final del periodo pagado, sin cobrar otra renovación. Las horas no consumidas no se acumulan. Nuevas automatizaciones o cambios de alcance se presupuestan aparte.`,
   `- [Hosting](${url("/precios#hosting")}): ejecución, supervisión y mantenimiento técnico de las automatizaciones en servidores de MODIRA en la Unión Europea; el cliente no accede a la plataforma de automatización. Una sola cuota por empresa, la de la modalidad más alta de sus proyectos en servicio (cada proyecto, según su automatización más exigente): ${hosting}, IVA incluido. Empieza con la puesta en servicio, sin permanencia; incluido en Modira Care. «Sin hosting»: se instala en la infraestructura del cliente, sin cuota. No incluye cuentas ni consumos de terceros.`,
   "",
 ];
@@ -89,7 +89,7 @@ export function llmsFullTxt(): string {
   for (const p of CARE_PLANS) out.push(`- ${p.name}: ${eur(p.price)}/mes, IVA incluido. ${p.pitch} Hasta ${p.hours} h de trabajo al mes. Alcance técnico ${p.scope.toLowerCase()}.`);
   out.push("", "### Hosting", "", "Modalidades (IVA incluido):", ...HOSTING_TIERS.map((t) => `- ${t.name}: ${eurEs(t.price)}/mes. ${t.text}${t.includedIn ? ` Incluido en Modira Care ${t.includedIn}.` : ""}`));
   out.push("", "Qué incluye:", ...HOSTING_INCLUDES.map((f) => `- ${f}`), "", "Qué no incluye:", ...HOSTING_EXCLUDES.map((f) => `- ${f}`));
-  out.push("", "Cómo se paga:", ...HOSTING_FACTS.map((f) => `- ${f}`), "", `Sin hosting: ${HOSTING_NONE}`, "", `Herramientas de terceros: ${THIRD_PARTY}`);
+  out.push("", "Cómo se paga:", ...HOSTING_FACTS.map((f) => `- ${f}`), "", HOSTING_CARE, "", `Sin hosting: ${HOSTING_NONE}`, "", `Herramientas de terceros: ${THIRD_PARTY}`);
   out.push("", "### Entrega y garantía", "", ...WARRANTY_FACTS.map((f) => `- ${f}`));
   out.push("", "## Preguntas frecuentes", "", ...HOME_FAQS.map((f) => `- ${f.q} ${f.a}`), "", ...more());
   return out.join("\n");
