@@ -12,7 +12,7 @@ Esta información se dirige a las personas que trabajan para MODIRA o colaboran 
 - Identificación y contacto: nombre y apellidos, DNI o NIE, número de afiliación a la Seguridad Social, fecha de nacimiento, correo personal, teléfono y domicilio.
 - Datos bancarios: IBAN de la cuenta en la que se abona la nómina.
 - Contacto de emergencia: nombre, teléfono y relación. Si nos los facilitas, informa a esa persona de que nos los has dado.
-- Relación laboral: puesto, departamento, responsable, modalidad (presencial o a distancia), jornada, fechas de alta y baja, motivo de la baja, contratos y documentos laborales.
+- Relación laboral: puesto, departamento, responsable, modalidad (presencial o a distancia), jornada, fechas de alta y baja, motivo de la baja, contratos y documentos laborales, y notas internas de RRHH sobre la relación.
 - Tiempo de trabajo: registro diario de jornada con hora de entrada y salida, pausas y correcciones con su motivo; vacaciones, permisos y ausencias.
 - Retribución: nóminas, conceptos salariales, retenciones y cotizaciones.
 - Desarrollo profesional: formaciones, evaluaciones del desempeño y tareas de incorporación o salida.
@@ -43,7 +43,7 @@ Si MODIRA encarga la gestión laboral, la nómina o la prevención de riesgos a 
 | Nóminas, cotizaciones y documentación salarial | Duración de la relación y 4 años después, plazo de prescripción en materia de Seguridad Social y de infracciones laborales |
 | Documentación con trascendencia fiscal | 6 años (art. 30 Código de Comercio) |
 | Contratos y documentos laborales | Duración de la relación y los plazos anteriores, según el documento |
-| Registros de actividad de la plataforma | 12 meses; después se eliminan de forma automática |
+| Registros de actividad de la plataforma y registro de cambios de cuentas, permisos y nóminas (este último sin importes) | 12 meses; después se eliminan de forma automática |
 | Cuenta del área interna | Mientras dure la relación; al terminar se desactiva el acceso |
 Cuando un plazo termina, los datos se eliminan. Si deben conservarse por una reclamación o una inspección, se bloquean y solo se ponen a disposición de jueces, tribunales y autoridades (artículo 32 LOPDGDD).
 
@@ -56,4 +56,5 @@ Si consideras que no hemos atendido bien tu solicitud, puedes reclamar ante la A
 MODIRA no toma decisiones sobre tu relación laboral basadas únicamente en el tratamiento automatizado de tus datos.
 
 ## 9. Versión
-Versión 3.0. En vigor desde el 9 de diciembre de 2026 (la numeración se alinea con el resto de textos legales). Sustituye a la versión 1.0 de 4 de diciembre de 2026: concreta los proveedores (ubicación de Supabase, copias en Google Drive y correo de Hostinger) y pide no incluir datos médicos en las ausencias. Al activar tu cuenta confirmas que has recibido esta información; no es un consentimiento, porque los tratamientos se basan en el contrato y en la ley.
+Versión 3.1. En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 3.0 de 9 de diciembre de 2026: incluye las notas internas de RRHH entre los datos de la relación laboral (apartado 2) y el registro de cambios de cuentas, permisos y nóminas entre los registros que se eliminan a los 12 meses (apartado 6).
+La versión 3.0, de 9 de diciembre de 2026 (la numeración se alinea con el resto de textos legales), había sustituido a la versión 1.0 de 4 de diciembre de 2026: concreta los proveedores (ubicación de Supabase, copias en Google Drive y correo de Hostinger) y pide no incluir datos médicos en las ausencias. Al activar tu cuenta confirmas que has recibido esta información; no es un consentimiento, porque los tratamientos se basan en el contrato y en la ley.

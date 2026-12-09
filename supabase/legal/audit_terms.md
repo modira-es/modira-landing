@@ -10,7 +10,7 @@ El diagnóstico gratuito (también llamado auditoría inicial) es un análisis i
 Está dirigido a empresas, profesionales y autónomos para su actividad. Quien lo solicita en nombre de una empresa declara estar autorizado para facilitar la información que envía. MODIRA puede no atender solicitudes que no correspondan a una actividad empresarial, que estén incompletas, que sean duplicadas o que tengan un fin distinto (por ejemplo, venta de servicios a MODIRA).
 
 ## 3. Cómo se solicita
-Rellenas el formulario con tu nombre, correo, empresa, tamaño de la plantilla y una descripción del proceso. Para enviarlo debes confirmar que has leído la Información de privacidad y aceptar estas condiciones. MODIRA guarda como evidencia la versión y la huella SHA-256 de ambos documentos, la fecha, la dirección IP y el navegador.
+Rellenas el formulario con tu nombre, correo, empresa, tamaño de la plantilla y una descripción del proceso. El sector es opcional y no se guarda con la solicitud. Para enviarlo debes confirmar que has leído la Información de privacidad y aceptar estas condiciones. MODIRA guarda como evidencia la versión y la huella SHA-256 de ambos documentos, la fecha, la dirección IP y el navegador.
 Una persona de MODIRA revisa la solicitud y te escribe al correo indicado para acordar la llamada. El formulario tiene límites de uso para evitar abusos.
 
 ## 4. Gratuidad y ausencia de compromiso
@@ -33,7 +33,7 @@ MODIRA trata como confidencial la información de tu empresa que conozca en el d
 Las ideas, metodologías y materiales que MODIRA comparte en el diagnóstico siguen siendo de MODIRA. Puedes usarlos internamente para tomar decisiones sobre tu empresa.
 
 ## 8. Datos personales
-Tus datos se tratan para gestionar la solicitud, contactarte y, si procede, preparar una propuesta, sobre la base de medidas precontractuales que tú solicitas. Si no llegas a contratar, la solicitud se elimina a los 12 meses de la última actuación. Puedes ejercer tus derechos en info@modira.es. Más detalle en la Información de privacidad.
+Tus datos se tratan para gestionar la solicitud, contactarte y, si procede, preparar una propuesta, sobre la base de medidas precontractuales que tú solicitas. La solicitud se elimina a los 12 meses de la última actuación. La ficha de contacto profesional que se crea con ella se elimina a los 24 meses del último contacto si no contratas, y la evidencia de aceptación (versión, huella, fecha, IP y navegador) se conserva 6 años para poder acreditarla. Puedes ejercer tus derechos en info@modira.es. Más detalle en la Información de privacidad.
 Solicitar el diagnóstico no te suscribe a comunicaciones comerciales.
 
 ## 9. Responsabilidad
@@ -43,4 +43,5 @@ MODIRA hace el diagnóstico con diligencia profesional. Al ser gratuito y orient
 Estas condiciones se rigen por la legislación española. Las controversias se someterán a los juzgados y tribunales de Madrid capital, salvo que una norma imperativa establezca otro fuero.
 
 ## 11. Versión
-Versión 3.0. En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 2.0 de 4 de diciembre de 2026: actualiza el nombre de las Condiciones generales de contratación de proyectos y hosting. El resto no cambia.
+Versión 3.1. En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 3.0 de 9 de diciembre de 2026: precisa que el sector no se guarda (apartado 3) y los plazos de conservación de la ficha de contacto y de la evidencia de aceptación (apartado 8). El resto no cambia.
+La versión 3.0, de 9 de diciembre de 2026, había sustituido a la 2.0 de 4 de diciembre de 2026 para actualizar el nombre de las Condiciones generales de contratación de proyectos y hosting.

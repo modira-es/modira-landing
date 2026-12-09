@@ -32,7 +32,7 @@ function head(): string[] {
 const pricing = () => [
   "## Precios (IVA incluido)",
   "",
-  `- [Precios](${url("/precios")}): diagnóstico gratuito; implantación con presupuesto cerrado tras el diagnóstico y pagos por hitos; mantenimiento Modira Care ${plans} y Custom a medida, mensual y sin permanencia: la baja se pide en cualquier momento y tiene efecto al final del periodo pagado, sin cobrar otra renovación. Las horas no consumidas no se acumulan. Nuevas automatizaciones o cambios de alcance se presupuestan aparte.`,
+  `- [Precios](${url("/precios")}): diagnóstico gratuito; implantación con presupuesto cerrado tras el diagnóstico y pagos por hitos; mantenimiento Modira Care ${plans} y Custom a medida, mensual y sin permanencia: la baja se pide en cualquier momento y tiene efecto al final del periodo pagado, sin cobrar otra renovación. Las horas no consumidas no se acumulan. El plan se puede subir o bajar desde el Área de Cliente: entra en el siguiente periodo, sin prorrateo, con un cambio por empresa cada 7 días. Nuevas automatizaciones o cambios de alcance se presupuestan aparte.`,
   `- [Hosting](${url("/precios#hosting")}): ejecución, supervisión y mantenimiento técnico de las automatizaciones en servidores de MODIRA en la Unión Europea; el cliente no accede a la plataforma de automatización. Una sola cuota por empresa, la de la modalidad más alta de sus proyectos en servicio (cada proyecto, según su automatización más exigente): ${hosting}, IVA incluido. Empieza con la puesta en servicio, sin permanencia; incluido en Modira Care. «Sin hosting»: se instala en la infraestructura del cliente, sin cuota. No incluye cuentas ni consumos de terceros.`,
   "",
 ];

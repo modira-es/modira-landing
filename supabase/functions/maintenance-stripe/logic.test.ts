@@ -103,3 +103,54 @@ Deno.test("último día de servicio: el anterior al fin exclusivo (como la 225)"
   assertEquals(lastServiceDay("2027-01-10"), "2027-01-09");
   assertEquals(lastServiceDay("2027-03-01"), "2027-02-28");
 });
+
+// ---------------------------------------------------------------------------
+// Cambio de plan
+// ---------------------------------------------------------------------------
+import { addOneCalendarMonth, pendingPlanChangeResolved, planChangeSchedule } from "./logic.ts";
+
+const phaseNow = { start_date: START, end_date: END, items: [{ price: "price_growth", quantity: 1 }] };
+
+for (const [label, now] of [["a 20 días", END - 20 * DAY], ["a 3 días (antes se retrasaba un mes)", END - 3 * DAY], ["a 1 hora", END - HOUR]] as const) {
+  Deno.test(`cambio de plan pedido ${label} de la renovación: entra en el siguiente periodo`, () => {
+    const s = planChangeSchedule({ now, phases: [phaseNow], newPriceId: "price_essential" });
+    assertEquals(s.effectiveAt, "2027-01-10");
+    assertEquals(s.phases.length, 2);
+    assertEquals(s.phases[0], { start_date: START, end_date: END, items: [{ price: "price_growth", quantity: 1 }], proration_behavior: "none" });
+    assertEquals(s.phases[1].start_date, END);
+    assertEquals(s.phases[1].end_date, addOneCalendarMonth(END));
+    assertEquals(s.phases[1].items, [{ price: "price_essential", quantity: 1 }]);
+  });
+}
+
+Deno.test("subir y bajar de plan usan la misma regla, sin prorrateo", () => {
+  const up = planChangeSchedule({ now: START + DAY, phases: [phaseNow], newPriceId: "price_business" });
+  const down = planChangeSchedule({ now: START + DAY, phases: [phaseNow], newPriceId: "price_essential" });
+  assertEquals(up.effectiveAt, down.effectiveAt);
+  for (const p of [...up.phases, ...down.phases]) assertEquals(p.proration_behavior, "none");
+});
+
+Deno.test("un segundo cambio sustituye al pendiente: solo cuenta la última petición", () => {
+  const pending = [phaseNow, { start_date: END, end_date: addOneCalendarMonth(END), items: [{ price: { id: "price_business" }, quantity: 1 }] }];
+  const s = planChangeSchedule({ now: START + DAY, phases: pending, newPriceId: "price_essential" });
+  assertEquals(s.phases.length, 2);
+  assertEquals(s.phases[1].items[0].price, "price_essential");
+});
+
+Deno.test("el IVA de la suscripción se conserva en las dos fases", () => {
+  const withVat = { ...phaseNow, items: [{ price: "price_growth", quantity: 1, tax_rates: [{ id: "txr_21" }] }] };
+  const s = planChangeSchedule({ now: START + DAY, phases: [withVat], newPriceId: "price_essential" });
+  assertEquals(s.phases[0].items[0].tax_rates, ["txr_21"]);
+  assertEquals(s.phases[1].items[0], { price: "price_essential", quantity: 1, tax_rates: ["txr_21"] });
+});
+
+Deno.test("cambiar al plan que ya se cobra en el periodo en curso se rechaza", () => {
+  assertThrows(() => planChangeSchedule({ now: START + DAY, phases: [phaseNow], newPriceId: "price_growth" }));
+});
+
+Deno.test("un updated con el precio antiguo no borra el cambio pendiente", () => {
+  assertEquals(pendingPlanChangeResolved({ pendingPlanId: "p_ess", currentPlanId: "p_gro", hasLiveSchedule: true }), false);
+  assertEquals(pendingPlanChangeResolved({ pendingPlanId: "p_ess", currentPlanId: "p_ess", hasLiveSchedule: true }), true);
+  assertEquals(pendingPlanChangeResolved({ pendingPlanId: "p_ess", currentPlanId: "p_gro", hasLiveSchedule: false }), true);
+  assertEquals(pendingPlanChangeResolved({ pendingPlanId: null, currentPlanId: "p_gro", hasLiveSchedule: true }), true);
+});

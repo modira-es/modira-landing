@@ -86,7 +86,7 @@ En materia de protección de datos, este acuerdo prevalece sobre cualquier otra 
 | Google Ireland Ltd. / Google LLC | Almacenamiento cifrado de copias de seguridad de la base de datos y herramientas de trabajo | UE y EE. UU.: DPF y cláusulas contractuales tipo |
 | Vercel, Inc. | Alojamiento de la aplicación del Área de Cliente | EE. UU. y red global: DPF y cláusulas contractuales tipo |
 | Hostinger International Ltd. | Correo electrónico de MODIRA (info@modira.es), por el que pueden llegar mensajes con información del cliente | Unión Europea (Chipre) |
-| Cloudmersive (opcional) | Análisis antivirus de archivos subidos, solo si se activa el servicio externo; si no, el análisis se hace en la infraestructura de MODIRA | EE. UU.: cláusulas contractuales tipo |
+| Cloudmersive (opcional) | Análisis antivirus de archivos subidos, solo si se activa el servicio externo; si no, los archivos pasan una validación (tipo real, tamaño y contenido activo) en la infraestructura de MODIRA | EE. UU.: cláusulas contractuales tipo |
 Las automatizaciones del hosting se ejecutan en servidores de MODIRA alojados por Hetzner en la Unión Europea. Los datos que procesan solo salen de la Unión Europea si la propia automatización los envía, por instrucción del cliente, a una cuenta suya en un servicio de terceros.
 
 ## 17. Anexo II. Medidas de seguridad
@@ -94,7 +94,7 @@ Las automatizaciones del hosting se ejecutan en servidores de MODIRA alojados po
 - Verificación en dos pasos obligatoria para todo el personal de MODIRA: sin ella, la base de datos no entrega ningún dato de clientes.
 - Aislamiento: los datos de cada cliente están separados por políticas de seguridad en la base de datos; ningún cliente puede ver datos de otro.
 - Cifrado: comunicaciones cifradas (HTTPS/TLS) y copias de seguridad cifradas.
-- Almacenamiento de archivos privado, con enlaces temporales y análisis antivirus con cuarentena.
+- Almacenamiento de archivos privado, con enlaces temporales, validación de archivos y, cuando está activo, análisis antivirus, con cuarentena.
 - Gestión de credenciales del cliente: almacenamiento seguro, uso limitado al servicio y recomendación de rotación al terminar.
 - Registro de actividad y de acciones sensibles para trazabilidad.
 - Copias de seguridad cifradas de la base de datos, con un ciclo de 7 copias, y procedimiento de restauración.
@@ -104,8 +104,9 @@ Las automatizaciones del hosting se ejecutan en servidores de MODIRA alojados po
 - Pruebas con datos ficticios o minimizados siempre que es posible.
 
 ## 18. Versión
-Versión 3.1. En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 3.0 de 9 de diciembre de 2026. Cambios principales:
+Versión 3.2. En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 3.1 de 9 de diciembre de 2026: precisa que los archivos subidos se validan siempre y se analizan con antivirus cuando ese análisis está activo (anexos I y II). Para los servicios contratados con versiones anteriores se aplica a partir del 24 de diciembre de 2026, salvo que el cliente se oponga por escrito antes de esa fecha en los términos del apartado 7.
+La versión 3.1, de 9 de diciembre de 2026, había sustituido a la 3.0 con estos cambios:
 - incorpora como subencargado a Hetzner Online GmbH (Alemania): las automatizaciones del hosting se ejecutan en servidores de MODIRA alojados en sus centros de datos de la Unión Europea (anexo I);
 - retira OpenAI del anexo I: MODIRA no procesa información del cliente con una cuenta de IA propia, porque las cuentas de IA de las automatizaciones son del cliente (apartados 5 y 7);
 - describe el hosting y la modalidad «Sin hosting» (apartado 2).
-Para los servicios contratados con versiones anteriores, esta versión se aplica a partir del 24 de diciembre de 2026, 15 días después de su publicación, salvo que el cliente se oponga por escrito antes de esa fecha en los términos del apartado 7.
+Para los servicios contratados con versiones anteriores, la versión 3.1 se aplica a partir del 24 de diciembre de 2026, 15 días después de su publicación, salvo que el cliente se oponga por escrito antes de esa fecha en los términos del apartado 7.

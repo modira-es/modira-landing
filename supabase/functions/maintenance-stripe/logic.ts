@@ -131,3 +131,102 @@ export function scheduleToRelease(
   if (status !== "active" && status !== "not_started") return null;
   return typeof schedule === "string" ? schedule : schedule.id;
 }
+
+// ---------------------------------------------------------------------------
+// Cambio de plan de Care (091; condiciones generales §13 y particulares)
+// ---------------------------------------------------------------------------
+// Regla publicada: el cambio se aplica al inicio del siguiente periodo de
+// facturación, sin prorrateo, y desde entonces se cobra el nuevo precio. Vale igual
+// para subir y para bajar. Una petición por empresa cada 7 días (lo aplica la BD).
+// Hasta la verificación final de 2026-12 el código retrasaba un periodo más el cambio
+// pedido en los últimos 7 días (resto del antiguo preaviso de baja); ya no.
+
+export type SchedulePhaseLike = {
+  start_date: number;
+  end_date: number | null;
+  items: Array<{
+    price: string | { id: string };
+    quantity?: number | null;
+    tax_rates?: Array<string | { id: string }> | null;
+  }>;
+};
+
+type ScheduleItem = { price: string; quantity: number; tax_rates?: string[] };
+
+export type PlanChangeSchedule = {
+  /** Fecha (YYYY-MM-DD, UTC) desde la que se cobra el plan nuevo. */
+  effectiveAt: string;
+  phases: Array<{
+    start_date: number;
+    end_date: number;
+    items: ScheduleItem[];
+    proration_behavior: "none";
+  }>;
+};
+
+export function addOneCalendarMonth(unixSeconds: number): number {
+  const d = new Date(unixSeconds * 1000);
+  d.setUTCMonth(d.getUTCMonth() + 1);
+  return Math.floor(d.getTime() / 1000);
+}
+
+/** La fase que está en curso ahora (o la última, si ninguna lo está). */
+export function currentSchedulePhase<T extends SchedulePhaseLike>(phases: T[], now: number): T | null {
+  return phases.find((p) => p.start_date <= now && (p.end_date ?? Infinity) > now) ??
+    phases[phases.length - 1] ?? null;
+}
+
+/**
+ * Fases de la Subscription Schedule para cambiar al precio `newPriceId`: la fase en
+ * curso intacta (sin prorrateo) y el plan nuevo desde su final. Descarta cualquier
+ * cambio pendiente anterior (solo cuenta la última petición).
+ */
+export function planChangeSchedule(input: {
+  now: number;
+  phases: SchedulePhaseLike[];
+  newPriceId: string;
+}): PlanChangeSchedule {
+  const current = currentSchedulePhase(input.phases, input.now);
+  if (!current || !current.end_date) {
+    throw new Error("No se pudo determinar el periodo en curso de la suscripción");
+  }
+  const idOf = (v: string | { id: string }) => (typeof v === "string" ? v : v.id);
+  const currentItems: ScheduleItem[] = current.items.map((item) => {
+    const rates = (item.tax_rates ?? []).map(idOf);
+    return { price: idOf(item.price), quantity: item.quantity ?? 1, ...(rates.length ? { tax_rates: rates } : {}) };
+  });
+  // El IVA (tipo incluido en el precio) sigue igual con el plan nuevo: mismo criterio
+  // que en el alta. Sin esto la fase nueva se cobraría sin tipo de IVA.
+  const rates = currentItems[0]?.tax_rates;
+  if (currentItems.length === 0) throw new Error("La suscripción no tiene ningún elemento de precio");
+  if (currentItems.length === 1 && currentItems[0].price === input.newPriceId) {
+    throw new Error("El periodo en curso ya usa ese plan");
+  }
+  return {
+    effectiveAt: isoDate(current.end_date),
+    phases: [
+      { start_date: current.start_date, end_date: current.end_date, items: currentItems, proration_behavior: "none" },
+      {
+        start_date: current.end_date,
+        end_date: addOneCalendarMonth(current.end_date),
+        items: [{ price: input.newPriceId, quantity: 1, ...(rates ? { tax_rates: rates } : {}) }],
+        proration_behavior: "none",
+      },
+    ],
+  };
+}
+
+/**
+ * Un customer.subscription.updated con el precio de siempre no debe borrar un cambio
+ * pendiente: solo se da por aplicado cuando la suscripción ya cobra el plan pendiente
+ * o cuando ya no queda programación que lo vaya a aplicar.
+ */
+export function pendingPlanChangeResolved(input: {
+  pendingPlanId: string | null | undefined;
+  currentPlanId: string | null | undefined;
+  hasLiveSchedule: boolean;
+}): boolean {
+  if (!input.pendingPlanId) return true;
+  if (input.currentPlanId && input.currentPlanId === input.pendingPlanId) return true;
+  return !input.hasLiveSchedule;
+}
