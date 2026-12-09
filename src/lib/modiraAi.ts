@@ -93,6 +93,11 @@ export async function ask(history: ChatMessage[]): Promise<AskResult> {
   } catch (err) {
     const e = err as ApiError;
     const body = (e.body ?? {}) as { error?: unknown; retryAfterSeconds?: unknown };
+    const unavailable = "Modira AI no está disponible ahora mismo. Una persona del equipo puede ayudarte: pide tu [diagnóstico gratuito](/diagnostico) o escríbenos a info@modira.es.";
+    // Cuota económica global agotada (o saldo del proveedor): no es un límite del visitante.
+    if (e.status === 429 && typeof body.error === "string" && /cuota económica/i.test(body.error)) {
+      return { ok: false, status: 503, message: unavailable };
+    }
     if (e.status === 429) {
       const s = typeof body.retryAfterSeconds === "number" ? body.retryAfterSeconds : 3600;
       return {
@@ -104,8 +109,10 @@ export async function ask(history: ChatMessage[]): Promise<AskResult> {
     if (e.status === 0) {
       return { ok: false, status: 0, message: e.message === "timeout" ? "La respuesta está tardando demasiado. Inténtalo de nuevo en un momento." : "No hemos podido conectar con Modira AI. Inténtalo de nuevo en un momento. Si sigue fallando, [reserva el diagnóstico](/diagnostico) o escríbenos a info@modira.es." };
     }
-    if (e.status === 503 || e.status === 403) {
-      return { ok: false, status: e.status, message: "Modira AI no está disponible ahora mismo. Una persona del equipo puede ayudarte: pide tu diagnóstico gratuito o escríbenos a info@modira.es." };
+    // 503/403: configuración u origen no permitido; 5xx: fallo del proveedor de IA (p. ej.
+    // OpenAI sin saldo). Mensaje digno con una salida humana, nunca el error técnico.
+    if (e.status === 503 || e.status === 403 || e.status >= 500) {
+      return { ok: false, status: e.status, message: unavailable };
     }
     if (typeof body.error === "string" && body.error.length < 300) return { ok: false, status: e.status, message: body.error };
     return { ok: false, status: e.status, message: "Ha ocurrido un error. Inténtalo de nuevo en unos segundos." };
