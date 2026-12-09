@@ -7,11 +7,11 @@
 import { SECTORS, SERVICES } from "./site";
 
 const STATIC_UPDATED: Record<string, string> = {
-  "/": "2026-12-08",
+  "/": "2026-12-09",
   "/servicios": "2026-12-08",
   "/sectores": "2026-12-08",
-  "/precios": "2026-12-08",
-  "/como-trabajamos": "2026-12-02",
+  "/precios": "2026-12-09",
+  "/como-trabajamos": "2026-12-09",
   "/contacto": "2026-12-02",
   "/diagnostico": "2026-12-02",
   "/recursos/calculadora-de-ahorro": "2026-12-02",

@@ -11,6 +11,7 @@ En cumplimiento del artículo 10 de la Ley 34/2002, de 11 de julio, de Servicios
 | Sitio web | https://www.modira.es |
 | Actividad | Servicios de consultoría, implantación y mantenimiento de automatizaciones y software para empresas |
 El titular ejerce su actividad como persona física, por lo que no está inscrito en el Registro Mercantil. La actividad no requiere autorización administrativa previa ni colegiación profesional.
+Los demás medios de contacto vigentes figuran en la página de Contacto del sitio web.
 En este documento, «MODIRA» se refiere al titular identificado en este apartado.
 
 ## 2. Objeto
@@ -24,7 +25,7 @@ La contratación de servicios, el uso del Área de Cliente y el tratamiento de d
 - Acuerdo de encargo del tratamiento de datos.
 
 ## 3. Destinatarios
-Los servicios de MODIRA se dirigen a empresas, profesionales y autónomos que actúan en el marco de su actividad empresarial o profesional. El contenido informativo del sitio web puede consultarlo cualquier persona.
+Los servicios de MODIRA se dirigen a empresas, profesionales y autónomos que actúan en el marco de su actividad empresarial o profesional. MODIRA no contrata con consumidores, por lo que a sus servicios no se aplican el derecho de desistimiento ni el resto de la normativa de protección de los consumidores. El contenido informativo del sitio web puede consultarlo cualquier persona.
 
 ## 4. Condiciones de acceso y uso
 El acceso al sitio web es gratuito y no requiere registro, salvo el Área de Cliente. Quien navega por el sitio web se compromete a:
@@ -69,8 +70,7 @@ Puedes contactar con MODIRA en info@modira.es. Las comunicaciones comerciales po
 MODIRA puede actualizar este aviso legal para adaptarlo a cambios legales, técnicos o de sus servicios. La versión vigente es la publicada en esta página, con su número de versión, fecha de entrada en vigor y huella digital (SHA-256), que permite comprobar que el texto no se ha alterado.
 
 ## 13. Legislación aplicable y jurisdicción
-Este aviso legal se rige por la legislación española. Para cualquier controversia sobre el uso del sitio web, las partes se someten a los juzgados y tribunales que resulten competentes conforme a la ley. Cuando el usuario sea consumidor, será competente el juzgado de su domicilio.
-Los consumidores residentes en la Unión Europea pueden usar también los mecanismos de resolución extrajudicial de conflictos en materia de consumo disponibles en su Estado.
+Este aviso legal se rige por la legislación española. Para cualquier controversia sobre el uso del sitio web, las partes se someten a los juzgados y tribunales que resulten competentes conforme a la ley. La contratación de servicios se rige, además, por la cláusula de legislación y jurisdicción de sus propias condiciones.
 
 ## 14. Versión
-Versión 3.0. En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 2.0 de 4 de diciembre de 2026: añade el hosting a los precios publicados y actualiza el nombre de las Condiciones generales de contratación de proyectos y hosting.
+Versión 3.1. En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 3.0 de 9 de diciembre de 2026: precisa que MODIRA no contrata con consumidores (apartados 3 y 13) y remite a la página de Contacto para los demás medios de contacto (apartado 1).

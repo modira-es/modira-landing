@@ -117,6 +117,7 @@ MODIRA no vende datos personales. Los comparte solo con:
 - asesores profesionales sujetos a secreto (asesoría fiscal y jurídica), cuando es necesario.
 | Proveedor | Servicio | Ubicación y garantía para transferencias |
 | Supabase, Inc. | Base de datos, autenticación, almacenamiento de archivos y funciones del servidor | Datos alojados en la Unión Europea (Fráncfort, Alemania). Soporte desde EE. UU.: cláusulas contractuales tipo (CCT) |
+| Hetzner Online GmbH | Servidores en los que MODIRA ejecuta las automatizaciones de sus clientes (hosting) y el proceso que sincroniza su estado con el Área de Cliente | Alemania; centros de datos en la Unión Europea |
 | Vercel, Inc. | Alojamiento y distribución del sitio web y del Área de Cliente | Red global con servidores en la UE. EE. UU.: Marco de Privacidad de Datos UE-EE. UU. (DPF) y CCT |
 | Stripe Payments Europe, Ltd. | Pagos con tarjeta y suscripciones | Irlanda (UE). Transferencias a Stripe, Inc. (EE. UU.): DPF y CCT |
 | OpenAI | Generación de respuestas de Modira AI | EE. UU.: CCT incluidas en su acuerdo de tratamiento de datos y, en su caso, DPF |
@@ -124,7 +125,7 @@ MODIRA no vende datos personales. Los comparte solo con:
 | Cloudflare, Inc. | Verificación anti-bots (Turnstile) | EE. UU.: DPF y CCT |
 | Hostinger International Ltd. | Dominio, DNS y correo electrónico de MODIRA | Unión Europea (Chipre) |
 | Cloudmersive (opcional) | Análisis antivirus de archivos subidos, solo si se activa el servicio externo; si no, se analizan en la infraestructura de MODIRA | EE. UU.: CCT |
-MODIRA aloja en infraestructura propia en España la plataforma de automatización n8n, con la que ejecuta las automatizaciones de sus clientes, y el proceso que sincroniza su estado con el Área de Cliente. Las herramientas de terceros que cada cliente contrata directamente para sus automatizaciones (por ejemplo, una API de IA o un servicio de mensajería) se rigen por los contratos del cliente con esos proveedores.
+Las cuentas en servicios de terceros que usan las automatizaciones de cada cliente (por ejemplo, WhatsApp Business, su correo o una API de inteligencia artificial) son del cliente, están a su nombre y se rigen por sus contratos con esos proveedores: no son proveedores de MODIRA.
 Puedes pedir copia de las garantías de transferencia escribiendo a info@modira.es.
 
 ## 9. Decisiones automatizadas
@@ -173,8 +174,6 @@ Los servicios de MODIRA se dirigen a empresas y profesionales. Para crear una cu
 MODIRA actualizará esta información cuando cambien los tratamientos, los proveedores o la normativa. La versión vigente está siempre publicada en esta página con su número de versión, fecha de entrada en vigor y huella SHA-256, y las anteriores se conservan. Si el cambio es relevante, te avisaremos por correo o en el Área de Cliente. Si un nuevo tratamiento necesita tu consentimiento, te lo pediremos antes de empezarlo; mientras no lo des, no se aplica.
 
 ## 15. Versión
-Versión 3.0. En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 2.1 de 4 de diciembre de 2026. Cambios principales:
-- incluye el hosting de automatizaciones entre los servicios en los que MODIRA es encargado del tratamiento;
-- concreta la ubicación de Supabase, el correo de Hostinger, el antivirus opcional y la ubicación de n8n en España;
-- describe las copias de seguridad tal como se hacen (7 copias en Google Drive);
-- precisa que no se envían comunicaciones comerciales y cómo se avisan los cambios de esta información.
+Versión 3.1. En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 3.0 de 9 de diciembre de 2026. Cambios principales:
+- las automatizaciones de los clientes se ejecutan en servidores de MODIRA alojados por Hetzner Online GmbH en la Unión Europea (apartado 8);
+- aclara que las cuentas en servicios de terceros que usan las automatizaciones son de cada cliente (apartado 8).

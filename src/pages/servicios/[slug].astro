@@ -5,7 +5,7 @@ import PageHero from "../../components/PageHero.astro";
 import LayersFlow from "../../components/LayersFlow.astro";
 import FaqList from "../../components/FaqList.astro";
 import CtaFinal from "../../components/CtaFinal.astro";
-import { CARE_PLANS, SERVICES, sectorBySlug, type Service } from "../../data/site";
+import { CARE_PLANS, HOSTING_TIERS, SERVICES, eur, sectorBySlug, type Service } from "../../data/site";
 import { CARE_CATALOG_ID, careCatalog, faqPage, graph, service as serviceLd, webPage } from "../../lib/seo";
 
 export function getStaticPaths() {
@@ -22,6 +22,7 @@ const jsonLd = graph(
 );
 const related = SERVICES.filter((o) => o.slug !== s.slug && o.tier === 1).slice(0, 3);
 const sectors = s.sectors.map(sectorBySlug).filter(Boolean);
+const hostingFrom = eur(Math.min(...HOSTING_TIERS.filter((t) => t.price > 0).map((t) => t.price)));
 ---
 
 <Base title={s.title} description={s.description} jsonLd={jsonLd}>
@@ -77,6 +78,7 @@ const sectors = s.sectors.map(sectorBySlug).filter(Boolean);
               </article>
             ))}
           </div>
+          <p class="care-host"><span class="dot on" aria-hidden="true"></span><span>Todos los planes incluyen el <a href="/precios#hosting">hosting de tus automatizaciones</a>, sin cuota aparte, y conviven con la garantía de 90 días: mientras dura, los errores de nuestra implantación no gastan horas.</span></p>
           <p class="muted note">Las horas no consumidas no se acumulan al mes siguiente. Las nuevas automatizaciones o cambios de alcance se presupuestan aparte. ¿Necesitas más? Plan Custom a medida.</p>
         </div>
       </section>
@@ -109,6 +111,9 @@ const sectors = s.sectors.map(sectorBySlug).filter(Boolean);
         <p class="lead">Un ejemplo real del tipo de flujo que implantamos. Pulsa cada capa para ver qué parte hace cada una.</p>
       </div>
       <div data-reveal style="--d:60ms"><LayersFlow flowName={s.flowName} steps={s.flow} showLayers={false} id={`flujo-${s.slug}`} /></div>
+      {s.runs && (
+        <p class="runs-note" data-reveal><span class="mono eyebrow">Dónde se ejecuta</span><span>En nuestros servidores de la Unión Europea, con supervisión. El hosting tiene cuota aparte, desde {hostingFrom}/mes, o va incluido en Modira Care. <a href="/precios#hosting">Ver hosting</a></span></p>
+      )}
     </div>
   </section>
 
@@ -190,4 +195,7 @@ const sectors = s.sectors.map(sectorBySlug).filter(Boolean);
   .bul li { padding-left: 22px; position: relative; }
   .bul li::before { content: ""; position: absolute; left: 2px; top: 0.6em; width: 8px; height: 8px; border-radius: 50%; background: var(--acc); }
   .note { font-size: 14.5px; }
+  .care-host { display: flex; gap: 12px; align-items: baseline; max-width: 72ch; color: var(--fg2b); }
+  .care-host .dot { flex: none; transform: translateY(-2px); }
+  .runs-note { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; margin: 0; padding-top: 20px; border-top: 1px solid rgba(var(--lnA), 0.1); color: var(--fg2b); max-width: 80ch; }
 </style>

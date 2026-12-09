@@ -24,14 +24,31 @@ export const SITE = {
     region: "Madrid",
     country: "ES",
   },
-  social: {
-    linkedin: "https://www.linkedin.com/company/modira/",
-    instagram: "https://www.instagram.com/modira.es/",
-  },
+  /**
+   * Teléfono público. Vacío = no se publica. Al rellenarlo aparece solo en el pie,
+   * en /contacto, al final del aviso legal y en el JSON-LD (telephone). Formato
+   * legible, por ejemplo "+34 600 000 000".
+   */
+  phone: "" as string,
+  /**
+   * Perfiles públicos de MODIRA (schema.org sameAs). Vacío hasta que existan:
+   * cada URL que se añada aparece en el pie («Síguenos») y en el JSON-LD.
+   */
+  sameAs: [] as readonly string[],
   claim: "Automatización que se nota. Y que se mantiene.",
   description:
     "MODIRA implanta y mantiene automatizaciones con IA que conectan las herramientas de una pyme y quitan el trabajo repetitivo administrativo y comercial. Diagnóstico gratuito, precio cerrado y mantenimiento con Modira Care.",
 } as const;
+
+/** "+34 600 000 000" → "tel:+34600000000". */
+export const telHref = (phone: string) => `tel:${phone.replace(/[^+\d]/g, "")}`;
+
+/** Nombre visible de un perfil de sameAs a partir de su dominio. */
+export const profileLabel = (url: string) => {
+  const host = new URL(url).hostname.replace(/^www\./, "");
+  const known: Record<string, string> = { "linkedin.com": "LinkedIn", "instagram.com": "Instagram", "x.com": "X", "youtube.com": "YouTube", "github.com": "GitHub" };
+  return known[host] ?? host;
+};
 
 export const CLIENT_PORTAL_URL: string =
   (import.meta.env.PUBLIC_CLIENT_PORTAL_URL as string | undefined) || "https://app.modira.es";
@@ -81,6 +98,8 @@ export type Service = {
   faqs: { q: string; a: string }[];
   sectors: string[]; // slugs
   tier: 1 | 2;
+  /** Se ejecuta de forma continua: la página explica dónde se ejecuta y enlaza al hosting. */
+  runs?: boolean;
   /** Último cambio de contenido (sitemap y «Actualizado»). */
   updated: string;
 };
@@ -132,7 +151,8 @@ export const SERVICES: Service[] = [
     ],
     sectors: ["asesorias-y-despachos", "mantenimiento-e-instalaciones"],
     tier: 1,
-    updated: "2026-12-08",
+    runs: true,
+    updated: "2026-12-09",
   },
   {
     slug: "automatizacion-comercial-y-atencion",
@@ -179,7 +199,8 @@ export const SERVICES: Service[] = [
     ],
     sectors: ["mantenimiento-e-instalaciones", "asesorias-y-despachos"],
     tier: 1,
-    updated: "2026-12-08",
+    runs: true,
+    updated: "2026-12-09",
   },
   {
     slug: "integracion-de-herramientas",
@@ -221,11 +242,12 @@ export const SERVICES: Service[] = [
     faqs: [
       { q: "¿Qué herramientas usáis para conectar?", a: "Plataformas estándar como n8n, Make o Zapier, y APIs directas cuando hace falta. Elegimos según tu caso y todo queda documentado." },
       { q: "¿Y si un programa no tiene API?", a: "Buscamos otra vía (exportaciones, correo, conectores). Si no hay ninguna fiable, te lo decimos antes de presupuestar." },
-      { q: "¿De quién son las integraciones?", a: "Tuyas, una vez pagado el proyecto: flujos, código y documentación. Las herramientas de terceros que necesiten, y quién las paga, se indican en la propuesta." },
+      { q: "¿De quién son las integraciones?", a: "Tuyas, una vez pagado el proyecto: flujos, código y documentación. Las cuentas en las herramientas que conectan (tu CRM, tu correo o tu ERP) también son tuyas: van a tu nombre y las pagas tú." },
     ],
     sectors: ["mantenimiento-e-instalaciones", "asesorias-y-despachos"],
     tier: 1,
-    updated: "2026-12-08",
+    runs: true,
+    updated: "2026-12-09",
   },
   {
     slug: "modira-care",
@@ -268,11 +290,11 @@ export const SERVICES: Service[] = [
       { q: "¿Las horas que no uso se acumulan?", a: "No. Las horas incluidas no se acumulan ni pasan al mes siguiente." },
       { q: "¿Una funcionalidad nueva entra en el mantenimiento?", a: "No. Nuevas automatizaciones, integraciones o módulos se presupuestan aparte, aunque queden horas disponibles." },
       { q: "¿Qué diferencia hay entre garantía y mantenimiento?", a: "Un error atribuible a nuestra implantación original se corrige sin consumir horas del plan durante la garantía de 90 días, que empieza cuando el proyecto entra en servicio. Lo demás se cubre con Modira Care." },
-      { q: "¿El hosting va incluido?", a: "Sí. Si ejecutamos tus automatizaciones en nuestra infraestructura, el plan incluye el hosting sin cuota aparte: Essential hasta la modalidad Básico, Growth hasta Profesional y Business hasta Avanzado." },
+      { q: "¿El hosting va incluido?", a: "Sí. Si ejecutamos tus automatizaciones en nuestros servidores de la Unión Europea, el plan incluye el hosting sin cuota aparte: Essential hasta la modalidad Básico, Growth hasta Profesional y Business hasta Avanzado." },
     ],
     sectors: ["mantenimiento-e-instalaciones", "asesorias-y-despachos"],
     tier: 1,
-    updated: "2026-12-08",
+    updated: "2026-12-09",
   },
   {
     slug: "agentes-de-ia",
@@ -316,7 +338,8 @@ export const SERVICES: Service[] = [
     ],
     sectors: ["asesorias-y-despachos", "mantenimiento-e-instalaciones"],
     tier: 2,
-    updated: "2026-12-08",
+    runs: true,
+    updated: "2026-12-09",
   },
   {
     slug: "desarrollo-a-medida",
@@ -503,16 +526,42 @@ export const CARE_PLANS = [
 ] as const;
 
 /* ------------------------------------------------------------------ */
-/* Hosting y garantía (condiciones generales de contratación 3.0, §11-14) */
+/* Hosting y garantía (condiciones generales de contratación 3.1, §11-14) */
 /* ------------------------------------------------------------------ */
 
-/** Precios con IVA incluido, iguales a hosting_tier_catalog_price (M/241-242). */
+/**
+ * Precios con IVA incluido, iguales a hosting_tier_catalog_price (M/241-242).
+ * `text` es el criterio de §14.2: la modalidad del proyecto la fija su automatización
+ * más exigente (automations.complexity frente a projects.hosting_tier, M/235-236).
+ * `includedIn`: included_hosting_tier de cada plan de Modira Care (M/242).
+ */
 export const HOSTING_TIERS = [
-  { id: "none", name: "Sin hosting", price: 0, includedIn: null, text: "No ejecutamos ninguna automatización del proyecto en nuestra infraestructura." },
-  { id: "basic", name: "Básico", price: 24.9, includedIn: "Essential", text: "Para pocas automatizaciones sencillas y poco volumen." },
-  { id: "professional", name: "Profesional", price: 34.9, includedIn: "Growth", text: "Para varias automatizaciones conectadas o con IA." },
-  { id: "advanced", name: "Avanzado", price: 49.9, includedIn: "Business", text: "Para automatizaciones críticas, de gran volumen o con lógica compleja." },
+  { id: "none", name: "Sin hosting", price: 0, includedIn: null, text: "Instalamos las automatizaciones en tu infraestructura: tu propio servidor o tu cuenta de n8n Cloud." },
+  { id: "basic", name: "Básico", price: 24.9, includedIn: "Essential", text: "Automatizaciones sencillas, con pocos pasos y pocas integraciones." },
+  { id: "professional", name: "Profesional", price: 34.9, includedIn: "Growth", text: "Automatizaciones que conectan varias herramientas o usan inteligencia artificial." },
+  { id: "advanced", name: "Avanzado", price: 49.9, includedIn: "Business", text: "Automatizaciones críticas para tu actividad, de gran volumen o con lógica compleja." },
 ] as const;
+
+/** Qué es el hosting (§14.1): ejecución, supervisión y mantenimiento técnico. */
+export const HOSTING_INCLUDES = [
+  "Ejecución de tus automatizaciones en nuestros servidores, en la Unión Europea.",
+  "Supervisión: cada ejecución y cada error quedan registrados y revisamos las incidencias.",
+  "El estado de cada automatización y sus incidencias, a la vista en tu Área de Cliente.",
+  "Actualizaciones y seguridad de los servidores y del software con el que se ejecutan.",
+] as const;
+
+export const HOSTING_EXCLUDES = [
+  "Tus cuentas en servicios de terceros y sus consumos: WhatsApp Business, la API de IA o los SMS van a tu nombre y los pagas tú.",
+  "Acceso a la plataforma de automatización: no entras en ella ni creas o editas flujos. Los cambios los hacemos nosotros.",
+  "Corrección de errores, cambios y mejoras: van con la garantía, con Modira Care o con un presupuesto.",
+] as const;
+
+export const HOSTING_NONE =
+  "Instalamos las automatizaciones en tu propio servidor o en tu cuenta de n8n Cloud, con el acceso que nos des. No las ejecutamos ni las supervisamos, y no hay cuota. Su disponibilidad, actualización y seguridad dependen de ti: la garantía cubre los errores de nuestra implantación, no los de esa infraestructura.";
+
+/** Decisión del titular (contratación §4, DPA §7): las cuentas de terceros son del cliente. */
+export const THIRD_PARTY =
+  "Las cuentas en servicios de terceros que use tu solución (WhatsApp Business, tu correo, tu CRM o ERP, Google o Microsoft, una API de IA) son tuyas: van a tu nombre y las pagas tú, también los consumos de IA, SMS u OCR. Nosotros las configuramos con el acceso que nos des y no revendemos consumos.";
 
 export const WARRANTY_DAYS = 90;
 export const REVIEW_BUSINESS_DAYS = 10;
@@ -522,14 +571,12 @@ export const MAX_REVIEW_PAUSES = 3;
 export const eur = (n: number) => (Number.isInteger(n) ? `${n} €` : `${n.toFixed(2).replace(".", ",")} €`);
 
 export const HOSTING_FACTS = [
-  "Ejecutamos tus automatizaciones en nuestra infraestructura y vigilamos que funcionen.",
-  "Una sola cuota por empresa: la de la modalidad más alta de tus proyectos en servicio.",
-  "Empieza cuando el proyecto entra en servicio. Cuota mensual, por adelantado y sin permanencia.",
-  "Con Modira Care va incluido: Essential hasta Básico, Growth hasta Profesional y Business hasta Avanzado.",
-  "Un cambio de modalidad se aplica en la siguiente renovación, sin prorrateo.",
+  "Una sola cuota por empresa: la de la modalidad más alta de tus proyectos en servicio. Cada proyecto tiene la modalidad de su automatización más exigente, fijada en el presupuesto.",
+  "Empieza cuando ponemos el proyecto en servicio, después de que aceptes la entrega.",
+  "Cuota mensual, por adelantado y sin permanencia. La baja se pide desde el Área de Cliente y se aplica al final del periodo pagado.",
+  "Un cambio de modalidad, al alza o a la baja, se aplica en la siguiente renovación, sin prorrateo, y te avisamos antes de la nueva cuota.",
+  "Con Modira Care no pagas hosting aparte: Essential lo incluye hasta Básico, Growth hasta Profesional y Business hasta Avanzado.",
   "Un impago nunca detiene tus automatizaciones.",
-  "La baja se pide cuando quieras y se aplica al final del periodo pagado.",
-  "No incluye correcciones: los fallos de nuestra implantación los cubre la garantía; lo demás, Modira Care o un presupuesto.",
 ] as const;
 
 export const WARRANTY_FACTS = [
@@ -569,7 +616,7 @@ export const SCOPES = [
 export const HOME_FAQS = [
   {
     q: "¿Cuánto cuesta automatizar un proceso?",
-    a: "Depende de lo que automaticemos. Tras el diagnóstico gratuito te damos un presupuesto cerrado para la implantación, con pagos vinculados a hitos del proyecto. El mantenimiento con Modira Care va desde 149 €/mes, IVA incluido.",
+    a: "Depende de lo que automaticemos. Tras el diagnóstico gratuito te damos un presupuesto cerrado para la implantación, con pagos vinculados a hitos del proyecto. Si ejecutamos tus automatizaciones, el hosting va desde 24,90 €/mes; Modira Care, que lo incluye, desde 149 €/mes. Todo con IVA incluido.",
   },
   {
     q: "¿Qué pasa si una automatización falla?",
@@ -585,7 +632,7 @@ export const HOME_FAQS = [
   },
   {
     q: "¿De quién es lo que construís?",
-    a: "Tuyo, una vez pagado el proyecto: flujos, código y documentación. Las herramientas de terceros que hagan falta (una API de IA o WhatsApp Business, por ejemplo) y quién paga su consumo se indican en la propuesta, sin sobrecoste.",
+    a: "Tuyo, una vez pagado el proyecto: flujos, código y documentación. Las cuentas de terceros que use (una API de IA o WhatsApp Business, por ejemplo) también son tuyas: van a tu nombre y las pagas tú.",
   },
   {
     q: "¿Trabajáis con empresas pequeñas?",

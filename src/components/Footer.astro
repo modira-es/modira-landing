@@ -1,16 +1,17 @@
 ---
 import Logo from "./Logo.astro";
-import { CLIENT_PORTAL_URL, LEGAL, SECTORS, SERVICES, SITE } from "../data/site";
+import { CLIENT_PORTAL_URL, LEGAL, SECTORS, SERVICES, SITE, profileLabel, telHref } from "../data/site";
 const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer">
   <div class="wrap stack" style="gap:48px">
-    <div class="cols">
+    <div class="cols" style={`--ncols:${SITE.sameAs.length ? 4 : 3}`}>
       <div class="stack brand-col">
         <Logo size={28} />
         <p class="muted claim">{SITE.claim}</p>
         <a href={`mailto:${SITE.email}`} class="mail">{SITE.email}</a>
+        {SITE.phone && <a href={telHref(SITE.phone)} class="mail">{SITE.phone}</a>}
       </div>
       <nav aria-label="Servicios" class="col">
         <span class="mono eyebrow">Servicios</span>
@@ -29,11 +30,12 @@ const year = new Date().getFullYear();
         <a class="flink" href="/recursos/calculadora-de-ahorro">Calculadora de ahorro</a>
         <a class="flink" href={CLIENT_PORTAL_URL} rel="noopener" data-track="client_area_click" data-track-cta-location="footer">Área de clientes</a>
       </nav>
-      <nav aria-label="Síguenos" class="col">
-        <span class="mono eyebrow">Síguenos</span>
-        <a class="flink" href={SITE.social.linkedin} rel="noopener me" target="_blank">LinkedIn<span class="sr-only"> (se abre en una pestaña nueva)</span></a>
-        <a class="flink" href={SITE.social.instagram} rel="noopener me" target="_blank">Instagram<span class="sr-only"> (se abre en una pestaña nueva)</span></a>
-      </nav>
+      {SITE.sameAs.length > 0 && (
+        <nav aria-label="Síguenos" class="col">
+          <span class="mono eyebrow">Síguenos</span>
+          {SITE.sameAs.map((url) => <a class="flink" href={url} rel="noopener me" target="_blank">{profileLabel(url)}<span class="sr-only"> (se abre en una pestaña nueva)</span></a>)}
+        </nav>
+      )}
     </div>
 
     <div class="legal-row">
@@ -58,7 +60,7 @@ const year = new Date().getFullYear();
 <style>
   .site-footer { border-top: 1px solid rgba(var(--lnA), 0.08); padding: 64px 0 40px; background: var(--foot); }
   @media (max-width: 960px) { .site-footer { padding-bottom: 104px; } }
-  .cols { display: grid; grid-template-columns: 1.4fr repeat(4, 1fr); gap: 32px; }
+  .cols { display: grid; grid-template-columns: 1.4fr repeat(var(--ncols, 4), 1fr); gap: 32px; }
   @media (max-width: 960px) { .cols { grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); } }
   .brand-col { gap: 14px; color: var(--fg); }
   .claim { font-size: 14px; max-width: 26ch; }

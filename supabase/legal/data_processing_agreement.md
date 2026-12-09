@@ -8,11 +8,12 @@ Si el cliente es a su vez encargado de un tercero, garantiza que sus instruccion
 ## 2. Objeto, naturaleza y finalidad
 MODIRA trata los datos personales solo para prestar los servicios contratados:
 - analizar, diseñar, implantar, probar e integrar automatizaciones y software (proyectos);
-- ejecutar las automatizaciones alojadas en la infraestructura de MODIRA y supervisar su funcionamiento (hosting);
+- ejecutar, supervisar y mantener técnicamente las automatizaciones del cliente en servidores de MODIRA situados en la Unión Europea (hosting);
 - mantener, supervisar, corregir y adaptar esas soluciones (Modira Care);
 - dar soporte técnico.
 Las operaciones pueden incluir acceso, consulta, estructuración, modificación, conservación temporal para pruebas, ejecución de los flujos, comunicación entre sistemas del cliente y supresión. MODIRA no usa los datos para fines propios.
 Para supervisar las automatizaciones, MODIRA sincroniza con el Área de Cliente metadatos técnicos de cada ejecución: el nombre del flujo, el estado, la fecha y, si falla, el paso y el mensaje de error, limitado a 2.000 caracteres. Los demás datos de la ejecución no salen de la infraestructura donde se ejecuta la automatización. Un mensaje de error puede contener datos personales; se tratan conforme a este acuerdo.
+Con la modalidad «Sin hosting», las automatizaciones se ejecutan en la infraestructura del cliente y MODIRA no las ejecuta ni las supervisa: solo trata datos cuando accede a esa infraestructura para instalar, mantener o dar soporte a la solución.
 
 ## 3. Duración
 Dura lo mismo que el contrato de proyecto, de hosting o de mantenimiento del que forma parte, incluida la garantía. Las obligaciones de confidencialidad, seguridad y devolución o supresión se mantienen hasta que se cumplen.
@@ -27,7 +28,7 @@ Dependen de los procesos del cliente que cubre cada servicio y se concretan en e
 El cliente:
 - tiene base jurídica para los tratamientos que encarga y ha informado a los interesados;
 - da instrucciones lícitas y documentadas; el alcance aprobado, el presupuesto y las peticiones en el Área de Cliente constituyen sus instrucciones;
-- decide qué herramientas de terceros intervienen en sus tratamientos y es responsable de los contratos que firme directamente con esos proveedores;
+- decide qué servicios de terceros intervienen en sus tratamientos; las cuentas en esos servicios son suyas, están a su nombre y es responsable de los contratos que firma con esos proveedores;
 - realiza, si procede, la evaluación de impacto y mantiene su registro de actividades de tratamiento;
 - supervisa el tratamiento, incluidas inspecciones razonables.
 
@@ -46,7 +47,7 @@ El cliente autoriza de forma general a MODIRA a recurrir a los subencargados del
 - avisará al cliente con al menos 15 días naturales de antelación de cualquier incorporación o sustitución de subencargados, publicando la nueva versión de este acuerdo y comunicándolo en el Área de Cliente;
 - permitirá al cliente oponerse por motivos razonables relacionados con la protección de datos; si no se encuentra una alternativa, el cliente podrá terminar el servicio afectado sin penalización;
 - impondrá a cada subencargado, por contrato, las mismas obligaciones de protección de datos de este acuerdo, y seguirá respondiendo de su cumplimiento frente al cliente.
-Las herramientas y servicios de terceros que el cliente contrata directamente con el proveedor (por ejemplo, su CRM, su API de inteligencia artificial o su servicio de mensajería) no son subencargados de MODIRA: son encargados del cliente. Si el presupuesto prevé que sea MODIRA quien contrate con el proveedor un servicio de terceros que trate datos del cliente, ese proveedor es subencargado de MODIRA y se rige por este apartado.
+Los servicios de terceros en los que el cliente tiene sus propias cuentas (por ejemplo, WhatsApp Business, su correo, su CRM o ERP, Google o Microsoft y sus APIs de inteligencia artificial) no son subencargados de MODIRA: el cliente los contrata directamente con el proveedor y MODIRA solo accede a ellos con el acceso que el cliente le da y siguiendo sus instrucciones.
 
 ## 8. Transferencias internacionales
 MODIRA solo transfiere datos fuera del Espacio Económico Europeo con las garantías del capítulo V del RGPD: decisión de adecuación (incluido el Marco de Privacidad de Datos UE-EE. UU. para proveedores certificados) o cláusulas contractuales tipo de la Comisión Europea. El anexo I indica la garantía de cada subencargado.
@@ -81,12 +82,12 @@ En materia de protección de datos, este acuerdo prevalece sobre cualquier otra 
 ## 16. Anexo I. Subencargados autorizados
 | Subencargado | Servicio | Ubicación y garantía |
 | Supabase, Inc. | Base de datos, almacenamiento de archivos, autenticación y funciones del servidor del Área de Cliente, donde se guardan los documentos, la información de los proyectos y los metadatos de las ejecuciones | Datos alojados en la Unión Europea (Fráncfort, Alemania). Soporte desde EE. UU.: cláusulas contractuales tipo |
+| Hetzner Online GmbH | Servidores en los que MODIRA ejecuta y supervisa las automatizaciones del hosting, con la plataforma de automatización y el proceso que sincroniza su estado con el Área de Cliente | Alemania; centros de datos en la Unión Europea. Sin transferencias internacionales |
 | Google Ireland Ltd. / Google LLC | Almacenamiento cifrado de copias de seguridad de la base de datos y herramientas de trabajo | UE y EE. UU.: DPF y cláusulas contractuales tipo |
 | Vercel, Inc. | Alojamiento de la aplicación del Área de Cliente | EE. UU. y red global: DPF y cláusulas contractuales tipo |
-| OpenAI | Solo si el alcance del proyecto prevé que MODIRA procese información del cliente con su cuenta de IA | EE. UU.: cláusulas contractuales tipo y, en su caso, DPF |
 | Hostinger International Ltd. | Correo electrónico de MODIRA (info@modira.es), por el que pueden llegar mensajes con información del cliente | Unión Europea (Chipre) |
 | Cloudmersive (opcional) | Análisis antivirus de archivos subidos, solo si se activa el servicio externo; si no, el análisis se hace en la infraestructura de MODIRA | EE. UU.: cláusulas contractuales tipo |
-La plataforma de automatización n8n con la que MODIRA desarrolla, prueba, ejecuta (hosting) y supervisa las automatizaciones se aloja en infraestructura propia de MODIRA en España, sin intervención de terceros. Si MODIRA pasa a alojarla en un proveedor externo, lo comunicará como cambio de subencargado con el preaviso del apartado 7.
+Las automatizaciones del hosting se ejecutan en servidores de MODIRA alojados por Hetzner en la Unión Europea. Los datos que procesan solo salen de la Unión Europea si la propia automatización los envía, por instrucción del cliente, a una cuenta suya en un servicio de terceros.
 
 ## 17. Anexo II. Medidas de seguridad
 - Control de acceso: cuentas individuales, permisos por función con el mínimo privilegio necesario y retirada de accesos cuando una persona deja de necesitarlos.
@@ -103,9 +104,8 @@ La plataforma de automatización n8n con la que MODIRA desarrolla, prueba, ejecu
 - Pruebas con datos ficticios o minimizados siempre que es posible.
 
 ## 18. Versión
-Versión 3.0. En vigor desde el 9 de diciembre de 2026 (la numeración se alinea con el resto de textos legales). Sustituye a la versión 1.1 de 4 de diciembre de 2026. Cambios principales:
-- incluye el hosting de las automatizaciones y los metadatos de ejecución que se sincronizan (apartado 2);
-- concreta la ubicación de Supabase (Fráncfort), nombra el antivirus opcional y sitúa n8n en infraestructura de MODIRA en España (anexo I);
-- añade Hostinger (correo) y ajusta el ciclo de las copias de seguridad (apartado 12 y anexos I y II);
-- distingue las herramientas que contrata el cliente directamente de las que contrata MODIRA (apartados 5 y 7).
-Para los servicios contratados con la versión 1.1, esta versión se aplica a partir del 24 de diciembre de 2026, 15 días después de su publicación, salvo que el cliente se oponga por escrito antes de esa fecha en los términos del apartado 7.
+Versión 3.1. En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 3.0 de 9 de diciembre de 2026. Cambios principales:
+- incorpora como subencargado a Hetzner Online GmbH (Alemania): las automatizaciones del hosting se ejecutan en servidores de MODIRA alojados en sus centros de datos de la Unión Europea (anexo I);
+- retira OpenAI del anexo I: MODIRA no procesa información del cliente con una cuenta de IA propia, porque las cuentas de IA de las automatizaciones son del cliente (apartados 5 y 7);
+- describe el hosting y la modalidad «Sin hosting» (apartado 2).
+Para los servicios contratados con versiones anteriores, esta versión se aplica a partir del 24 de diciembre de 2026, 15 días después de su publicación, salvo que el cliente se oponga por escrito antes de esa fecha en los términos del apartado 7.
