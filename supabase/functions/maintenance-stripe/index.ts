@@ -43,7 +43,15 @@ import Stripe from "npm:stripe@18.5.0";
 import { PDFDocument, StandardFonts, rgb } from "npm:pdf-lib@1.17.1";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { assertCustomerInThisEnv, customerEnvMetadata, eventBelongsToThisEnv } from "../_shared/stripe_env.ts";
-import { endedOnFor, isoDate, lastServiceDay, planCareCancellation, scheduleToRelease } from "./logic.ts";
+import {
+  endedOnFor,
+  isoDate,
+  lastServiceDay,
+  pendingPlanChangeResolved,
+  planCareCancellation,
+  planChangeSchedule,
+  scheduleToRelease,
+} from "./logic.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -492,9 +500,12 @@ async function consumeMaintenanceChangeRateLimit(
   if (result.allowed === false) {
     throw new HttpError(
       429,
-      `Has alcanzado el límite de solicitudes de ${
+      `Solo se admite una solicitud de ${
         action === "maintenance_project_change" ? "cambio de proyecto" : "cambio de plan"
-      }. Vuelve a intentarlo más tarde.`,
+      } por empresa cada 7 días. Podrás pedir otra a partir del ${
+        new Date(Date.now() + Math.max(1, Number(result.retry_after_seconds) || 0) * 1000)
+          .toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Madrid" })
+      }.`,
     );
   }
 
@@ -576,18 +587,6 @@ function normalizeUrl(value: string | undefined, fallback: string): string {
     if (error instanceof HttpError) throw error;
     throw new HttpError(400, "URL de redirección no válida");
   }
-}
-
-function calculateCutoff(currentPeriodEnd: string | Date): Date {
-  const date = new Date(currentPeriodEnd);
-  return new Date(date.getTime() - 7 * 24 * 60 * 60 * 1000);
-}
-
-// Solo para el cambio de plan (091, sin cambios): si se pide con menos de 7 días
-// para la renovación, entra un periodo más tarde. La baja de Care ya no usa este
-// corte (condiciones 3.2): ver requestCancellation y ./logic.ts.
-function canCancelWithoutNextCharge(currentPeriodEnd: string | Date): boolean {
-  return new Date().getTime() <= calculateCutoff(currentPeriodEnd).getTime();
 }
 
 function isoDateFromUnix(timestamp: number | null | undefined): string | null {
@@ -2784,106 +2783,60 @@ async function requestPlanChange(req: Request, body: Record<string, unknown>) {
     "maintenance_plan_change",
   );
 
-  const changeBeforeCutoff = canCancelWithoutNextCharge(contract.current_period_end);
-  const effectiveAt = changeBeforeCutoff
-    ? contract.current_period_end
-    : (() => {
-        const d = new Date(contract.current_period_end);
-        d.setUTCMonth(d.getUTCMonth() + 1);
-        return d.toISOString().slice(0, 10);
-      })();
-
-  const subscription = await stripe.subscriptions.retrieve(contract.stripe_subscription_id);
-  const currentItem = subscription.items.data[0];
-  if (!currentItem) throw new HttpError(409, "La suscripción Stripe no tiene ningún elemento de precio");
-
-  // Stripe Subscription Schedules are used so the current period is not
-  // changed and the new plan starts exactly at a future billing boundary.
-  // This also makes the change survive a function restart without needing
-  // a local timer.
+  // Si Stripe falla, se devuelve el cupo semanal (255) y se propaga el error.
+  let effectiveAt: string;
   let schedule: Stripe.SubscriptionSchedule;
+  try {
+    const subscription = await stripe.subscriptions.retrieve(contract.stripe_subscription_id);
+    if (!subscription.items.data[0]) {
+      throw new HttpError(409, "La suscripción Stripe no tiene ningún elemento de precio");
+    }
 
-  if (subscription.schedule) {
-    const scheduleId = typeof subscription.schedule === "string"
-      ? subscription.schedule
-      : subscription.schedule.id;
-    schedule = await stripe.subscriptionSchedules.retrieve(scheduleId);
-  } else {
-    schedule = await stripe.subscriptionSchedules.create({
-      from_subscription: subscription.id,
+    // El cambio vive en una Subscription Schedule: el periodo en curso no cambia y el
+    // plan nuevo entra exactamente en la siguiente renovación, sin prorrateo
+    // (condiciones generales de Care §13). Sobrevive a un reinicio sin temporizadores.
+    // Stripe no admite `metadata` junto a `from_subscription` («You cannot set
+    // `metadata` if `from_subscription` is set»): primero se crea desde la suscripción
+    // y después se le ponen las fases y los metadatos en una actualización.
+    if (subscription.schedule) {
+      const scheduleId = typeof subscription.schedule === "string"
+        ? subscription.schedule
+        : subscription.schedule.id;
+      schedule = await stripe.subscriptionSchedules.retrieve(scheduleId);
+    } else {
+      schedule = await stripe.subscriptionSchedules.create({ from_subscription: subscription.id });
+    }
+
+    let change;
+    try {
+      change = planChangeSchedule({
+        now: Math.floor(Date.now() / 1000),
+        phases: schedule.phases as any,
+        newPriceId: newPlan.stripe_price_id,
+      });
+    } catch (error) {
+      throw new HttpError(409, error instanceof Error ? error.message : "No se pudo programar el cambio de plan");
+    }
+    effectiveAt = change.effectiveAt;
+
+    await stripe.subscriptionSchedules.update(schedule.id, {
+      end_behavior: "release",
+      proration_behavior: "none",
+      phases: change.phases as any,
       metadata: {
         modira_company_id: companyId,
         modira_contract_id: contract.id,
+        modira_pending_plan_code: newPlan.code,
       },
     });
-  }
-
-  const currentPhase = schedule.phases.find((phase) =>
-    phase.start_date <= Math.floor(Date.now() / 1000) &&
-    phase.end_date > Math.floor(Date.now() / 1000)
-  ) ?? schedule.phases[schedule.phases.length - 1];
-
-  if (!currentPhase) {
-    throw new HttpError(409, "No se pudo determinar la fase actual de la suscripción");
-  }
-
-  const currentStart = currentPhase.start_date;
-  const currentEnd = currentPhase.end_date;
-
-  const addOneCalendarMonth = (unixSeconds: number) => {
-    const d = new Date(unixSeconds * 1000);
-    d.setUTCMonth(d.getUTCMonth() + 1);
-    return Math.floor(d.getTime() / 1000);
-  };
-
-  const currentItems = currentPhase.items.map((item) => ({
-    price: typeof item.price === "string" ? item.price : item.price.id,
-    quantity: item.quantity ?? 1,
-  }));
-
-  const newPlanItems = [{
-    price: newPlan.stripe_price_id,
-    quantity: 1,
-  }];
-
-  const phases: any[] = [
-    {
-      start_date: currentStart,
-      end_date: currentEnd,
-      items: currentItems,
-      proration_behavior: "none",
-    },
-  ];
-
-  if (changeBeforeCutoff) {
-    phases.push({
-      start_date: currentEnd,
-      end_date: addOneCalendarMonth(currentEnd),
-      items: newPlanItems,
-      proration_behavior: "none",
+  } catch (error) {
+    const { error: releaseError } = await supabase.rpc("release_maintenance_change_rate_limit", {
+      p_company_id: companyId,
+      p_action: "maintenance_plan_change",
     });
-  } else {
-    const delayedStart = currentEnd;
-    const delayedEnd = addOneCalendarMonth(currentEnd);
-    phases.push({
-      start_date: delayedStart,
-      end_date: delayedEnd,
-      items: currentItems,
-      proration_behavior: "none",
-    });
-    phases.push({
-      start_date: delayedEnd,
-      end_date: addOneCalendarMonth(delayedEnd),
-      items: newPlanItems,
-      proration_behavior: "none",
-    });
+    if (releaseError) console.error("[maintenance-stripe] could not release plan change rate limit", releaseError);
+    throw error;
   }
-
-  await stripe.subscriptionSchedules.update(schedule.id, {
-    end_behavior: "release",
-    proration_behavior: "none",
-    phases,
-  });
 
   const { data, error } = await supabase
     .from("maintenance_contracts")
@@ -4638,8 +4591,17 @@ async function handleSubscriptionUpdated(subscription: Stripe.Subscription) {
     updates.precio = currentPlan.precio ?? 0;
     updates.moneda = currentPlan.moneda;
     updates.periodicidad = currentPlan.periodicidad;
-    updates.pending_plan_id = null;
-    updates.pending_change_effective_at = null;
+    // Un «updated» con el precio de siempre (p. ej. al crear la programación del
+    // cambio) no borra el cambio pendiente: solo cuando ya se cobra el plan nuevo o
+    // cuando no queda programación que lo vaya a aplicar.
+    if (pendingPlanChangeResolved({
+      pendingPlanId: existing.pending_plan_id as string | null,
+      currentPlanId: currentPlan.id as string,
+      hasLiveSchedule: Boolean(subscription.schedule),
+    })) {
+      updates.pending_plan_id = null;
+      updates.pending_change_effective_at = null;
+    }
     updates.plan_snapshot = {
       code: currentPlan.code,
       nombre: currentPlan.nombre,
