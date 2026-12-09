@@ -273,6 +273,20 @@ DO $$ DECLARE v text; v_o jsonb; BEGIN
         NOT EXISTS (SELECT 1 FROM jsonb_array_elements(v_o -> 'alerts') a WHERE a ->> 'code' = 'capacity'));
     PERFORM pg_temp.t('P3 sigue sin cobrarse en el hosting',
         NOT EXISTS (SELECT 1 FROM public.hosting_contract_projects WHERE project_id = pg_temp.id('p3') AND removed_at IS NULL));
+    -- 254: aviso activo a Dirección, una sola vez por situación (sin cobro).
+    IF to_regprocedure('public.notify_hosting_above_care_plan(uuid)') IS NOT NULL THEN
+        PERFORM pg_temp.t('254: Dirección recibe el aviso «Hosting por encima del plan de Care»',
+            EXISTS (SELECT 1 FROM public.notifications n WHERE n.user_id = pg_temp.id('u_direction')
+                    AND n.metadata ->> 'kind' = 'hosting_above_care_plan' AND n.metadata ->> 'project_id' = pg_temp.id('p3')::text
+                    AND n.metadata ->> 'tier' = 'advanced' AND n.metadata ->> 'included_tier' = 'professional'));
+        PERFORM pg_temp.t('254: el aviso no llega a soporte',
+            NOT EXISTS (SELECT 1 FROM public.notifications n WHERE n.user_id = pg_temp.id('u_support')
+                    AND n.metadata ->> 'kind' = 'hosting_above_care_plan'));
+        PERFORM public.notify_hosting_above_care_plan(pg_temp.id('c'));
+        PERFORM pg_temp.t('254: no se repite mientras la situación no cambie',
+            (SELECT count(*) FROM public.notifications n WHERE n.user_id = pg_temp.id('u_direction')
+              AND n.metadata ->> 'kind' = 'hosting_above_care_plan' AND n.metadata ->> 'project_id' = pg_temp.id('p3')::text) = 1);
+    END IF;
     v := pg_temp.as_user('u_support', 'SELECT get_hosting_overview()::text');
     PERFORM pg_temp.t('el panel de hosting es solo de Dirección', v LIKE 'err:%', v);
     v := pg_temp.as_user('u_direction', 'SELECT set_hosting_tier_capacity(''basic'', 5000, 10, ''t242'')::text');
