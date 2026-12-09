@@ -36,7 +36,7 @@ Cuando MODIRA trata datos personales por cuenta de una empresa cliente (por ejem
 | Evidencias de aceptación | Acreditar qué documento aceptaste, cuándo y desde dónde | Obligación legal (arts. 7.1 RGPD y 27-28 LSSI-CE) e interés legítimo en la defensa de reclamaciones | Durante la relación y 6 años después; después se eliminan de forma automática |
 | Seguridad y registros de actividad | Proteger cuentas, evitar fraudes y abusos, trazabilidad | Interés legítimo y obligación de seguridad (arts. 6.1.f y 32 RGPD) | Límites de uso: horas o días. Registros de actividad: 12 meses |
 | Gestión comercial (CRM) | Seguimiento de contactos profesionales interesados en los servicios | Interés legítimo en la relación comercial con empresas (art. 6.1.f RGPD) | 24 meses desde el último contacto si no se contrata |
-| Comunicaciones comerciales | Hoy no se envían. Si se envían, novedades sobre servicios | Consentimiento, o interés legítimo para clientes sobre servicios similares (art. 21.2 LSSI-CE) | Hasta que te des de baja o retires el consentimiento |
+| Comunicaciones comerciales | No se envían. Si se envían, novedades sobre servicios | Consentimiento, o interés legítimo para clientes sobre servicios similares (art. 21.2 LSSI-CE) | Hasta que te des de baja o retires el consentimiento |
 | Ejercicio de derechos y cierre de cuenta | Atender tus solicitudes y acreditar cómo se atendieron | Obligación legal (art. 6.1.c RGPD) | 3 años desde la respuesta (plazo de prescripción de infracciones, art. 78 LOPDGDD) |
 | Copias de seguridad | Recuperar el servicio ante incidentes | Obligación de seguridad (art. 32 RGPD) | Ciclo de 7 copias; cada copia se sustituye por una más reciente |
 Cuando un plazo termina, los datos se eliminan o se anonimizan. Si deben conservarse por una obligación legal o para la defensa de posibles reclamaciones, se bloquean: se apartan del uso ordinario y solo se ponen a disposición de jueces, tribunales y autoridades competentes durante el plazo de prescripción (artículo 32 LOPDGDD).
@@ -94,7 +94,7 @@ Registramos acciones relevantes en la plataforma (por ejemplo, inicio de sesión
 Si contactas con MODIRA o solicitas el diagnóstico, podemos crear una ficha de contacto profesional con tu nombre, correo, teléfono, empresa, el origen del contacto, el estado de la relación y notas de seguimiento. Se usa para gestionar la relación comercial con tu empresa. La ficha se elimina a los 24 meses del último contacto si no llegas a contratar. Puedes oponerte en cualquier momento.
 
 ### 4.13 Comunicaciones comerciales
-Hoy MODIRA no envía boletines ni campañas comerciales por correo. Si empieza a hacerlo, solo los enviará si lo has consentido o si ya eres cliente y se refieren a servicios similares a los contratados. Cada comunicación incluye una forma sencilla y gratuita de darte de baja. Las comunicaciones necesarias para el servicio (seguridad de la cuenta, avisos de facturación, cambios en las condiciones) no son comerciales y no requieren consentimiento.
+MODIRA no envía boletines ni campañas comerciales por correo. Si empieza a hacerlo, solo los enviará si lo has consentido o si ya eres cliente y se refieren a servicios similares a los contratados. Cada comunicación incluye una forma sencilla y gratuita de darte de baja. Las comunicaciones necesarias para el servicio (seguridad de la cuenta, avisos de facturación, cambios en las condiciones) no son comerciales y no requieren consentimiento.
 
 ### 4.14 Copias de seguridad
 MODIRA hace copias de seguridad cifradas de la base de datos, que se guardan en un almacenamiento en la nube de Google (Google Drive) con acceso restringido. Se conservan las 7 copias más recientes y cada copia nueva sustituye a la más antigua. Un dato eliminado puede permanecer en las copias hasta que se sobrescriben, sin usarse para ningún otro fin.
@@ -177,4 +177,4 @@ Versión 3.0. En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 
 - incluye el hosting de automatizaciones entre los servicios en los que MODIRA es encargado del tratamiento;
 - concreta la ubicación de Supabase, el correo de Hostinger, el antivirus opcional y la ubicación de n8n en España;
 - describe las copias de seguridad tal como se hacen (7 copias en Google Drive);
-- precisa que hoy no se envían comunicaciones comerciales y cómo se avisan los cambios de esta información.
+- precisa que no se envían comunicaciones comerciales y cómo se avisan los cambios de esta información.

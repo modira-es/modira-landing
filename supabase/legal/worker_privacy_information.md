@@ -34,7 +34,7 @@ La plataforma registra las acciones relevantes que realizas (por ejemplo, consul
 ## 5. A quién se comunican
 - Tesorería General de la Seguridad Social, Agencia Tributaria y demás autoridades, cuando una ley lo exige.
 - La entidad bancaria en la que se abona la nómina.
-- Proveedores que prestan servicios a MODIRA como encargados del tratamiento: Supabase, Inc. (base de datos, almacenamiento y autenticación, con datos alojados en la Unión Europea, en Fráncfort), Vercel, Inc. (alojamiento de la aplicación), Google (copias de seguridad cifradas en Google Drive, con un ciclo de 7 copias) y Hostinger International Ltd. (correo electrónico, Unión Europea). Mientras el área interna cargue tipografías desde Google Fonts, Google recibe la dirección IP de tu navegador al abrirla. Las transferencias a EE. UU. se amparan en el Marco de Privacidad de Datos UE-EE. UU. o en cláusulas contractuales tipo.
+- Proveedores que prestan servicios a MODIRA como encargados del tratamiento: Supabase, Inc. (base de datos, almacenamiento y autenticación, con datos alojados en la Unión Europea, en Fráncfort), Vercel, Inc. (alojamiento de la aplicación), Google (copias de seguridad cifradas en Google Drive, con un ciclo de 7 copias) y Hostinger International Ltd. (correo electrónico, Unión Europea). Las transferencias a EE. UU. se amparan en el Marco de Privacidad de Datos UE-EE. UU. o en cláusulas contractuales tipo.
 Si MODIRA encarga la gestión laboral, la nómina o la prevención de riesgos a una entidad externa, te informará de su identidad antes de comunicarle tus datos.
 
 ## 6. Cuánto tiempo se conservan
@@ -56,4 +56,4 @@ Si consideras que no hemos atendido bien tu solicitud, puedes reclamar ante la A
 MODIRA no toma decisiones sobre tu relación laboral basadas únicamente en el tratamiento automatizado de tus datos.
 
 ## 9. Versión
-Versión 3.0. En vigor desde el 9 de diciembre de 2026 (la numeración se alinea con el resto de textos legales). Sustituye a la versión 1.0 de 4 de diciembre de 2026: concreta los proveedores (ubicación de Supabase, copias en Google Drive, correo de Hostinger y tipografías de Google Fonts) y pide no incluir datos médicos en las ausencias. Al activar tu cuenta confirmas que has recibido esta información; no es un consentimiento, porque los tratamientos se basan en el contrato y en la ley.
+Versión 3.0. En vigor desde el 9 de diciembre de 2026 (la numeración se alinea con el resto de textos legales). Sustituye a la versión 1.0 de 4 de diciembre de 2026: concreta los proveedores (ubicación de Supabase, copias en Google Drive y correo de Hostinger) y pide no incluir datos médicos en las ausencias. Al activar tu cuenta confirmas que has recibido esta información; no es un consentimiento, porque los tratamientos se basan en el contrato y en la ley.
