@@ -163,6 +163,8 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-padding-top: calc(var(--header-h) + 16px); /* WCAG 2.4.11: el foco no queda bajo la barra */
+  /* …ni bajo los botones flotantes de cookies y de Modira AI. */
+  scroll-padding-bottom: calc(var(--fab-bottom) + var(--fab) + 12px);
   hanging-punctuation: first;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -263,7 +265,10 @@ a:hover { color: var(--acc-h); }
   font-family: var(--font-disp);
   font-weight: 700;
   letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
+  /* Cifras proporcionales: con tabular-nums, Schibsted Grotesk da a la coma decimal el
+     ancho de una cifra y «24,90 €» se leía «24 , 90 €». Ningún precio se anima ni se
+     alinea en columna, así que no hacen falta cifras tabulares. */
+  font-variant-numeric: proportional-nums;
   line-height: 1;
 }
 .wordmark {

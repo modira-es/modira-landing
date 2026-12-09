@@ -43,6 +43,7 @@ import Stripe from "npm:stripe@18.5.0";
 import { PDFDocument, StandardFonts, rgb } from "npm:pdf-lib@1.17.1";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { assertCustomerInThisEnv, customerEnvMetadata, eventBelongsToThisEnv } from "../_shared/stripe_env.ts";
+import { endedOnFor, isoDate, lastServiceDay, planCareCancellation, scheduleToRelease } from "./logic.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -582,6 +583,9 @@ function calculateCutoff(currentPeriodEnd: string | Date): Date {
   return new Date(date.getTime() - 7 * 24 * 60 * 60 * 1000);
 }
 
+// Solo para el cambio de plan (091, sin cambios): si se pide con menos de 7 días
+// para la renovación, entra un periodo más tarde. La baja de Care ya no usa este
+// corte (condiciones 3.2): ver requestCancellation y ./logic.ts.
 function canCancelWithoutNextCharge(currentPeriodEnd: string | Date): boolean {
   return new Date().getTime() <= calculateCutoff(currentPeriodEnd).getTime();
 }
@@ -2409,10 +2413,6 @@ async function requestCancellation(req: Request, body: Record<string, unknown>) 
     throw new HttpError(409, "El contrato todavía no tiene una suscripción Stripe");
   }
 
-  if (!contract.current_period_end) {
-    throw new HttpError(409, "El contrato no tiene un periodo de facturación válido");
-  }
-
   if (contract.cancel_at_period_end) {
     return json({
       ok: true,
@@ -2421,104 +2421,178 @@ async function requestCancellation(req: Request, body: Record<string, unknown>) 
     });
   }
 
-  const allowedBeforeNextCharge = canCancelWithoutNextCharge(contract.current_period_end);
-
-  const subscription = await stripe.subscriptions.retrieve(contract.stripe_subscription_id);
-
-  // A pending plan change is represented by a Stripe Subscription Schedule.
-  // Cancellation takes precedence, so release that schedule before applying
-  // the cancellation to the underlying subscription.
-  if (subscription.schedule) {
-    const scheduleId = typeof subscription.schedule === "string"
-      ? subscription.schedule
-      : subscription.schedule.id;
-    const schedule = await stripe.subscriptionSchedules.retrieve(scheduleId);
-    if (schedule.status === "active" || schedule.status === "not_started") {
-      await stripe.subscriptionSchedules.release(scheduleId);
-    }
-  }
-
-  // Business rule agreed for Modira: 7 natural days before renewal.
-  // If the request arrives inside the cutoff window, the current period
-  // is already committed and Stripe must keep the subscription for one
-  // more billing cycle.
-  const effectiveAt = allowedBeforeNextCharge
-    ? contract.current_period_end
-    : null;
-
-  if (allowedBeforeNextCharge) {
-    const updated = await stripe.subscriptions.update(contract.stripe_subscription_id, {
-      cancel_at_period_end: true,
-    });
-
-    const { data, error } = await supabase
-      .from("maintenance_contracts")
-      .update({
-        cancel_at_period_end: true,
-        cancel_requested_at: new Date().toISOString(),
-        cancel_effective_at: contract.current_period_end,
-        pending_plan_id: null,
-        pending_change_effective_at: null,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", contract.id)
-      .eq("company_id", companyId)
-      .select("*")
-      .single();
-
-    if (error) throw error;
-
-    return json({
-      ok: true,
-      scheduled: true,
-      charged_next_period: false,
-      cancel_effective_at: effectiveAt,
-      stripe_subscription_status: updated.status,
-    });
-  }
-
-  // Too late for the current renewal: we intentionally do NOT call
-  // Stripe cancel_at_period_end yet. The next renewal is charged and
-  // the subscription will then end at the following period boundary.
-  // We store the request so Modira knows the customer's intent.
-  const nextPeriodEnd = new Date(contract.current_period_end);
-  nextPeriodEnd.setUTCMonth(nextPeriodEnd.getUTCMonth() + 1);
-
-  // Stripe supports custom future cancellation dates. We deliberately use
-  // the end of the NEXT billing period here: the current renewal is still
-  // collected, then the subscription ends after that paid period.
-  // The update is made without proration because the service is not being
-  // shortened; the requested cancellation date is the next period end.
-  await stripe.subscriptions.update(contract.stripe_subscription_id, {
-    cancel_at: Math.floor(nextPeriodEnd.getTime() / 1000),
-    proration_behavior: "none",
+  // Condiciones de Care 3.2: la baja se pide en cualquier momento, sin preaviso, y
+  // termina al final del periodo ya pagado. No se cobra ninguna renovación más.
+  // Las fechas salen de Stripe (no del contrato local, que puede ir por detrás de la
+  // renovación). Lógica pura y casos límite: ./logic.ts y ./logic.test.ts.
+  let subscription = await stripe.subscriptions.retrieve(contract.stripe_subscription_id, {
+    expand: ["latest_invoice", "schedule"],
   });
 
-  const { data, error } = await supabase
+  if (subscription.status === "canceled" || subscription.status === "incomplete_expired") {
+    throw new HttpError(409, "La suscripción ya está cancelada");
+  }
+
+  // Un cambio de plan pendiente vive en una Subscription Schedule: la baja manda, así
+  // que se libera antes de programarla (el plan del periodo en curso no cambia).
+  const scheduleObject = subscription.schedule as Stripe.SubscriptionSchedule | string | null;
+  const scheduleId = scheduleToRelease(
+    scheduleObject,
+    typeof scheduleObject === "string"
+      ? (await stripe.subscriptionSchedules.retrieve(scheduleObject)).status
+      : scheduleObject?.status,
+  );
+  if (scheduleId) {
+    await stripe.subscriptionSchedules.release(scheduleId);
+    subscription = await stripe.subscriptions.retrieve(contract.stripe_subscription_id, {
+      expand: ["latest_invoice"],
+    });
+  }
+
+  const item = subscription.items.data[0];
+  if (!item?.current_period_start || !item?.current_period_end) {
+    throw new HttpError(409, "El contrato no tiene un periodo de facturación válido");
+  }
+  const latest = subscription.latest_invoice && typeof subscription.latest_invoice !== "string"
+    ? subscription.latest_invoice
+    : null;
+  const nowUnix = Math.floor(Date.now() / 1000);
+  const plan = planCareCancellation({
+    now: nowUnix,
+    periodStart: Number(item?.current_period_start ?? NaN),
+    periodEnd: Number(item?.current_period_end ?? NaN),
+    latestInvoice: latest
+      ? {
+        id: latest.id as string,
+        status: latest.status ?? null,
+        billing_reason: latest.billing_reason ?? null,
+        created: latest.created,
+        amount_due: latest.amount_due,
+        amount_remaining: latest.amount_remaining,
+      }
+      : null,
+  });
+  const requestedAt = new Date().toISOString();
+
+  if (plan.kind === "end_now_discard_renewal") {
+    let discarded: "stop_draft" | "void_open" | null = null;
+    try {
+      if (plan.invoiceAction === "stop_draft") {
+        // Stripe no deja borrar un borrador creado por una suscripción ("cannot be
+        // deleted"): sin finalización automática y con la suscripción cancelada se queda
+        // en borrador, sin número ni cobro (comprobado en el sandbox con reloj de prueba).
+        const stopped = await stripe.invoices.update(plan.invoiceId, { auto_advance: false });
+        if (stopped.status === "draft") {
+          discarded = "stop_draft";
+        } else if (stopped.status === "open") {
+          // Stripe la finalizó entretanto: ya tiene número, se anula como una abierta.
+          await stripe.invoices.voidInvoice(plan.invoiceId);
+          discarded = "void_open";
+        }
+        // Si ya está pagada, discarded sigue en null: baja al final del periodo nuevo.
+      } else {
+        await stripe.invoices.voidInvoice(plan.invoiceId);
+        discarded = "void_open";
+      }
+    } catch (error) {
+      // La factura cambió entretanto (p. ej. Stripe la cobró): la renovación ya está
+      // pagada y la baja se aplica al final de ese periodo, por la vía normal.
+      console.warn("[maintenance-stripe] renewal invoice could not be discarded; scheduling at period end", error);
+    }
+
+    if (discarded) {
+      // El webhook (customer.subscription.deleted) toma la fecha de este metadato.
+      await stripe.subscriptions.update(contract.stripe_subscription_id, {
+        metadata: { modira_cancel_effective_at: plan.effectiveAt },
+      });
+      await stripe.subscriptions.cancel(contract.stripe_subscription_id, {
+        invoice_now: false,
+        prorate: false,
+      });
+
+      const { error } = await supabase
+        .from("maintenance_contracts")
+        .update({
+          estado: "cancelado",
+          fecha_fin: plan.effectiveAt,
+          cancel_at_period_end: false,
+          cancel_requested_at: requestedAt,
+          cancel_effective_at: plan.effectiveAt,
+          pending_plan_id: null,
+          pending_change_effective_at: null,
+          updated_at: requestedAt,
+        })
+        .eq("id", contract.id)
+        .eq("company_id", companyId);
+      if (error) throw error;
+
+      if (discarded === "void_open") {
+        // La factura anulada ya tenía número fiscal (serie M): Contabilidad emite la
+        // rectificativa por el flujo de siempre. El cliente no paga nada.
+        const { error: notifyError } = await supabase.rpc("notify_workers", {
+          p_worker_id: null,
+          p_fallback_permission: "invoices.create",
+          p_tipo: "invoice",
+          p_title: "Renovación de Modira Care anulada por una baja",
+          p_message:
+            "El cliente pidió la baja con la renovación ya facturada y sin pagar. La factura se ha anulado en Stripe y el servicio terminó al final del periodo pagado. Emite la factura rectificativa de esa renovación.",
+          p_metadata: {
+            maintenance_contract_id: contract.id,
+            company_id: companyId,
+            stripe_invoice_id: plan.invoiceId,
+          },
+        });
+        if (notifyError) console.error("[maintenance-stripe] notify accounting failed", notifyError);
+      }
+
+      return json({
+        ok: true,
+        scheduled: false,
+        ended_now: true,
+        charged_next_period: false,
+        renewal_discarded: discarded,
+        cancel_effective_at: plan.effectiveAt,
+        last_service_day: lastServiceDay(plan.effectiveAt),
+        stripe_subscription_status: "canceled",
+      });
+    }
+
+    subscription = await stripe.subscriptions.retrieve(contract.stripe_subscription_id);
+  }
+
+  const currentEnd = Number(subscription.items.data[0]?.current_period_end ?? NaN);
+  if (!Number.isFinite(currentEnd)) {
+    throw new HttpError(409, "El contrato no tiene un periodo de facturación válido");
+  }
+  const effectiveAt = isoDate(currentEnd);
+
+  const updated = await stripe.subscriptions.update(contract.stripe_subscription_id, {
+    cancel_at_period_end: true,
+  });
+
+  const { error } = await supabase
     .from("maintenance_contracts")
     .update({
       cancel_at_period_end: true,
-      cancel_requested_at: new Date().toISOString(),
-      cancel_effective_at: nextPeriodEnd.toISOString().slice(0, 10),
+      cancel_requested_at: requestedAt,
+      cancel_effective_at: effectiveAt,
       pending_plan_id: null,
       pending_change_effective_at: null,
-      updated_at: new Date().toISOString(),
+      updated_at: requestedAt,
     })
     .eq("id", contract.id)
-    .eq("company_id", companyId)
-    .select("*")
-    .single();
+    .eq("company_id", companyId);
 
   if (error) throw error;
 
-  // Stripe now owns the future cancellation date, so no client-side or
-  // cron-based cancellation is required for this case.
   return json({
     ok: true,
     scheduled: true,
-    charged_next_period: true,
-    cancel_effective_at: data.cancel_effective_at,
-    stripe_subscription_status: "active",
+    ended_now: false,
+    charged_next_period: false,
+    cancel_effective_at: effectiveAt,
+    last_service_day: lastServiceDay(effectiveAt),
+    stripe_subscription_status: updated.status,
   });
 }
 
@@ -4493,6 +4567,18 @@ async function handleSubscriptionUpdated(subscription: Stripe.Subscription) {
   const existing = await getContractBySubscription(subscription.id);
   if (!existing) return;
 
+  // Los eventos pueden llegar desordenados: un «updated» anterior a la baja no debe
+  // reactivar un contrato que ya terminó. Ante la duda manda el estado actual en Stripe.
+  if (
+    existing.estado === "cancelado" &&
+    subscription.status !== "canceled" &&
+    subscription.status !== "incomplete_expired"
+  ) {
+    const fresh = await stripe.subscriptions.retrieve(subscription.id);
+    if (fresh.status === "canceled" || fresh.status === "incomplete_expired") return;
+    subscription = fresh;
+  }
+
   const item = subscription.items.data[0];
   const priceId = typeof item?.price === "string" ? item.price : item?.price.id;
 
@@ -4575,9 +4661,7 @@ async function handleSubscriptionUpdated(subscription: Stripe.Subscription) {
     subscription.status === "canceled" ||
     subscription.status === "incomplete_expired"
   ) {
-    updates.fecha_fin = isoDateFromUnix(
-      subscription.ended_at ?? subscription.canceled_at ?? null,
-    );
+    updates.fecha_fin = endedOnFor(subscription);
   }
 
   const { error } = await supabase
@@ -4593,10 +4677,12 @@ async function handleSubscriptionDeleted(subscription: Stripe.Subscription) {
     .from("maintenance_contracts")
     .update({
       estado: "cancelado",
-      fecha_fin: isoDateFromUnix(subscription.ended_at ?? subscription.canceled_at ?? null),
+      // Una baja con la renovación descartada fija su fecha en el metadato
+      // modira_cancel_effective_at (fin del periodo pagado); si no, la de Stripe.
+      fecha_fin: endedOnFor(subscription),
       cancel_at_period_end: false,
       cancel_requested_at: await cancelRequestedAtFor(subscription),
-      cancel_effective_at: isoDateFromUnix(subscription.ended_at ?? subscription.canceled_at ?? null),
+      cancel_effective_at: endedOnFor(subscription),
       updated_at: new Date().toISOString(),
     })
     .eq("stripe_subscription_id", subscription.id);
