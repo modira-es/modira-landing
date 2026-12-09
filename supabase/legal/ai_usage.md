@@ -28,7 +28,7 @@ No necesitas una cuenta para usar Modira AI. No escribas datos sensibles, contra
 
 ## 5. Conservación
 Las conversaciones se guardan en los sistemas de MODIRA durante 90 días desde su creación y después se eliminan automáticamente.
-En tu navegador, el historial se guarda solo mientras la pestaña está abierta y un identificador técnico de sesión permanece para aplicar los límites de uso. Puedes borrar ambos con el botón «Nueva conversación».
+En tu navegador, el historial se guarda solo mientras la pestaña está abierta y un identificador técnico de sesión permanece para aplicar los límites de uso. El botón «Nueva conversación» borra el historial de la pestaña y crea un identificador nuevo. La conversación anterior se elimina de los sistemas de MODIRA a los 90 días, o antes si lo pides en info@modira.es.
 
 ## 6. Revisión por personas
 Personal autorizado de MODIRA, sujeto a confidencialidad, puede revisar las conversaciones para entender qué necesidades plantean los usuarios, detectar errores del asistente y mejorar sus servicios y contenidos. MODIRA no usa las conversaciones para entrenar modelos de IA. Puedes oponerte a esta revisión escribiendo a info@modira.es.
@@ -43,4 +43,5 @@ Algunas soluciones que MODIRA implanta para sus clientes usan IA (por ejemplo, p
 Este documento resume y completa la Información de privacidad, que es el texto que rige el tratamiento de tus datos. Puedes ejercer tus derechos o hacer preguntas sobre Modira AI escribiendo a info@modira.es.
 
 ## 10. Versión
-Versión 3.0. En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 2.0 de 4 de diciembre de 2026: explica la petición adicional con la que se extraen la empresa y el sector.
+Versión 3.1. En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 3.0 de 9 de diciembre de 2026: precisa qué hace el botón «Nueva conversación» (apartado 5).
+La versión 3.0, de 9 de diciembre de 2026, había sustituido a la 2.0 de 4 de diciembre de 2026 para explicar la petición adicional con la que se extraen la empresa y el sector.

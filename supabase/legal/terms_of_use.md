@@ -41,7 +41,7 @@ No puedes usar la plataforma para:
 - subir archivos con virus o código malicioso, o contenido que infrinja derechos de terceros;
 - subir datos personales de terceros sin base legal para hacerlo;
 - sobrecargar el servicio con peticiones automatizadas.
-Los archivos que subas se analizan con un antivirus. Los archivos sospechosos se retienen en cuarentena y se eliminan.
+Los archivos que subas se validan antes de publicarse (tipo real, tamaño y contenido activo) y, cuando el análisis antivirus está activo, se analizan. Los archivos rechazados se retienen en cuarentena y se eliminan.
 
 ## 7. Modira AI
 Modira AI es un asistente de inteligencia artificial con finalidad informativa. Se identifica siempre como IA, sus respuestas pueden contener errores y no constituyen una oferta, un presupuesto ni asesoramiento profesional. Revisa las respuestas antes de tomar decisiones. MODIRA aplica límites de uso y puede bloquear usos abusivos. Su funcionamiento se explica en el documento «Uso de inteligencia artificial».
@@ -84,4 +84,5 @@ La plataforma y la contratación se ofrecen en español. MODIRA archiva electró
 Estos términos se rigen por la legislación española. Al ser una relación entre empresas, las partes se someten, para cualquier controversia, a los juzgados y tribunales de Madrid capital, salvo que una norma imperativa establezca otro fuero. Antes de acudir a los tribunales, las partes intentarán resolver la discrepancia de forma amistosa escribiendo a info@modira.es.
 
 ## 17. Versión
-Versión 3.1. En vigor desde el 9 de diciembre de 2026 para las cuentas nuevas y desde el 24 de diciembre de 2026 para las cuentas creadas antes. Sustituye a la versión 3.0 de 9 de diciembre de 2026. Cambios: MODIRA no acepta la contratación de consumidores (apartado 3) y el Área de Cliente no da acceso a la plataforma de automatización (apartado 2).
+Versión 3.2. En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 3.1 de 9 de diciembre de 2026: precisa cómo se revisan los archivos subidos (apartado 6), sin cambiar derechos ni obligaciones.
+La versión 3.1 entró en vigor el 9 de diciembre de 2026 para las cuentas nuevas y el 24 de diciembre de 2026 para las cuentas creadas antes. Sustituyó a la versión 3.0 de 9 de diciembre de 2026. Cambios: MODIRA no acepta la contratación de consumidores (apartado 3) y el Área de Cliente no da acceso a la plataforma de automatización (apartado 2).

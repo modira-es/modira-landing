@@ -26,15 +26,15 @@ Cuando MODIRA trata datos personales por cuenta de una empresa cliente (por ejem
 | Navegación y seguridad del sitio web | Servir las páginas, evitar ataques y abusos | Interés legítimo en la seguridad (art. 6.1.f RGPD) | Registros técnicos del proveedor de alojamiento: plazo breve fijado por el proveedor |
 | Preferencias de cookies | Guardar y acreditar tu elección | Obligación legal (art. 6.1.c RGPD, art. 22.2 LSSI-CE) | 24 meses en tu navegador; el registro sin identificadores se conserva mientras sea necesario para acreditar el consentimiento |
 | Analítica web | Saber qué páginas ayudan más y medir campañas | Consentimiento (art. 6.1.a RGPD) | Google Analytics: como máximo 14 meses. Métricas propias: 13 meses |
-| Diagnóstico gratuito | Atender tu solicitud y preparar, en su caso, una propuesta | Medidas precontractuales a petición tuya (art. 6.1.b RGPD) | 12 meses desde la última actuación si no se contrata; si se contrata, pasa al expediente del cliente |
+| Diagnóstico gratuito | Atender tu solicitud y preparar, en su caso, una propuesta | Medidas precontractuales a petición tuya (art. 6.1.b RGPD) | 12 meses desde la última actuación, se contrate o no; si se contrata, los datos necesarios pasan al expediente del cliente |
 | Modira AI | Responder a tus preguntas y mejorar el servicio | Interés legítimo (art. 6.1.f RGPD) en atender consultas y mejorar los servicios | 90 días |
 | Cuenta del Área de Cliente | Darte acceso seguro y gestionar tu cuenta | Ejecución del contrato (art. 6.1.b RGPD) | Mientras la cuenta esté activa. Al cerrarla se suprime o se anonimiza (apartado 11) |
 | Proyectos, presupuestos y firma | Preparar, aceptar y ejecutar los proyectos contratados | Ejecución del contrato y medidas precontractuales (art. 6.1.b RGPD) | Durante la relación y 6 años después (art. 30 Código de Comercio) |
 | Mantenimiento Modira Care | Prestar el servicio, registrar horas e incidencias | Ejecución del contrato (art. 6.1.b RGPD) | Durante el contrato y 6 años después |
 | Facturación y pagos | Cobrar, emitir facturas y cumplir obligaciones fiscales | Contrato y obligación legal (art. 6.1.b y 6.1.c RGPD) | 6 años desde el cierre del ejercicio (art. 30 Código de Comercio; art. 66 Ley General Tributaria) |
 | Soporte | Resolver incidencias y consultas | Ejecución del contrato (art. 6.1.b RGPD) | Durante la relación. Al cerrar la cuenta se suprime el contenido de las solicitudes |
-| Evidencias de aceptación | Acreditar qué documento aceptaste, cuándo y desde dónde | Obligación legal (arts. 7.1 RGPD y 27-28 LSSI-CE) e interés legítimo en la defensa de reclamaciones | Durante la relación y 6 años después; después se eliminan de forma automática |
-| Seguridad y registros de actividad | Proteger cuentas, evitar fraudes y abusos, trazabilidad | Interés legítimo y obligación de seguridad (arts. 6.1.f y 32 RGPD) | Límites de uso: horas o días. Registros de actividad: 12 meses |
+| Evidencias de aceptación | Acreditar qué documento aceptaste, cuándo y desde dónde | Obligación legal (arts. 7.1 RGPD y 27-28 LSSI-CE) e interés legítimo en la defensa de reclamaciones | Mientras exista la cuenta y, después, hasta 6 años desde cada aceptación; las del diagnóstico, 6 años desde la solicitud. Después se eliminan de forma automática |
+| Seguridad y registros de actividad | Proteger cuentas, evitar fraudes y abusos, trazabilidad | Interés legítimo y obligación de seguridad (arts. 6.1.f y 32 RGPD) | Límites de uso: horas o días. Registros de actividad y de cambios de seguridad: 12 meses |
 | Gestión comercial (CRM) | Seguimiento de contactos profesionales interesados en los servicios | Interés legítimo en la relación comercial con empresas (art. 6.1.f RGPD) | 24 meses desde el último contacto si no se contrata |
 | Comunicaciones comerciales | No se envían. Si se envían, novedades sobre servicios | Consentimiento, o interés legítimo para clientes sobre servicios similares (art. 21.2 LSSI-CE) | Hasta que te des de baja o retires el consentimiento |
 | Ejercicio de derechos y cierre de cuenta | Atender tus solicitudes y acreditar cómo se atendieron | Obligación legal (art. 6.1.c RGPD) | 3 años desde la respuesta (plazo de prescripción de infracciones, art. 78 LOPDGDD) |
@@ -45,7 +45,7 @@ Cuando un plazo termina, los datos se eliminan o se anonimizan. Si deben conserv
 
 ### 4.1 Navegación y seguridad del sitio web
 Al visitar el sitio web, la infraestructura de alojamiento (Vercel) recibe datos técnicos de la conexión: dirección IP, navegador, sistema operativo, página solicitada, fecha y hora. Se usan para servir las páginas y proteger el sitio frente a ataques. MODIRA no los usa para identificarte.
-Las funciones del servidor que reciben formularios, métricas o consultas a Modira AI no guardan tu dirección IP: la transforman con una función criptográfica (hash con clave secreta) y usan el resultado solo para aplicar límites de uso. Ese identificador técnico es un dato seudonimizado, no anónimo.
+Las funciones del servidor que reciben métricas o consultas a Modira AI no guardan tu dirección IP: la transforman con una función criptográfica (hash con clave secreta) y usan el resultado solo para aplicar límites de uso. El registro de tu decisión sobre cookies y el formulario de diagnóstico limitan el uso con un resumen criptográfico de la IP, que se borra en horas; el diagnóstico guarda además la IP como evidencia de aceptación (apartado 4.10). Ese identificador técnico es un dato seudonimizado, no anónimo.
 
 ### 4.2 Preferencias de cookies
 Tu decisión sobre cookies se guarda en tu navegador durante 24 meses. Además, MODIRA registra cada decisión con tres datos: si aceptaste la analítica, la versión de la política y la fecha. Ese registro no contiene IP, correo, nombre ni identificadores de navegador. Más detalle en la Política de cookies.
@@ -53,12 +53,12 @@ Tu decisión sobre cookies se guarda en tu navegador durante 24 meses. Además, 
 ### 4.3 Analítica web
 Solo si aceptas las cookies analíticas:
 - Google Analytics 4 mide visitas y uso del sitio web con cookies propias de Google (_ga). MODIRA no activa funciones publicitarias, de remarketing ni de señales de Google; las señales de publicidad del modo de consentimiento quedan siempre denegadas. Los datos de usuario y eventos se conservan en Google Analytics como máximo 14 meses.
-- Las métricas propias de MODIRA registran páginas vistas, la página de origen, los parámetros de campaña (UTM) y eventos de uso (por ejemplo, abrir el formulario de diagnóstico). Se asocian a un identificador aleatorio guardado en tu navegador (modira_anon_id) y a un identificador de sesión. Es un dato seudonimizado: no contiene tu nombre ni tu correo, pero distingue a tu navegador de otros. Los eventos se eliminan a los 13 meses.
-Si después solicitas el diagnóstico, MODIRA puede relacionar tu navegación previa, solo si la aceptaste, con tu solicitud para saber por qué canal llegaste. Si rechazas o retiras el consentimiento, se borran del navegador las cookies de Google Analytics y el identificador propio, y dejan de enviarse métricas.
+- Las métricas propias de MODIRA registran solo algunos eventos de uso (por ejemplo, empezar el formulario de diagnóstico, iniciar el chat o pulsar un enlace de contacto), con la página en que ocurren, la página de origen y los parámetros de campaña (UTM). No registran cada página vista. Se asocian a un identificador aleatorio guardado en tu navegador (modira_anon_id) y a un identificador de sesión. Es un dato seudonimizado: no contiene tu nombre ni tu correo, pero distingue a tu navegador de otros. Los eventos se eliminan a los 13 meses.
+MODIRA no relaciona tu navegación con tu solicitud de diagnóstico. Si rechazas o retiras el consentimiento, se borran del navegador las cookies de Google Analytics y el identificador propio, y dejan de enviarse métricas.
 Puedes consultar el detalle de cada cookie y su duración en la Política de cookies.
 
 ### 4.4 Diagnóstico gratuito
-Cuando lo solicitas tratamos tu nombre, correo electrónico, empresa, tamaño de la plantilla y la descripción del proceso que quieres mejorar. También registramos que leíste esta información y que aceptaste las Condiciones del diagnóstico gratuito: la versión y huella de cada documento, la fecha, la dirección IP y el navegador.
+Cuando lo solicitas tratamos tu nombre, correo electrónico, empresa, tamaño de la plantilla y la descripción del proceso que quieres mejorar. El sector es opcional y no se guarda con la solicitud: si aceptaste la analítica, solo se usa como dato de medición. También registramos que leíste esta información y que aceptaste las Condiciones del diagnóstico gratuito: la versión y huella de cada documento, la fecha, la dirección IP y el navegador.
 Los usamos para estudiar tu caso, contactarte y, si procede, preparar una propuesta. Una persona de MODIRA revisa cada solicitud. Solicitar el diagnóstico no te suscribe a comunicaciones comerciales.
 Los campos marcados como obligatorios son necesarios para atender la solicitud: sin ellos no podemos hacer el diagnóstico.
 
@@ -71,10 +71,11 @@ Modira AI se identifica siempre como inteligencia artificial y no toma decisione
 ### 4.6 Cuenta del Área de Cliente
 Para registrarte tratamos tu nombre, correo electrónico, teléfono (opcional), empresa, la confirmación de que eres mayor de edad y la contraseña. La contraseña la gestiona el servicio de autenticación (Supabase Auth) de forma cifrada: MODIRA no la conoce ni la guarda en sus tablas.
 También tratamos la fecha de alta, el estado de la cuenta, las sesiones activas y los datos fiscales de tu empresa necesarios para presupuestar y facturar (razón social, NIF, domicilio fiscal y régimen de IVA). La verificación anti-bots del registro e inicio de sesión usa Cloudflare Turnstile.
+Las notificaciones del Área de Cliente se eliminan a los 90 días.
 Si actúas en nombre de una empresa, otras personas autorizadas de esa misma empresa pueden ver la información compartida de la empresa (proyectos, presupuestos, facturas y documentos) según su función.
 
 ### 4.7 Proyectos, presupuestos y firma
-Para preparar y ejecutar proyectos tratamos la información que compartes sobre tus procesos, los documentos que subes, el alcance aprobado, los presupuestos, los mensajes y el estado de las tareas. MODIRA analiza los archivos subidos con un antivirus antes de ponerlos a disposición.
+Para preparar y ejecutar proyectos tratamos la información que compartes sobre tus procesos, los documentos que subes, el alcance aprobado, los presupuestos, los mensajes y el estado de las tareas. MODIRA valida cada archivo subido (tipo real, tamaño y contenido activo en los PDF) y, cuando el análisis antivirus está activo, lo analiza antes de ponerlo a disposición. Los archivos rechazados se eliminan.
 Cuando aceptas un presupuesto, registramos la lectura del documento oficial, tu firma manuscrita digital (la imagen de la firma que dibujas), el PDF firmado y sus huellas SHA-256, la fecha, la dirección IP y el navegador. Así queda constancia de qué versión exacta aceptaste.
 
 ### 4.8 Mantenimiento Modira Care
@@ -88,10 +89,10 @@ Tratamos los datos de facturación de tu empresa, importes, impuestos, estado de
 Cada vez que aceptas o declaras haber leído un documento legal (registro, diagnóstico, presupuesto, mantenimiento) guardamos: usuario y empresa, documento, versión y huella SHA-256, tipo de acción, fecha y hora, dirección IP y navegador. Esto permite acreditar la contratación electrónica y tu consentimiento.
 
 ### 4.11 Seguridad y registros de actividad
-Registramos acciones relevantes en la plataforma (por ejemplo, inicio de sesión, cambios de datos, descargas de documentos) con el usuario, la empresa, la acción, el recurso afectado y la fecha. Se usan para seguridad, trazabilidad e investigación de incidencias y se eliminan a los 12 meses, salvo que deban conservarse por un incidente o reclamación concretos.
+Registramos acciones relevantes en la plataforma (por ejemplo, inicio de sesión, cambios de datos, descargas de documentos) con el usuario, la empresa, la acción, el recurso afectado y la fecha. Se usan para seguridad, trazabilidad e investigación de incidencias y se eliminan a los 12 meses, salvo que deban conservarse por un incidente o reclamación concretos. El registro de cambios de seguridad (cambios de rol, estado o empresa de una cuenta y de permisos) sigue la misma regla.
 
 ### 4.12 Gestión comercial (CRM)
-Si contactas con MODIRA o solicitas el diagnóstico, podemos crear una ficha de contacto profesional con tu nombre, correo, teléfono, empresa, el origen del contacto, el estado de la relación y notas de seguimiento. Se usa para gestionar la relación comercial con tu empresa. La ficha se elimina a los 24 meses del último contacto si no llegas a contratar. Puedes oponerte en cualquier momento.
+Si contactas con MODIRA, solicitas el diagnóstico o te registras en el Área de Cliente, se crea una ficha de contacto profesional con tu nombre, correo, teléfono, empresa, el origen del contacto, el estado de la relación y notas de seguimiento. Se usa para gestionar la relación comercial con tu empresa. La ficha se elimina a los 24 meses del último contacto si no llegas a contratar. Puedes oponerte en cualquier momento.
 
 ### 4.13 Comunicaciones comerciales
 MODIRA no envía boletines ni campañas comerciales por correo. Si empieza a hacerlo, solo los enviará si lo has consentido o si ya eres cliente y se refieren a servicios similares a los contratados. Cada comunicación incluye una forma sencilla y gratuita de darte de baja. Las comunicaciones necesarias para el servicio (seguridad de la cuenta, avisos de facturación, cambios en las condiciones) no son comerciales y no requieren consentimiento.
@@ -124,7 +125,7 @@ MODIRA no vende datos personales. Los comparte solo con:
 | Google Ireland Ltd. / Google LLC | Google Analytics (solo con consentimiento) y almacenamiento de copias de seguridad (Google Drive) | UE y EE. UU.: DPF y CCT |
 | Cloudflare, Inc. | Verificación anti-bots (Turnstile) | EE. UU.: DPF y CCT |
 | Hostinger International Ltd. | Dominio, DNS y correo electrónico de MODIRA | Unión Europea (Chipre) |
-| Cloudmersive (opcional) | Análisis antivirus de archivos subidos, solo si se activa el servicio externo; si no, se analizan en la infraestructura de MODIRA | EE. UU.: CCT |
+| Cloudmersive (opcional) | Análisis antivirus de archivos subidos, solo si se activa el servicio externo; si no, los archivos pasan una validación en la infraestructura de MODIRA | EE. UU.: CCT |
 Las cuentas en servicios de terceros que usan las automatizaciones de cada cliente (por ejemplo, WhatsApp Business, su correo o una API de inteligencia artificial) son del cliente, están a su nombre y se rigen por sus contratos con esos proveedores: no son proveedores de MODIRA.
 Puedes pedir copia de las garantías de transferencia escribiendo a info@modira.es.
 
@@ -150,7 +151,7 @@ Puedes solicitar el cierre de tu cuenta desde el Área de Cliente o escribiendo 
 Si tu cuenta no tiene facturas emitidas, se elimina por completo junto con sus datos.
 Si tiene facturas emitidas, la ley obliga a conservarlas y la cuenta se suprime por anonimización:
 - se borran tus conversaciones con Modira AI, tus notificaciones, tus solicitudes de diagnóstico y tu ficha de contacto comercial;
-- tu nombre, correo y teléfono se sustituyen por valores anónimos en tu cuenta y en la ficha de cliente;
+- tu nombre, correo y teléfono se sustituyen por valores anónimos en tu cuenta y en la ficha de cliente, y se retiran del registro de cambios de seguridad;
 - se borra el contenido de tus solicitudes de soporte y los registros de actividad dejan de estar vinculados a ti;
 - se revocan tus sesiones, tu contraseña y tu verificación en dos pasos, y el acceso queda bloqueado de forma permanente.
 Se conservan bloqueadas, sin uso ordinario, las facturas con los datos fiscales que figuran en ellas y las evidencias de aceptación y firma de los contratos, hasta que terminen los plazos del apartado 3. MODIRA guarda constancia de la supresión sin conservar tus datos identificativos.
@@ -162,7 +163,7 @@ MODIRA aplica medidas técnicas y organizativas adecuadas al riesgo (artículo 3
 - separación estricta de los datos de cada empresa mediante políticas de seguridad en la base de datos;
 - control de acceso por funciones para el personal de MODIRA y obligación de confidencialidad;
 - cifrado de las comunicaciones (HTTPS) y almacenamiento privado de documentos con enlaces temporales;
-- análisis antivirus de archivos y cuarentena de archivos sospechosos;
+- validación de archivos y, cuando está activo, análisis antivirus, con cuarentena de archivos sospechosos;
 - límites de uso frente a abusos y registros de seguridad;
 - copias de seguridad cifradas.
 Si se produce una violación de seguridad que afecte a tus datos, MODIRA la notificará a la AEPD en 72 horas cuando sea probable un riesgo para tus derechos y te la comunicará sin demora si el riesgo es alto (artículos 33 y 34 RGPD).
@@ -174,6 +175,12 @@ Los servicios de MODIRA se dirigen a empresas y profesionales. Para crear una cu
 MODIRA actualizará esta información cuando cambien los tratamientos, los proveedores o la normativa. La versión vigente está siempre publicada en esta página con su número de versión, fecha de entrada en vigor y huella SHA-256, y las anteriores se conservan. Si el cambio es relevante, te avisaremos por correo o en el Área de Cliente. Si un nuevo tratamiento necesita tu consentimiento, te lo pediremos antes de empezarlo; mientras no lo des, no se aplica.
 
 ## 15. Versión
-Versión 3.1. En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 3.0 de 9 de diciembre de 2026. Cambios principales:
+Versión 3.2. En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 3.1 de 9 de diciembre de 2026. Ajusta el texto a lo que hacen los sistemas, sin tratamientos nuevos:
+- métricas propias: solo eventos de uso, no páginas vistas, y MODIRA no relaciona la navegación con el diagnóstico (apartado 4.3);
+- cómo se limitan los abusos con la IP en cada formulario (apartado 4.1) y que el sector del diagnóstico no se guarda (apartado 4.4);
+- la ficha de contacto profesional también se crea al registrarse en el Área de Cliente (apartado 4.12);
+- plazos: diagnóstico, evidencias de aceptación, registro de cambios de seguridad y notificaciones (apartados 3, 4.6 y 4.11); al suprimir la cuenta, sus datos se retiran también del registro de cambios de seguridad (apartado 11);
+- validación de archivos y antivirus cuando está activo (apartados 4.7, 8 y 12).
+La versión 3.1, de 9 de diciembre de 2026, había sustituido a la 3.0 con estos cambios:
 - las automatizaciones de los clientes se ejecutan en servidores de MODIRA alojados por Hetzner Online GmbH en la Unión Europea (apartado 8);
 - aclara que las cuentas en servicios de terceros que usan las automatizaciones son de cada cliente (apartado 8).

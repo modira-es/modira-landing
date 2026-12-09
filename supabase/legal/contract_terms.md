@@ -118,7 +118,8 @@ Los precios incluyen el IVA al tipo general. Si a la empresa le corresponde otro
 La modalidad de cada proyecto figura en el presupuesto aceptado y en el Área de Cliente.
 
 ### 14.3 Una cuota por empresa
-Cada empresa paga una sola cuota de hosting, la de la modalidad más alta entre sus proyectos en servicio. Los proyectos cubiertos por un mantenimiento Modira Care activo no suman a esa cuota, porque el plan incluye el hosting en los términos de sus condiciones.
+Cada empresa paga una sola cuota de hosting, la de la modalidad más alta entre sus proyectos en servicio. Los proyectos cubiertos por un mantenimiento Modira Care activo no suman a esa cuota, porque el plan incluye el hosting en los términos de sus condiciones. Si la modalidad de un proyecto cubierto supera la que incluye su plan de Care, MODIRA no cobra suplemento sin acuerdo previo y propone al cliente el plan adecuado.
+La cuota se recalcula cuando un proyecto entra en servicio, cambia de modalidad o se da de baja, y cuando empieza o termina un mantenimiento Modira Care: el cambio de importe se aplica en la siguiente renovación, sin prorrateo (apartados 14.5 y 14.8). Si la empresa no tenía cuota de hosting, la cuota empieza con el alta del apartado 14.4.
 
 ### 14.4 Inicio, renovación y cobro
 - El hosting empieza con la puesta en servicio del proyecto, que MODIRA registra después de que el cliente acepte la entrega (apartado 12). La cuota se cobra por meses, por adelantado, desde el día en que MODIRA la da de alta, que nunca es anterior a la puesta en servicio. MODIRA no cobra el tiempo anterior al alta.
@@ -127,7 +128,7 @@ Cada empresa paga una sola cuota de hosting, la de la modalidad más alta entre 
 - MODIRA emite una factura por cada cuota, en las series H y HR.
 
 ### 14.5 Cambios de modalidad
-- MODIRA puede cambiar la modalidad de un proyecto cuando cambian las automatizaciones alojadas o su uso, y lo comunica al cliente en el Área de Cliente, con la nueva cuota y la fecha en que se aplica. El cliente puede pedir un cambio desde el soporte.
+- La modalidad de cada proyecto la fija el presupuesto aceptado o, si el presupuesto no la fija, MODIRA una sola vez antes de la entrega. Después solo puede cambiarla la Dirección de MODIRA, con un motivo que queda registrado y como máximo 2 cambios por proyecto y día, cuando cambian las automatizaciones alojadas o su uso. MODIRA comunica cada cambio al cliente en el Área de Cliente, con la nueva cuota y la fecha en que se aplica. El cliente puede pedir un cambio desde el soporte.
 - Un cambio de modalidad, al alza o a la baja, se aplica en la siguiente renovación, sin prorrateo. Las facturas ya emitidas no cambian.
 - MODIRA puede actualizar los precios de las modalidades avisando con al menos 30 días naturales de antelación a la renovación en la que se aplican. Si el cliente no está de acuerdo, puede pedir la baja antes de esa renovación.
 
@@ -194,10 +195,13 @@ Cada presupuesto aceptado queda vinculado a la versión de estas condiciones vig
 El contrato se rige por la legislación española. Las partes se someten a los juzgados y tribunales de Madrid capital, salvo que una norma imperativa establezca otro fuero. Antes, intentarán resolver la discrepancia de forma amistosa durante 30 días.
 
 ## 27. Versión
-Versión 3.1. En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 3.0 de 9 de diciembre de 2026. Cambios principales:
+Versión 3.2. En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 3.1 de 9 de diciembre de 2026. Precisa, sin cambiar precios ni derechos, cómo funciona ya el hosting:
+- quién fija y quién puede cambiar la modalidad de un proyecto y con qué límite (apartado 14.5);
+- cuándo se recalcula la cuota única de la empresa y que el nuevo importe se aplica en la siguiente renovación, sin prorrateo; qué pasa si la modalidad de un proyecto supera el hosting incluido en su plan de Care (apartado 14.3).
+Los presupuestos aceptados con versiones anteriores siguen rigiéndose por ellas; el hosting de esos proyectos se rige por esta versión a partir del 8 de enero de 2027, 30 días después de su publicación, como ya se comunicó con la versión 3.1.
+La versión 3.1, de 9 de diciembre de 2026, había sustituido a la 3.0 con estos cambios:
 - describe el hosting como servicio de ejecución, supervisión y mantenimiento técnico de las automatizaciones en servidores de MODIRA en la Unión Europea, sin acceso del cliente a la plataforma de automatización (apartados 1, 14.1 y 16);
 - explica la modalidad «Sin hosting»: instalación en la infraestructura del cliente, que MODIRA no ejecuta ni supervisa (apartados 9, 12, 13 y 14.1);
 - fija el criterio de cada modalidad: la automatización más exigente del proyecto (apartado 14.2);
 - las cuentas en servicios de terceros son del cliente, están a su nombre y las paga él; MODIRA no revende consumos (apartados 4, 9 y 16);
 - precisa el carácter B2B (apartado 1) y que, si se cancela antes de empezar, se devuelve íntegro el pago inicial (apartado 20).
-Los presupuestos aceptados con versiones anteriores siguen rigiéndose por ellas; el hosting de esos proyectos se rige por esta versión a partir del 8 de enero de 2027, 30 días después de su publicación.
