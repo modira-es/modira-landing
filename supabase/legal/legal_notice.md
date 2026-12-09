@@ -17,7 +17,7 @@ En este documento, «MODIRA» se refiere al titular identificado en este apartad
 Este aviso legal regula el acceso y la navegación por el sitio web www.modira.es (el «sitio web»). El sitio web informa sobre los servicios de MODIRA, permite solicitar un diagnóstico gratuito, conversar con el asistente de inteligencia artificial Modira AI y acceder al Área de Cliente.
 La contratación de servicios, el uso del Área de Cliente y el tratamiento de datos personales se rigen además por los documentos específicos publicados en el apartado «Legal» del sitio web:
 - Términos de uso del sitio web y del Área de Cliente.
-- Condiciones generales de contratación de proyectos.
+- Condiciones generales de contratación de proyectos y hosting.
 - Condiciones generales del servicio de mantenimiento Modira Care y condiciones particulares de sus planes.
 - Condiciones del diagnóstico gratuito.
 - Información de privacidad, política de cookies y uso de inteligencia artificial.
@@ -37,12 +37,12 @@ MODIRA aplica medidas técnicas de protección (límites de uso, verificación a
 
 ## 5. Información publicada y precios
 La información del sitio web sobre servicios, casos de uso, plazos y ejemplos es orientativa. Los ejemplos de automatizaciones y datos de demostración se identifican como tales y no describen resultados de clientes concretos.
-Los precios de los planes de mantenimiento Modira Care se publican con el IVA incluido. Los proyectos de implantación se presupuestan de forma individual después del diagnóstico. El precio, el alcance y las condiciones vinculantes son los que figuran en el presupuesto o en el proceso de contratación que el cliente acepta.
+Los precios de los planes de mantenimiento Modira Care y de las modalidades de hosting se publican con el IVA incluido. Los proyectos de implantación se presupuestan de forma individual después del diagnóstico. El precio, el alcance y las condiciones vinculantes son los que figuran en el presupuesto o en el proceso de contratación que el cliente acepta.
 
 ## 6. Propiedad intelectual e industrial
 Los textos, diseños, logotipos, la marca MODIRA, las imágenes, el código del sitio web y el resto de contenidos propios son titularidad de MODIRA o se usan con licencia. Se permite su visualización y la impresión o descarga puntual para uso personal o interno de la empresa. Queda prohibida su reproducción, distribución, comunicación pública o transformación con fines comerciales sin autorización escrita.
 Las marcas y nombres de terceros que aparecen en el sitio web (por ejemplo, herramientas con las que MODIRA trabaja) pertenecen a sus titulares y se citan solo con fines descriptivos. Su mención no implica relación comercial ni patrocinio.
-Los derechos sobre los trabajos desarrollados para cada cliente se regulan en las Condiciones generales de contratación de proyectos.
+Los derechos sobre los trabajos desarrollados para cada cliente se regulan en las Condiciones generales de contratación de proyectos y hosting.
 
 ## 7. Enlaces
 El sitio web puede contener enlaces a sitios de terceros (por ejemplo, redes sociales). MODIRA no controla esos sitios y no responde de sus contenidos, de su disponibilidad ni de sus políticas de privacidad. Si MODIRA tiene conocimiento efectivo de que un enlace remite a contenido ilícito, lo retirará con diligencia, conforme al artículo 17 de la LSSI-CE.
@@ -73,4 +73,4 @@ Este aviso legal se rige por la legislación española. Para cualquier controver
 Los consumidores residentes en la Unión Europea pueden usar también los mecanismos de resolución extrajudicial de conflictos en materia de consumo disponibles en su Estado.
 
 ## 14. Versión
-Versión 2.0. En vigor desde el 4 de diciembre de 2026. Sustituye al aviso legal versión 1.0 de 14 de septiembre de 2026.
+Versión 3.0. En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 2.0 de 4 de diciembre de 2026: añade el hosting a los precios publicados y actualiza el nombre de las Condiciones generales de contratación de proyectos y hosting.

@@ -1,6 +1,6 @@
 # Documentos legales de MODIRA
 
-La fuente de verdad es la tabla `public.legal_documents` de Supabase. Estos `.md` son la copia de trabajo de las versiones vigentes, publicadas por las migraciones `227_legal_documents_v2_and_runtime_publication.sql` (2.0) y `234_legal_corpus_final_versions.sql` (privacidad, términos, contratación y mantenimiento 2.1; DPA 1.1; privacidad del personal 1.0).
+La fuente de verdad es la tabla `public.legal_documents` de Supabase. Estos `.md` son la copia de trabajo de las versiones vigentes, publicadas por la migración `251_legal_corpus_v3.sql` (versión 3.0 de los once documentos). Las anteriores (2.0, 2.1, DPA 1.1 y privacidad del personal 1.0, de las migraciones 227 y 234) quedan cerradas en la tabla como evidencia.
 
 Desde la migración 230, `publish_legal_document_version` rechaza textos vacíos, demasiado cortos o con marcas de prueba o de plantilla, y `legal_acceptances` solo admite la versión vigente con su hash exacto.
 
@@ -14,7 +14,7 @@ Desde la migración 230, `publish_legal_document_version` rechaza textos vacíos
 | privacy_information | /legal/privacidad |
 | cookie_policy | /legal/cookies |
 | terms_of_use | /legal/terminos |
-| contract_terms | /legal/condiciones-contratacion |
+| contract_terms | /legal/condiciones-contratacion (proyectos y hosting) |
 | maintenance_contract_terms | /legal/mantenimiento |
 | maintenance_specific_conditions | /legal/mantenimiento-planes |
 | data_processing_agreement | /legal/encargo-tratamiento |
@@ -45,5 +45,6 @@ Formato: `## ` sección, `### ` subsección, `- ` lista y `| a | b |` tabla (la 
 
 ## Ojo al cambiar
 - **Cookies:** si cambian las finalidades, sube también `COOKIE_POLICY_VERSION` (`src/lib/config.ts`) y `v_policy_version` de `record_cookie_consent`, para volver a preguntar.
+- **Cuentas y contratos existentes:** el portal y el CRM no vuelven a pedir la aceptación a cuentas activas. Cada texto dice desde cuándo se aplica a quien aceptó la versión anterior, y hay que avisarles por correo.
 - **Contratos en vigor:** cada aceptación queda ligada a la versión que se aceptó. Para aplicar cambios a contratos vigentes, las condiciones exigen un preaviso (30 días en mantenimiento, 15 días en términos de uso y en subencargados del DPA).
 - **Revisión legal:** antes de usar los textos con clientes reales, deben revisarlos un abogado colegiado.

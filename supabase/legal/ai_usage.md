@@ -16,7 +16,7 @@ Es un sistema de riesgo limitado: no entra en ninguna de las categorías de alto
 
 ## 3. Cómo funciona
 Tus mensajes y el historial necesario de la conversación se envían al modelo de lenguaje de OpenAI, que genera la respuesta a partir de las instrucciones de MODIRA sobre sus servicios. MODIRA solicita a OpenAI que no almacene las respuestas generadas y OpenAI no usa los datos enviados por su API para entrenar sus modelos. OpenAI puede conservarlos un plazo limitado, normalmente hasta 30 días, para vigilar abusos, según sus condiciones.
-MODIRA no incluye en esas peticiones tu nombre, tu correo ni identificadores internos. Si escribes datos personales dentro de un mensaje, sí forman parte de lo enviado.
+Para entender mejor la consulta, MODIRA puede hacer una segunda petición al mismo modelo que solo extrae el nombre de la empresa y el sector si los has mencionado. MODIRA no incluye en esas peticiones tu nombre, tu correo ni identificadores internos. Si escribes datos personales dentro de un mensaje, sí forman parte de lo enviado.
 
 ## 4. Qué datos se tratan
 - El contenido de tus mensajes y de las respuestas.
@@ -43,4 +43,4 @@ Algunas soluciones que MODIRA implanta para sus clientes usan IA (por ejemplo, p
 Este documento resume y completa la Información de privacidad, que es el texto que rige el tratamiento de tus datos. Puedes ejercer tus derechos o hacer preguntas sobre Modira AI escribiendo a info@modira.es.
 
 ## 10. Versión
-Versión 2.0. En vigor desde el 4 de diciembre de 2026. Sustituye a la página informativa anterior sobre Modira AI.
+Versión 3.0. En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 2.0 de 4 de diciembre de 2026: explica la petición adicional con la que se extraen la empresa y el sector.

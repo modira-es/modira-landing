@@ -6,7 +6,7 @@ Estos términos regulan el uso de www.modira.es y del Área de Cliente de MODIRA
 ## 2. Qué regulan y qué documentos los completan
 Estos términos regulan el acceso, el registro y el uso de la plataforma: el Área de Cliente, sus funciones (proyectos, presupuestos, documentos, facturación, soporte y mantenimiento) y el asistente Modira AI.
 La contratación de servicios se rige por documentos específicos que se aceptan en el momento de contratar:
-- Condiciones generales de contratación de proyectos, al aceptar un presupuesto.
+- Condiciones generales de contratación de proyectos y hosting, al aceptar un presupuesto (incluido el hosting de las automatizaciones, si el presupuesto lo prevé).
 - Condiciones generales del servicio de mantenimiento Modira Care y condiciones particulares del plan, al contratar mantenimiento.
 - Acuerdo de encargo del tratamiento de datos, que forma parte de ambos contratos.
 - Condiciones del diagnóstico gratuito, al solicitarlo.
@@ -46,7 +46,7 @@ Los archivos que subas se analizan con un antivirus. Los archivos sospechosos se
 Modira AI es un asistente de inteligencia artificial con finalidad informativa. Se identifica siempre como IA, sus respuestas pueden contener errores y no constituyen una oferta, un presupuesto ni asesoramiento profesional. Revisa las respuestas antes de tomar decisiones. MODIRA aplica límites de uso y puede bloquear usos abusivos. Su funcionamiento se explica en el documento «Uso de inteligencia artificial».
 
 ## 8. Disponibilidad
-MODIRA procura que la plataforma esté disponible de forma continuada, pero no garantiza un funcionamiento ininterrumpido. Puede haber interrupciones por mantenimiento, actualizaciones, fallos de proveedores o causas ajenas a su control razonable. Cuando sea posible, MODIRA avisará de las interrupciones programadas. Los compromisos de servicio de los contratos de mantenimiento se rigen por sus condiciones particulares.
+MODIRA procura que la plataforma esté disponible de forma continuada, pero no garantiza un funcionamiento ininterrumpido. Puede haber interrupciones por mantenimiento, actualizaciones, fallos de proveedores o causas ajenas a su control razonable. Cuando sea posible, MODIRA avisará de las interrupciones programadas. La disponibilidad del hosting de automatizaciones se rige por las Condiciones generales de contratación de proyectos y hosting, y los compromisos de servicio del mantenimiento, por sus condiciones particulares.
 
 ## 9. Suspensión y cierre de la cuenta
 MODIRA puede suspender una cuenta, de forma proporcionada y, salvo urgencia, previo aviso, cuando haya:
@@ -58,7 +58,7 @@ Puedes cerrar tu cuenta desde el Área de Cliente o escribiendo a info@modira.es
 
 ## 10. Propiedad intelectual de la plataforma
 La plataforma, su código, diseño, textos y la marca MODIRA son de MODIRA o se usan con licencia. Te concedemos un derecho de uso personal, no exclusivo e intransferible, limitado a la duración de tu cuenta y a los fines previstos. No puedes copiarla, modificarla, descompilarla ni explotarla comercialmente.
-La titularidad de los trabajos desarrollados para tu empresa se regula en las Condiciones generales de contratación de proyectos.
+La titularidad de los trabajos desarrollados para tu empresa se regula en las Condiciones generales de contratación de proyectos y hosting.
 
 ## 11. Tus contenidos
 Conservas todos los derechos sobre la información y los archivos que subes. Autorizas a MODIRA a usarlos solo en la medida necesaria para prestarte los servicios. Garantizas que tienes derecho a compartirlos y que hacerlo no infringe derechos de terceros.
@@ -74,7 +74,7 @@ En la relación entre empresas, la responsabilidad total de MODIRA derivada del 
 Las comunicaciones del servicio (avisos de seguridad, de facturación, de cambios en las condiciones o del estado de tus proyectos) se envían al correo de tu cuenta y como notificaciones en el Área de Cliente. Debes mantener actualizado tu correo.
 
 ## 14. Cambios en estos términos
-MODIRA puede modificar estos términos por cambios legales, técnicos o de sus servicios. La versión vigente se publica con su número de versión, fecha y huella SHA-256. Si el cambio es relevante, te avisaremos con al menos 15 días de antelación y, cuando corresponda, te pediremos una nueva aceptación antes de seguir usando las funciones afectadas. Los cambios no alteran los contratos ya aceptados, que se rigen por la versión que aceptaste.
+MODIRA puede modificar estos términos por cambios legales, técnicos o de sus servicios. La versión vigente se publica con su número de versión, fecha y huella SHA-256, y las anteriores se conservan. Si el cambio es relevante, te avisaremos por correo o en el Área de Cliente con al menos 15 días de antelación: para tu cuenta, la versión nueva se aplica cuando termina ese plazo. Si no estás de acuerdo, puedes cerrar tu cuenta antes. Los cambios no alteran los contratos ya aceptados, que se rigen por la versión que aceptaste.
 
 ## 15. Idioma y archivo
 La plataforma y la contratación se ofrecen en español. MODIRA archiva electrónicamente las versiones de estos términos y las evidencias de aceptación, y las pone a tu disposición desde el Área de Cliente o a petición en info@modira.es.
@@ -83,4 +83,4 @@ La plataforma y la contratación se ofrecen en español. MODIRA archiva electró
 Estos términos se rigen por la legislación española. Al ser una relación entre empresas, las partes se someten, para cualquier controversia, a los juzgados y tribunales de Madrid capital, salvo que una norma imperativa establezca otro fuero. Antes de acudir a los tribunales, las partes intentarán resolver la discrepancia de forma amistosa escribiendo a info@modira.es.
 
 ## 17. Versión
-Versión 2.1. En vigor desde el 4 de diciembre de 2026. Sustituye a la versión 2.0 de la misma fecha (que a su vez sustituyó a los «Términos y Condiciones de MODIRA» versión 1.0 de 14 de septiembre de 2026): precisa cómo se cierra una cuenta con facturas emitidas.
+Versión 3.0. En vigor desde el 9 de diciembre de 2026 para las cuentas nuevas y desde el 24 de diciembre de 2026 para las cuentas creadas antes. Sustituye a la versión 2.1 de 4 de diciembre de 2026. Cambios: menciona el hosting de automatizaciones entre los servicios contratables y su régimen de disponibilidad, y explica cómo se avisan y aplican los cambios de estos términos.

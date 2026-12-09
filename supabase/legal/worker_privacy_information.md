@@ -17,7 +17,7 @@ Esta información se dirige a las personas que trabajan para MODIRA o colaboran 
 - Retribución: nóminas, conceptos salariales, retenciones y cotizaciones.
 - Desarrollo profesional: formaciones, evaluaciones del desempeño y tareas de incorporación o salida.
 - Cuenta del área interna: correo de acceso, funciones y permisos asignados, factor de verificación en dos pasos, sesiones y registro de las acciones que realizas en la plataforma.
-MODIRA no te pide datos de salud ni otras categorías especiales, salvo los que una ley exija para un fin concreto (por ejemplo, la justificación de una incapacidad temporal), que se tratan solo para ese fin.
+MODIRA no te pide datos de salud ni otras categorías especiales, salvo los que una ley exija para un fin concreto (por ejemplo, la justificación de una incapacidad temporal), que se tratan solo para ese fin. Al pedir una ausencia indica solo el tipo de permiso: no escribas diagnósticos ni detalles médicos en el área interna.
 
 ## 3. Para qué y con qué base jurídica
 | Tratamiento | Para qué | Base jurídica |
@@ -34,7 +34,7 @@ La plataforma registra las acciones relevantes que realizas (por ejemplo, consul
 ## 5. A quién se comunican
 - Tesorería General de la Seguridad Social, Agencia Tributaria y demás autoridades, cuando una ley lo exige.
 - La entidad bancaria en la que se abona la nómina.
-- Proveedores que prestan servicios a MODIRA como encargados del tratamiento: Supabase, Inc. (base de datos, almacenamiento y autenticación, con datos alojados en la Unión Europea), Vercel, Inc. (alojamiento de la aplicación) y Google (copias de seguridad cifradas). Las transferencias a EE. UU. se amparan en el Marco de Privacidad de Datos UE-EE. UU. o en cláusulas contractuales tipo.
+- Proveedores que prestan servicios a MODIRA como encargados del tratamiento: Supabase, Inc. (base de datos, almacenamiento y autenticación, con datos alojados en la Unión Europea, en Fráncfort), Vercel, Inc. (alojamiento de la aplicación), Google (copias de seguridad cifradas en Google Drive, con un ciclo de 7 copias) y Hostinger International Ltd. (correo electrónico, Unión Europea). Mientras el área interna cargue tipografías desde Google Fonts, Google recibe la dirección IP de tu navegador al abrirla. Las transferencias a EE. UU. se amparan en el Marco de Privacidad de Datos UE-EE. UU. o en cláusulas contractuales tipo.
 Si MODIRA encarga la gestión laboral, la nómina o la prevención de riesgos a una entidad externa, te informará de su identidad antes de comunicarle tus datos.
 
 ## 6. Cuánto tiempo se conservan
@@ -56,4 +56,4 @@ Si consideras que no hemos atendido bien tu solicitud, puedes reclamar ante la A
 MODIRA no toma decisiones sobre tu relación laboral basadas únicamente en el tratamiento automatizado de tus datos.
 
 ## 9. Versión
-Versión 1.0. En vigor desde el 4 de diciembre de 2026. Al activar tu cuenta confirmas que has recibido esta información; no es un consentimiento, porque los tratamientos se basan en el contrato y en la ley.
+Versión 3.0. En vigor desde el 9 de diciembre de 2026 (la numeración se alinea con el resto de textos legales). Sustituye a la versión 1.0 de 4 de diciembre de 2026: concreta los proveedores (ubicación de Supabase, copias en Google Drive, correo de Hostinger y tipografías de Google Fonts) y pide no incluir datos médicos en las ausencias. Al activar tu cuenta confirmas que has recibido esta información; no es un consentimiento, porque los tratamientos se basan en el contrato y en la ley.
