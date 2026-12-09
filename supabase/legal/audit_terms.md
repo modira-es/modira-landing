@@ -22,7 +22,7 @@ Una persona de MODIRA revisa la solicitud y te escribe al correo indicado para a
 El diagnóstico se basa en la información que facilitas y en una conversación breve. Por eso:
 - sus conclusiones y estimaciones de ahorro de tiempo o de costes son orientativas;
 - no garantiza que un proceso pueda automatizarse, ni un resultado, ahorro o número de automatizaciones;
-- no es un presupuesto ni una oferta vinculante: si quieres seguir, MODIRA preparará el alcance y el presupuesto por el procedimiento de las Condiciones generales de contratación de proyectos;
+- no es un presupuesto ni una oferta vinculante: si quieres seguir, MODIRA preparará el alcance y el presupuesto por el procedimiento de las Condiciones generales de contratación de proyectos y hosting;
 - no es asesoramiento jurídico, fiscal ni laboral.
 
 ## 6. Información que compartes
@@ -43,4 +43,4 @@ MODIRA hace el diagnóstico con diligencia profesional. Al ser gratuito y orient
 Estas condiciones se rigen por la legislación española. Las controversias se someterán a los juzgados y tribunales de Madrid capital, salvo que una norma imperativa establezca otro fuero.
 
 ## 11. Versión
-Versión 2.0. En vigor desde el 4 de diciembre de 2026. Sustituye a la versión 1.0 de 14 de septiembre de 2026.
+Versión 3.0. En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 2.0 de 4 de diciembre de 2026: actualiza el nombre de las Condiciones generales de contratación de proyectos y hosting. El resto no cambia.

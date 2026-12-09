@@ -26,8 +26,8 @@ Son imprescindibles para que el sitio web funcione o para prestar un servicio qu
 ## 4. Cookies analíticas (solo con tu consentimiento)
 Sirven para saber cuántas personas visitan el sitio web, qué páginas ayudan más y desde qué campañas llegan. No se usan para publicidad ni para crear perfiles comerciales.
 | Nombre | Tipo | Titular | Finalidad | Duración |
-| _ga | Cookie | Google (Google Analytics 4) | Distinguir navegadores para contar usuarios | 2 años |
-| _ga_<ID> | Cookie | Google (Google Analytics 4) | Mantener el estado de la sesión de medición | 2 años |
+| _ga | Cookie | Google (Google Analytics 4) | Distinguir navegadores para contar usuarios | 2 años (algunos navegadores, como Chrome, la limitan a 400 días) |
+| _ga_<ID> | Cookie | Google (Google Analytics 4) | Mantener el estado de la sesión de medición | 2 años (algunos navegadores, como Chrome, la limitan a 400 días) |
 | modira_anon_id | Almacenamiento local | MODIRA | Identificador aleatorio del navegador para las métricas propias de uso | Hasta que retires el consentimiento o lo borres; los eventos asociados se eliminan a los 13 meses |
 | modira_session_id | Almacenamiento de sesión | MODIRA | Agrupar las páginas vistas en una misma visita | Hasta cerrar la pestaña |
 | modira_utm | Almacenamiento de sesión | MODIRA | Recordar la campaña de origen (parámetros UTM) durante la visita | Hasta cerrar la pestaña |
@@ -49,4 +49,4 @@ Además de «Configurar cookies», puedes borrar o bloquear las cookies y el alm
 El tratamiento de los datos obtenidos mediante cookies se explica en la Información de privacidad, donde también figuran tus derechos y cómo ejercerlos.
 
 ## 9. Versión
-Versión 2.0 (versión de consentimiento 2026-12). En vigor desde el 4 de diciembre de 2026. Sustituye a la versión 1.0 de 14 de septiembre de 2026. Los cambios afectan a la información sobre las métricas propias, por lo que se vuelve a pedir la decisión a quien ya la había tomado.
+Versión 3.0 (versión de consentimiento 2026-12). En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 2.0 de 4 de diciembre de 2026, después de medir de nuevo las cookies y el almacenamiento del sitio web y del Área de Cliente: precisa la duración real de las cookies de Google Analytics. Las categorías y las finalidades no cambian, por lo que no se vuelve a pedir la decisión a quien ya la tomó.

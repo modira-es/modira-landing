@@ -55,8 +55,11 @@ for (const file of walk("dist")) {
       for (const q of n.mainEntity ?? []) if (!body.includes(q.name)) err(`FAQ no visible: «${q.name}»`);
     }
     if (types.includes("UnitPriceSpecification")) {
+      // schema.org usa punto decimal; la web muestra la coma española (24.90 → 24,90 €).
       const shown = `${n.price} €`;
-      if (!text(html).includes(shown)) err(`precio ${shown} no aparece en la página`);
+      const shownEs = `${String(n.price).replace(".", ",")} €`;
+      const body = text(html);
+      if (!body.includes(shown) && !body.includes(shownEs)) err(`precio ${shown} no aparece en la página`);
     }
     for (const [k, v] of Object.entries(n)) if (k !== "@context") visit(v, false);
   };

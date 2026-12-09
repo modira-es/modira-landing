@@ -19,7 +19,7 @@ Esta información se aplica a las personas que:
 - reciben soporte o mantenimiento;
 - contactan con MODIRA por correo electrónico o redes sociales.
 El tratamiento de datos de las personas que trabajan en MODIRA se explica en una información separada que reciben al incorporarse.
-Cuando MODIRA trata datos personales por cuenta de una empresa cliente (por ejemplo, los datos que circulan por las automatizaciones que implanta o mantiene), MODIRA actúa como encargado del tratamiento. En ese caso el responsable es la empresa cliente y se aplica el Acuerdo de encargo del tratamiento publicado en este sitio web. Si eres una persona cuyos datos trata una empresa cliente de MODIRA, dirígete a esa empresa para ejercer tus derechos.
+Cuando MODIRA trata datos personales por cuenta de una empresa cliente (por ejemplo, los datos que circulan por las automatizaciones que implanta, aloja o mantiene), MODIRA actúa como encargado del tratamiento. En ese caso el responsable es la empresa cliente y se aplica el Acuerdo de encargo del tratamiento publicado en este sitio web. Si eres una persona cuyos datos trata una empresa cliente de MODIRA, dirígete a esa empresa para ejercer tus derechos.
 
 ## 3. Resumen de los tratamientos
 | Tratamiento | Para qué | Base jurídica | Cuánto tiempo |
@@ -36,9 +36,9 @@ Cuando MODIRA trata datos personales por cuenta de una empresa cliente (por ejem
 | Evidencias de aceptación | Acreditar qué documento aceptaste, cuándo y desde dónde | Obligación legal (arts. 7.1 RGPD y 27-28 LSSI-CE) e interés legítimo en la defensa de reclamaciones | Durante la relación y 6 años después; después se eliminan de forma automática |
 | Seguridad y registros de actividad | Proteger cuentas, evitar fraudes y abusos, trazabilidad | Interés legítimo y obligación de seguridad (arts. 6.1.f y 32 RGPD) | Límites de uso: horas o días. Registros de actividad: 12 meses |
 | Gestión comercial (CRM) | Seguimiento de contactos profesionales interesados en los servicios | Interés legítimo en la relación comercial con empresas (art. 6.1.f RGPD) | 24 meses desde el último contacto si no se contrata |
-| Comunicaciones comerciales | Enviarte novedades sobre servicios | Consentimiento, o interés legítimo para clientes sobre servicios similares (art. 21.2 LSSI-CE) | Hasta que te des de baja o retires el consentimiento |
+| Comunicaciones comerciales | No se envían. Si se envían, novedades sobre servicios | Consentimiento, o interés legítimo para clientes sobre servicios similares (art. 21.2 LSSI-CE) | Hasta que te des de baja o retires el consentimiento |
 | Ejercicio de derechos y cierre de cuenta | Atender tus solicitudes y acreditar cómo se atendieron | Obligación legal (art. 6.1.c RGPD) | 3 años desde la respuesta (plazo de prescripción de infracciones, art. 78 LOPDGDD) |
-| Copias de seguridad | Recuperar el servicio ante incidentes | Obligación de seguridad (art. 32 RGPD) | Ciclo de hasta 30 días |
+| Copias de seguridad | Recuperar el servicio ante incidentes | Obligación de seguridad (art. 32 RGPD) | Ciclo de 7 copias; cada copia se sustituye por una más reciente |
 Cuando un plazo termina, los datos se eliminan o se anonimizan. Si deben conservarse por una obligación legal o para la defensa de posibles reclamaciones, se bloquean: se apartan del uso ordinario y solo se ponen a disposición de jueces, tribunales y autoridades competentes durante el plazo de prescripción (artículo 32 LOPDGDD).
 
 ## 4. Detalle de cada tratamiento
@@ -63,8 +63,8 @@ Los usamos para estudiar tu caso, contactarte y, si procede, preparar una propue
 Los campos marcados como obligatorios son necesarios para atender la solicitud: sin ellos no podemos hacer el diagnóstico.
 
 ### 4.5 Modira AI
-Cuando usas el asistente tratamos el contenido de tus mensajes y las respuestas, el historial de la conversación, un identificador técnico de sesión y el identificador seudonimizado de conexión usado para limitar el uso. Si en la conversación mencionas el nombre de tu empresa o su sector, MODIRA puede extraerlos de forma automática para contextualizar la consulta.
-Los mensajes y el historial necesario para responder se envían a OpenAI, que genera la respuesta. MODIRA no incluye en esa petición tu nombre, correo, identificadores internos ni el identificador de conexión. Si escribes datos personales en un mensaje, esos datos sí forman parte de lo que se envía. No escribas datos sensibles ni datos de otras personas.
+Cuando usas el asistente tratamos el contenido de tus mensajes y las respuestas, el historial de la conversación, un identificador técnico de sesión y el identificador seudonimizado de conexión usado para limitar el uso. Si en la conversación mencionas el nombre de tu empresa o su sector, MODIRA puede extraerlos de forma automática, con una petición adicional al mismo proveedor, para contextualizar la consulta.
+Los mensajes y el historial necesario para responder se envían a OpenAI, que genera la respuesta. MODIRA le pide que no conserve la conversación para mejorar sus modelos. MODIRA no incluye en esa petición tu nombre, correo, identificadores internos ni el identificador de conexión. Si escribes datos personales en un mensaje, esos datos sí forman parte de lo que se envía. No escribas datos sensibles ni datos de otras personas.
 Personal autorizado de MODIRA puede revisar las conversaciones para entender qué necesidades plantean los usuarios y mejorar sus servicios y contenidos. MODIRA ha ponderado este interés legítimo frente a tus derechos: las conversaciones se borran a los 90 días, el acceso está limitado y puedes oponerte escribiendo a info@modira.es.
 Modira AI se identifica siempre como inteligencia artificial y no toma decisiones automatizadas con efectos jurídicos sobre ti. Más detalle en el documento «Uso de inteligencia artificial».
 
@@ -79,7 +79,7 @@ Cuando aceptas un presupuesto, registramos la lectura del documento oficial, tu 
 
 ### 4.8 Mantenimiento Modira Care
 Tratamos el plan contratado, los proyectos y automatizaciones cubiertos, las incidencias, las tareas y el tiempo dedicado. En el Área de Cliente ves el resumen de horas, tareas visibles y estado de tus automatizaciones. Las notas internas y los nombres de las personas que trabajan en cada tarea no se muestran.
-Para vigilar las automatizaciones cubiertas, MODIRA sincroniza desde la plataforma de automatización (n8n) metadatos técnicos: nombre del flujo, estado de cada ejecución, fecha y, si falla, el paso y el mensaje de error. Si ese mensaje contiene datos personales de tus clientes o empleados, MODIRA los trata como encargado del tratamiento.
+Para vigilar las automatizaciones que aloja o mantiene, MODIRA sincroniza desde la plataforma de automatización (n8n) metadatos técnicos: nombre del flujo, estado de cada ejecución, fecha y, si falla, el paso y el mensaje de error (como máximo 2.000 caracteres). Si ese mensaje contiene datos personales de tus clientes o empleados, MODIRA los trata como encargado del tratamiento, según el Acuerdo de encargo del tratamiento.
 
 ### 4.9 Facturación y pagos
 Tratamos los datos de facturación de tu empresa, importes, impuestos, estado de pago y los identificadores de las operaciones. Los pagos con tarjeta se hacen en la pasarela de Stripe: MODIRA no recibe ni guarda el número completo de la tarjeta. Stripe trata los datos del pago como encargado de MODIRA y, para sus propias obligaciones (prevención del fraude, normativa de pagos y blanqueo de capitales), como responsable independiente.
@@ -94,10 +94,10 @@ Registramos acciones relevantes en la plataforma (por ejemplo, inicio de sesión
 Si contactas con MODIRA o solicitas el diagnóstico, podemos crear una ficha de contacto profesional con tu nombre, correo, teléfono, empresa, el origen del contacto, el estado de la relación y notas de seguimiento. Se usa para gestionar la relación comercial con tu empresa. La ficha se elimina a los 24 meses del último contacto si no llegas a contratar. Puedes oponerte en cualquier momento.
 
 ### 4.13 Comunicaciones comerciales
-MODIRA solo envía comunicaciones comerciales por correo electrónico si lo has consentido o si ya eres cliente y se refieren a servicios similares a los contratados. Cada comunicación incluye una forma sencilla y gratuita de darte de baja. Las comunicaciones necesarias para el servicio (seguridad de la cuenta, avisos de facturación, cambios en las condiciones) no son comerciales y no requieren consentimiento.
+MODIRA no envía boletines ni campañas comerciales por correo. Si empieza a hacerlo, solo los enviará si lo has consentido o si ya eres cliente y se refieren a servicios similares a los contratados. Cada comunicación incluye una forma sencilla y gratuita de darte de baja. Las comunicaciones necesarias para el servicio (seguridad de la cuenta, avisos de facturación, cambios en las condiciones) no son comerciales y no requieren consentimiento.
 
 ### 4.14 Copias de seguridad
-MODIRA hace copias de seguridad diarias de la base de datos, cifradas, que se guardan en un almacenamiento en la nube de Google con acceso restringido. Se conservan en un ciclo de hasta 30 días. Un dato eliminado puede permanecer en las copias hasta que se sobrescriben, sin usarse para ningún otro fin.
+MODIRA hace copias de seguridad cifradas de la base de datos, que se guardan en un almacenamiento en la nube de Google (Google Drive) con acceso restringido. Se conservan las 7 copias más recientes y cada copia nueva sustituye a la más antigua. Un dato eliminado puede permanecer en las copias hasta que se sobrescriben, sin usarse para ningún otro fin.
 
 ## 5. Datos que no necesitamos
 MODIRA no necesita categorías especiales de datos (salud, origen étnico, opiniones políticas, religión, afiliación sindical, datos genéticos o biométricos, vida u orientación sexual) ni datos de menores. Evita incluirlos en los campos de texto libre, en Modira AI, en los tickets o en los documentos que subas, salvo que formen parte de un servicio pactado y regulado en el Acuerdo de encargo del tratamiento.
@@ -116,15 +116,15 @@ MODIRA no vende datos personales. Los comparte solo con:
 - la Agencia Tributaria, bancos, juzgados y otras autoridades, cuando una ley lo exige;
 - asesores profesionales sujetos a secreto (asesoría fiscal y jurídica), cuando es necesario.
 | Proveedor | Servicio | Ubicación y garantía para transferencias |
-| Supabase, Inc. | Base de datos, autenticación, almacenamiento de archivos y funciones del servidor | Datos alojados en la Unión Europea. Soporte desde EE. UU.: cláusulas contractuales tipo (CCT) |
+| Supabase, Inc. | Base de datos, autenticación, almacenamiento de archivos y funciones del servidor | Datos alojados en la Unión Europea (Fráncfort, Alemania). Soporte desde EE. UU.: cláusulas contractuales tipo (CCT) |
 | Vercel, Inc. | Alojamiento y distribución del sitio web y del Área de Cliente | Red global con servidores en la UE. EE. UU.: Marco de Privacidad de Datos UE-EE. UU. (DPF) y CCT |
 | Stripe Payments Europe, Ltd. | Pagos con tarjeta y suscripciones | Irlanda (UE). Transferencias a Stripe, Inc. (EE. UU.): DPF y CCT |
 | OpenAI | Generación de respuestas de Modira AI | EE. UU.: CCT incluidas en su acuerdo de tratamiento de datos y, en su caso, DPF |
-| Google Ireland Ltd. / Google LLC | Google Analytics (solo con consentimiento) y almacenamiento de copias de seguridad | UE y EE. UU.: DPF y CCT |
+| Google Ireland Ltd. / Google LLC | Google Analytics (solo con consentimiento) y almacenamiento de copias de seguridad (Google Drive) | UE y EE. UU.: DPF y CCT |
 | Cloudflare, Inc. | Verificación anti-bots (Turnstile) | EE. UU.: DPF y CCT |
-| Hostinger International Ltd. | Dominio y DNS | Unión Europea |
-| Proveedor de análisis antivirus (opcional) | Análisis de archivos subidos, si se activa el servicio externo | EE. UU.: CCT |
-MODIRA aloja en equipos propios la plataforma de automatización n8n y el proceso que sincroniza su estado con el Área de Cliente. Las herramientas que forman parte de las automatizaciones de cada cliente (por ejemplo, la plataforma de automatización, la API de IA o la mensajería) se contratan a nombre del cliente, que es quien decide sobre ellas.
+| Hostinger International Ltd. | Dominio, DNS y correo electrónico de MODIRA | Unión Europea (Chipre) |
+| Cloudmersive (opcional) | Análisis antivirus de archivos subidos, solo si se activa el servicio externo; si no, se analizan en la infraestructura de MODIRA | EE. UU.: CCT |
+MODIRA aloja en infraestructura propia en España la plataforma de automatización n8n, con la que ejecuta las automatizaciones de sus clientes, y el proceso que sincroniza su estado con el Área de Cliente. Las herramientas de terceros que cada cliente contrata directamente para sus automatizaciones (por ejemplo, una API de IA o un servicio de mensajería) se rigen por los contratos del cliente con esos proveedores.
 Puedes pedir copia de las garantías de transferencia escribiendo a info@modira.es.
 
 ## 9. Decisiones automatizadas
@@ -170,7 +170,11 @@ Si se produce una violación de seguridad que afecte a tus datos, MODIRA la noti
 Los servicios de MODIRA se dirigen a empresas y profesionales. Para crear una cuenta debes declarar que eres mayor de edad. MODIRA no trata conscientemente datos de menores de 14 años.
 
 ## 14. Cambios en esta información
-MODIRA actualizará esta información cuando cambien los tratamientos, los proveedores o la normativa. La versión vigente está siempre publicada en esta página con su número de versión, fecha de entrada en vigor y huella SHA-256. Si un cambio requiere tu consentimiento o una nueva aceptación, te lo pediremos antes de aplicarlo.
+MODIRA actualizará esta información cuando cambien los tratamientos, los proveedores o la normativa. La versión vigente está siempre publicada en esta página con su número de versión, fecha de entrada en vigor y huella SHA-256, y las anteriores se conservan. Si el cambio es relevante, te avisaremos por correo o en el Área de Cliente. Si un nuevo tratamiento necesita tu consentimiento, te lo pediremos antes de empezarlo; mientras no lo des, no se aplica.
 
 ## 15. Versión
-Versión 2.1. En vigor desde el 4 de diciembre de 2026. Sustituye a la versión 2.0 de la misma fecha: describe la supresión de cuentas por anonimización, el registro de solicitudes de derechos y la verificación en dos pasos del personal.
+Versión 3.0. En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 2.1 de 4 de diciembre de 2026. Cambios principales:
+- incluye el hosting de automatizaciones entre los servicios en los que MODIRA es encargado del tratamiento;
+- concreta la ubicación de Supabase, el correo de Hostinger, el antivirus opcional y la ubicación de n8n en España;
+- describe las copias de seguridad tal como se hacen (7 copias en Google Drive);
+- precisa que no se envían comunicaciones comerciales y cómo se avisan los cambios de esta información.

@@ -2,18 +2,20 @@
 
 ## 1. Partes y naturaleza del acuerdo
 Este acuerdo regula el tratamiento de datos personales que MODIRA (Adrián Modino Merino, NIF 06641212P, Calle Lisboa 25, 28670 Villaviciosa de Odón, Madrid, info@modira.es), como encargado del tratamiento, realiza por cuenta del cliente, como responsable del tratamiento, al prestar sus servicios.
-Cumple el artículo 28.3 del Reglamento (UE) 2016/679 (RGPD) y el artículo 33 de la LOPDGDD. Forma parte de cada contrato de proyecto y de mantenimiento. La persona que contrata lo acepta de forma expresa y separada, en nombre de la empresa cliente, al aceptar un presupuesto o contratar Modira Care, después de ver su texto completo. La aceptación queda registrada para la empresa con su versión, su huella SHA-256, la fecha y la persona que aceptó. Cuando se publica una versión nueva, se pide de nuevo en la siguiente contratación.
+Cumple el artículo 28.3 del Reglamento (UE) 2016/679 (RGPD) y el artículo 33 de la LOPDGDD. Forma parte de cada contrato de proyecto y de mantenimiento. La persona que contrata lo acepta de forma expresa y separada, en nombre de la empresa cliente, al aceptar un presupuesto o contratar Modira Care, después de ver su texto completo. La aceptación queda registrada para la empresa con su versión, su huella SHA-256, la fecha y la persona que aceptó. Cuando se publica una versión nueva, se acepta en la siguiente contratación; para los servicios ya contratados, los cambios se comunican con el preaviso del apartado 7.
 Si el cliente es a su vez encargado de un tercero, garantiza que sus instrucciones están autorizadas por ese responsable y MODIRA actúa como subencargado.
 
 ## 2. Objeto, naturaleza y finalidad
 MODIRA trata los datos personales solo para prestar los servicios contratados:
 - analizar, diseñar, implantar, probar e integrar automatizaciones y software (proyectos);
+- ejecutar las automatizaciones alojadas en la infraestructura de MODIRA y supervisar su funcionamiento (hosting);
 - mantener, supervisar, corregir y adaptar esas soluciones (Modira Care);
 - dar soporte técnico.
-Las operaciones pueden incluir acceso, consulta, estructuración, modificación, conservación temporal para pruebas, comunicación entre sistemas del cliente y supresión. MODIRA no usa los datos para fines propios.
+Las operaciones pueden incluir acceso, consulta, estructuración, modificación, conservación temporal para pruebas, ejecución de los flujos, comunicación entre sistemas del cliente y supresión. MODIRA no usa los datos para fines propios.
+Para supervisar las automatizaciones, MODIRA sincroniza con el Área de Cliente metadatos técnicos de cada ejecución: el nombre del flujo, el estado, la fecha y, si falla, el paso y el mensaje de error, limitado a 2.000 caracteres. Los demás datos de la ejecución no salen de la infraestructura donde se ejecuta la automatización. Un mensaje de error puede contener datos personales; se tratan conforme a este acuerdo.
 
 ## 3. Duración
-Dura lo mismo que el contrato de proyecto o de mantenimiento del que forma parte, incluida la garantía. Las obligaciones de confidencialidad, seguridad y devolución o supresión se mantienen hasta que se cumplen.
+Dura lo mismo que el contrato de proyecto, de hosting o de mantenimiento del que forma parte, incluida la garantía. Las obligaciones de confidencialidad, seguridad y devolución o supresión se mantienen hasta que se cumplen.
 
 ## 4. Datos y personas afectadas
 Dependen de los procesos del cliente que cubre cada servicio y se concretan en el alcance del proyecto cuando procede. Normalmente:
@@ -25,7 +27,7 @@ Dependen de los procesos del cliente que cubre cada servicio y se concretan en e
 El cliente:
 - tiene base jurídica para los tratamientos que encarga y ha informado a los interesados;
 - da instrucciones lícitas y documentadas; el alcance aprobado, el presupuesto y las peticiones en el Área de Cliente constituyen sus instrucciones;
-- decide sobre las herramientas de terceros que se contratan a su nombre y es responsable de sus contratos con esos proveedores;
+- decide qué herramientas de terceros intervienen en sus tratamientos y es responsable de los contratos que firme directamente con esos proveedores;
 - realiza, si procede, la evaluación de impacto y mantiene su registro de actividades de tratamiento;
 - supervisa el tratamiento, incluidas inspecciones razonables.
 
@@ -44,7 +46,7 @@ El cliente autoriza de forma general a MODIRA a recurrir a los subencargados del
 - avisará al cliente con al menos 15 días naturales de antelación de cualquier incorporación o sustitución de subencargados, publicando la nueva versión de este acuerdo y comunicándolo en el Área de Cliente;
 - permitirá al cliente oponerse por motivos razonables relacionados con la protección de datos; si no se encuentra una alternativa, el cliente podrá terminar el servicio afectado sin penalización;
 - impondrá a cada subencargado, por contrato, las mismas obligaciones de protección de datos de este acuerdo, y seguirá respondiendo de su cumplimiento frente al cliente.
-Las herramientas y servicios de terceros contratados a nombre del cliente (por ejemplo, su plataforma de automatización, su API de inteligencia artificial, su CRM o su servicio de mensajería) no son subencargados de MODIRA: el cliente los contrata directamente y son encargados del cliente.
+Las herramientas y servicios de terceros que el cliente contrata directamente con el proveedor (por ejemplo, su CRM, su API de inteligencia artificial o su servicio de mensajería) no son subencargados de MODIRA: son encargados del cliente. Si el presupuesto prevé que sea MODIRA quien contrate con el proveedor un servicio de terceros que trate datos del cliente, ese proveedor es subencargado de MODIRA y se rige por este apartado.
 
 ## 8. Transferencias internacionales
 MODIRA solo transfiere datos fuera del Espacio Económico Europeo con las garantías del capítulo V del RGPD: decisión de adecuación (incluido el Marco de Privacidad de Datos UE-EE. UU. para proveedores certificados) o cláusulas contractuales tipo de la Comisión Europea. El anexo I indica la garantía de cada subencargado.
@@ -64,7 +66,7 @@ Corresponde al cliente notificar a la autoridad de control y a los interesados c
 MODIRA ayudará al cliente, teniendo en cuenta la naturaleza del tratamiento y la información disponible, a cumplir sus obligaciones de seguridad, notificación de violaciones, evaluaciones de impacto y consulta previa (artículos 32 a 36 RGPD). Las asistencias que excedan de lo razonable o requieran trabajo significativo se podrán presupuestar.
 
 ## 12. Fin del servicio: devolución y supresión
-Al terminar el servicio, MODIRA, a elección del cliente comunicada por escrito en los 30 días siguientes, devolverá los datos personales en un formato estructurado y de uso común o los suprimirá, incluidas las copias, salvo que una ley exija conservarlos. Si el cliente no elige, MODIRA los suprimirá pasado ese plazo. Las copias de seguridad se eliminan con su ciclo de conservación de hasta 30 días.
+Al terminar el servicio, MODIRA, a elección del cliente comunicada por escrito en los 30 días siguientes, devolverá los datos personales en un formato estructurado y de uso común o los suprimirá, incluidas las copias, salvo que una ley exija conservarlos. Si el cliente no elige, MODIRA los suprimirá pasado ese plazo, incluido el historial de ejecuciones y errores de las automatizaciones alojadas. Las copias de seguridad se eliminan cuando se sobrescriben, en su ciclo ordinario de 7 copias.
 MODIRA retirará sus accesos a los sistemas del cliente y recomendará cambiar las credenciales compartidas. A petición del cliente, certificará la supresión.
 
 ## 13. Información y auditorías
@@ -78,12 +80,13 @@ En materia de protección de datos, este acuerdo prevalece sobre cualquier otra 
 
 ## 16. Anexo I. Subencargados autorizados
 | Subencargado | Servicio | Ubicación y garantía |
-| Supabase, Inc. | Base de datos, almacenamiento de archivos, autenticación y funciones del servidor del Área de Cliente, donde se guardan los documentos y la información de los proyectos | Datos alojados en la Unión Europea. Soporte desde EE. UU.: cláusulas contractuales tipo |
-| Google Ireland Ltd. / Google LLC | Almacenamiento cifrado de copias de seguridad y herramientas de trabajo | UE y EE. UU.: DPF y cláusulas contractuales tipo |
+| Supabase, Inc. | Base de datos, almacenamiento de archivos, autenticación y funciones del servidor del Área de Cliente, donde se guardan los documentos, la información de los proyectos y los metadatos de las ejecuciones | Datos alojados en la Unión Europea (Fráncfort, Alemania). Soporte desde EE. UU.: cláusulas contractuales tipo |
+| Google Ireland Ltd. / Google LLC | Almacenamiento cifrado de copias de seguridad de la base de datos y herramientas de trabajo | UE y EE. UU.: DPF y cláusulas contractuales tipo |
 | Vercel, Inc. | Alojamiento de la aplicación del Área de Cliente | EE. UU. y red global: DPF y cláusulas contractuales tipo |
 | OpenAI | Solo si el alcance del proyecto prevé que MODIRA procese información del cliente con su cuenta de IA | EE. UU.: cláusulas contractuales tipo y, en su caso, DPF |
-| Proveedor de análisis antivirus (opcional) | Análisis de archivos subidos, si se activa el servicio externo | EE. UU.: cláusulas contractuales tipo |
-La plataforma de automatización n8n que MODIRA usa para desarrollar, probar y supervisar se aloja en equipos propios de MODIRA, sin intervención de terceros.
+| Hostinger International Ltd. | Correo electrónico de MODIRA (info@modira.es), por el que pueden llegar mensajes con información del cliente | Unión Europea (Chipre) |
+| Cloudmersive (opcional) | Análisis antivirus de archivos subidos, solo si se activa el servicio externo; si no, el análisis se hace en la infraestructura de MODIRA | EE. UU.: cláusulas contractuales tipo |
+La plataforma de automatización n8n con la que MODIRA desarrolla, prueba, ejecuta (hosting) y supervisa las automatizaciones se aloja en infraestructura propia de MODIRA en España, sin intervención de terceros. Si MODIRA pasa a alojarla en un proveedor externo, lo comunicará como cambio de subencargado con el preaviso del apartado 7.
 
 ## 17. Anexo II. Medidas de seguridad
 - Control de acceso: cuentas individuales, permisos por función con el mínimo privilegio necesario y retirada de accesos cuando una persona deja de necesitarlos.
@@ -93,11 +96,16 @@ La plataforma de automatización n8n que MODIRA usa para desarrollar, probar y s
 - Almacenamiento de archivos privado, con enlaces temporales y análisis antivirus con cuarentena.
 - Gestión de credenciales del cliente: almacenamiento seguro, uso limitado al servicio y recomendación de rotación al terminar.
 - Registro de actividad y de acciones sensibles para trazabilidad.
-- Copias de seguridad diarias con ciclo de hasta 30 días y procedimiento de restauración.
+- Copias de seguridad cifradas de la base de datos, con un ciclo de 7 copias, y procedimiento de restauración.
 - Protección frente a abusos: límites de uso y verificación anti-bots.
 - Procedimiento de gestión de incidentes y violaciones de seguridad.
 - Confidencialidad y formación del personal.
 - Pruebas con datos ficticios o minimizados siempre que es posible.
 
 ## 18. Versión
-Versión 1.1. En vigor desde el 4 de diciembre de 2026. Sustituye a la versión 1.0 de la misma fecha: concreta la aceptación separada por la empresa y añade la verificación en dos pasos del personal.
+Versión 3.0. En vigor desde el 9 de diciembre de 2026 (la numeración se alinea con el resto de textos legales). Sustituye a la versión 1.1 de 4 de diciembre de 2026. Cambios principales:
+- incluye el hosting de las automatizaciones y los metadatos de ejecución que se sincronizan (apartado 2);
+- concreta la ubicación de Supabase (Fráncfort), nombra el antivirus opcional y sitúa n8n en infraestructura de MODIRA en España (anexo I);
+- añade Hostinger (correo) y ajusta el ciclo de las copias de seguridad (apartado 12 y anexos I y II);
+- distingue las herramientas que contrata el cliente directamente de las que contrata MODIRA (apartados 5 y 7).
+Para los servicios contratados con la versión 1.1, esta versión se aplica a partir del 24 de diciembre de 2026, 15 días después de su publicación, salvo que el cliente se oponga por escrito antes de esa fecha en los términos del apartado 7.

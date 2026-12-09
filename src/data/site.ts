@@ -174,7 +174,7 @@ export const SERVICES: Service[] = [
     ],
     faqs: [
       { q: "¿Un cliente puede hablar con una persona?", a: "Siempre. Las automatizaciones responden lo repetitivo y derivan a tu equipo lo que necesita criterio o es delicado." },
-      { q: "¿Funciona con WhatsApp Business?", a: "Sí, con la API oficial de WhatsApp Business. Ese servicio se contrata a tu nombre y su coste va aparte, sin sobrecoste por nuestra parte." },
+      { q: "¿Funciona con WhatsApp Business?", a: "Sí, con la API oficial de WhatsApp Business. Su coste va aparte: en la propuesta te indicamos quién lo contrata y quién paga el consumo, sin sobrecoste por nuestra parte." },
       { q: "¿Necesito un CRM concreto?", a: "No. Trabajamos con el que ya usas. Si no tienes ninguno, te ayudamos a elegir e implantar uno que tu equipo use de verdad." },
     ],
     sectors: ["mantenimiento-e-instalaciones", "asesorias-y-despachos"],
@@ -221,7 +221,7 @@ export const SERVICES: Service[] = [
     faqs: [
       { q: "¿Qué herramientas usáis para conectar?", a: "Plataformas estándar como n8n, Make o Zapier, y APIs directas cuando hace falta. Elegimos según tu caso y todo queda documentado." },
       { q: "¿Y si un programa no tiene API?", a: "Buscamos otra vía (exportaciones, correo, conectores). Si no hay ninguna fiable, te lo decimos antes de presupuestar." },
-      { q: "¿De quién son las integraciones?", a: "Tuyas: flujos, código y documentación. Las herramientas de terceros se contratan a tu nombre." },
+      { q: "¿De quién son las integraciones?", a: "Tuyas, una vez pagado el proyecto: flujos, código y documentación. Las herramientas de terceros que necesiten, y quién las paga, se indican en la propuesta." },
     ],
     sectors: ["mantenimiento-e-instalaciones", "asesorias-y-despachos"],
     tier: 1,
@@ -267,7 +267,8 @@ export const SERVICES: Service[] = [
       { q: "¿Qué plan me corresponde?", a: "Lo marcan dos cosas: la complejidad técnica de lo que mantenemos fija el plan mínimo, y el nivel de servicio que quieras puede subirlo." },
       { q: "¿Las horas que no uso se acumulan?", a: "No. Las horas incluidas no se acumulan ni pasan al mes siguiente." },
       { q: "¿Una funcionalidad nueva entra en el mantenimiento?", a: "No. Nuevas automatizaciones, integraciones o módulos se presupuestan aparte, aunque queden horas disponibles." },
-      { q: "¿Qué diferencia hay entre garantía y mantenimiento?", a: "Un error atribuible a nuestra implantación original se corrige dentro del periodo de garantía sin consumir horas del plan. Lo demás se cubre con Modira Care." },
+      { q: "¿Qué diferencia hay entre garantía y mantenimiento?", a: "Un error atribuible a nuestra implantación original se corrige sin consumir horas del plan durante la garantía de 90 días, que empieza cuando el proyecto entra en servicio. Lo demás se cubre con Modira Care." },
+      { q: "¿El hosting va incluido?", a: "Sí. Si ejecutamos tus automatizaciones en nuestra infraestructura, el plan incluye el hosting sin cuota aparte: Essential hasta la modalidad Básico, Growth hasta Profesional y Business hasta Avanzado." },
     ],
     sectors: ["mantenimiento-e-instalaciones", "asesorias-y-despachos"],
     tier: 1,
@@ -501,6 +502,42 @@ export const CARE_PLANS = [
   },
 ] as const;
 
+/* ------------------------------------------------------------------ */
+/* Hosting y garantía (condiciones generales de contratación 3.0, §11-14) */
+/* ------------------------------------------------------------------ */
+
+/** Precios con IVA incluido, iguales a hosting_tier_catalog_price (M/241-242). */
+export const HOSTING_TIERS = [
+  { id: "none", name: "Sin hosting", price: 0, includedIn: null, text: "No ejecutamos ninguna automatización del proyecto en nuestra infraestructura." },
+  { id: "basic", name: "Básico", price: 24.9, includedIn: "Essential", text: "Para pocas automatizaciones sencillas y poco volumen." },
+  { id: "professional", name: "Profesional", price: 34.9, includedIn: "Growth", text: "Para varias automatizaciones conectadas o con IA." },
+  { id: "advanced", name: "Avanzado", price: 49.9, includedIn: "Business", text: "Para automatizaciones críticas, de gran volumen o con lógica compleja." },
+] as const;
+
+export const WARRANTY_DAYS = 90;
+export const REVIEW_BUSINESS_DAYS = 10;
+export const MAX_REVIEW_PAUSES = 3;
+
+/** 24.9 → "24,90 €"; 149 → "149 €". */
+export const eur = (n: number) => (Number.isInteger(n) ? `${n} €` : `${n.toFixed(2).replace(".", ",")} €`);
+
+export const HOSTING_FACTS = [
+  "Ejecutamos tus automatizaciones en nuestra infraestructura y vigilamos que funcionen.",
+  "Una sola cuota por empresa: la de la modalidad más alta de tus proyectos en servicio.",
+  "Empieza cuando el proyecto entra en servicio. Cuota mensual, por adelantado y sin permanencia.",
+  "Con Modira Care va incluido: Essential hasta Básico, Growth hasta Profesional y Business hasta Avanzado.",
+  "Un cambio de modalidad se aplica en la siguiente renovación, sin prorrateo.",
+  "Un impago nunca detiene tus automatizaciones.",
+  "La baja se pide cuando quieras y se aplica al final del periodo pagado.",
+  "No incluye correcciones: los fallos de nuestra implantación los cubre la garantía; lo demás, Modira Care o un presupuesto.",
+] as const;
+
+export const WARRANTY_FACTS = [
+  `Tienes ${REVIEW_BUSINESS_DAYS} días hábiles para revisar la entrega. Cada incidencia que abres pausa el plazo, hasta ${MAX_REVIEW_PAUSES} veces por entrega.`,
+  `Cuando aceptas la entrega, ponemos el proyecto en servicio y empieza la garantía de ${WARRANTY_DAYS} días naturales.`,
+  "La garantía corrige sin coste, y sin gastar horas de mantenimiento, los errores atribuibles a nuestra implantación.",
+] as const;
+
 /** Tabla comparativa de Mantenimientos.txt §12. */
 /** "yes" / "no" se pintan como icono con texto para lectores de pantalla; otro texto se muestra tal cual. */
 export type CareCell = "yes" | "no" | (string & {});
@@ -516,6 +553,7 @@ export const CARE_MATRIX: { label: string; values: [CareCell, CareCell, CareCell
   { label: "Monitorización avanzada", values: ["no", "no", "yes"] },
   { label: "Incidencias críticas prioritarias", values: ["no", "no", "yes"] },
   { label: "Reunión periódica", values: ["no", "no", "yes"] },
+  { label: "Hosting incluido", values: ["Básico", "Profesional", "Avanzado"] },
 ];
 
 export const SCOPES = [
@@ -535,7 +573,7 @@ export const HOME_FAQS = [
   },
   {
     q: "¿Qué pasa si una automatización falla?",
-    a: "Si el fallo viene de nuestra implantación, lo corregimos dentro del periodo de garantía sin coste. Con Modira Care, además, resolvemos incidencias, adaptamos integraciones cuando cambia una herramienta y revisamos periódicamente que todo funcione.",
+    a: "Si el fallo viene de nuestra implantación, lo corregimos sin coste dentro de la garantía de 90 días, que empieza cuando el proyecto entra en servicio. Con Modira Care, además, resolvemos incidencias, adaptamos integraciones cuando cambia una herramienta y revisamos periódicamente que todo funcione.",
   },
   {
     q: "¿Necesito cambiar mis programas?",
@@ -547,7 +585,7 @@ export const HOME_FAQS = [
   },
   {
     q: "¿De quién es lo que construís?",
-    a: "Tuyo: flujos, código y documentación. Las herramientas de terceros (plataforma de automatización, API de IA, WhatsApp) se contratan a tu nombre, sin sobrecoste.",
+    a: "Tuyo, una vez pagado el proyecto: flujos, código y documentación. Las herramientas de terceros que hagan falta (una API de IA o WhatsApp Business, por ejemplo) y quién paga su consumo se indican en la propuesta, sin sobrecoste.",
   },
   {
     q: "¿Trabajáis con empresas pequeñas?",
@@ -596,7 +634,7 @@ export const LEGAL_DOCS: readonly LegalDocEntry[] = [
   { key: "privacidad", slug: "privacidad", type: "privacy_information", label: "Información de privacidad", description: "Qué datos personales trata MODIRA, para qué, con qué base jurídica, durante cuánto tiempo, con qué proveedores y cómo puedes ejercer tus derechos." },
   { key: "cookies", slug: "cookies", type: "cookie_policy", label: "Política de cookies", description: "Cookies y almacenamiento que usa www.modira.es, para qué sirven, cuánto duran y cómo aceptarlas, rechazarlas o retirar el consentimiento en cualquier momento." },
   { key: "terminos", slug: "terminos", type: "terms_of_use", label: "Términos de uso", description: "Condiciones de uso del sitio web y del Área de Cliente de MODIRA: registro, cuenta de usuario, uso permitido de la plataforma y responsabilidades de cada parte." },
-  { key: "contratacion", slug: "condiciones-contratacion", type: "contract_terms", label: "Condiciones de contratación de proyectos", description: "Cómo se contratan los proyectos de MODIRA: presupuesto, aceptación y firma, pagos por hitos, entrega, garantía de 90 días y propiedad de lo desarrollado." },
+  { key: "contratacion", slug: "condiciones-contratacion", type: "contract_terms", label: "Condiciones de contratación de proyectos y hosting", description: "Cómo se contratan los proyectos y el hosting de MODIRA: presupuesto y firma, pagos por hitos, entrega, garantía de 90 días, cuotas de hosting y propiedad." },
   { key: "mantenimiento", slug: "mantenimiento", type: "maintenance_contract_terms", label: "Condiciones de mantenimiento Modira Care", description: "Condiciones generales de Modira Care: qué incluye el mantenimiento, horas mensuales, renovación mensual, preaviso de 7 días, cambios de plan e impagos." },
   { key: "mantenimientoPlanes", slug: "mantenimiento-planes", type: "maintenance_specific_conditions", label: "Condiciones particulares de los planes Modira Care", description: "Precios con IVA incluido, horas mensuales, nivel técnico y prestaciones de cada plan Modira Care: Essential, Growth, Business y Custom, con sus diferencias." },
   { key: "encargo", slug: "encargo-tratamiento", type: "data_processing_agreement", label: "Encargo del tratamiento de datos", description: "Acuerdo de encargo del tratamiento (artículo 28 del RGPD) entre MODIRA y sus clientes: objeto del encargo, subencargados y medidas de seguridad aplicadas." },
