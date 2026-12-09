@@ -5,7 +5,9 @@
 -- de calidad de la 230), la versión 3.0 de los once documentos legales. No
 -- toca ninguna versión ni aceptación anterior: la función cierra la vigente
 -- (is_current = false, effective_until = ahora) e inserta la nueva con su
--- SHA-256.
+-- SHA-256. Cada bloque comprueba antes que la huella SHA-256 del texto que
+-- recibe es la de supabase/legal/<tipo>.md; si no coincide, aborta sin publicar.
+-- En producción se aplicó en 11 llamadas (una por documento) por su tamaño.
 -- Qué cambia: condiciones del hosting dentro de las condiciones de
 -- contratación (que pasan a llamarse «de proyectos y hosting»); garantía de
 -- 90 días desde la puesta en servicio; plazo de revisión con 3 pausas;
@@ -18,11 +20,10 @@
 -- La migración de precios de Stripe live pasa a ser la 252.
 -- ============================================================================
 
-SELECT public.publish_legal_document_version(
-  'legal_notice',
-  '3.0',
-  'Aviso legal',
-  $legal$# Aviso legal
+-- 01 · legal_notice
+DO $publicar$
+DECLARE
+  v_contenido text := $legal$# Aviso legal
 
 ## 1. Titular del sitio web
 En cumplimiento del artículo 10 de la Ley 34/2002, de 11 de julio, de Servicios de la Sociedad de la Información y de Comercio Electrónico (LSSI-CE), se informa de los datos identificativos del titular de este sitio web:
@@ -98,14 +99,19 @@ Los consumidores residentes en la Unión Europea pueden usar también los mecani
 
 ## 14. Versión
 Versión 3.0. En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 2.0 de 4 de diciembre de 2026: añade el hosting a los precios publicados y actualiza el nombre de las Condiciones generales de contratación de proyectos y hosting.
-$legal$
-);
+$legal$;
+BEGIN
+  IF encode(extensions.digest(convert_to(v_contenido, 'UTF8'), 'sha256'), 'hex') <> 'f3c3b6f07bea74b2f87f72d6607f0154922427c77046e9188c7f06e4f140d874' THEN
+    RAISE EXCEPTION '251: el texto de legal_notice no coincide con supabase/legal/legal_notice.md';
+  END IF;
+  PERFORM public.publish_legal_document_version('legal_notice', '3.0', 'Aviso legal', v_contenido);
+END
+$publicar$;
 
-SELECT public.publish_legal_document_version(
-  'privacy_information',
-  '3.0',
-  'Información de privacidad',
-  $legal$# Información de privacidad
+-- 02 · privacy_information
+DO $publicar$
+DECLARE
+  v_contenido text := $legal$# Información de privacidad
 
 ## 1. Quién trata tus datos
 | Dato | Información |
@@ -285,14 +291,19 @@ Versión 3.0. En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 
 - concreta la ubicación de Supabase, el correo de Hostinger, el antivirus opcional y la ubicación de n8n en España;
 - describe las copias de seguridad tal como se hacen (7 copias en Google Drive);
 - precisa que no se envían comunicaciones comerciales y cómo se avisan los cambios de esta información.
-$legal$
-);
+$legal$;
+BEGIN
+  IF encode(extensions.digest(convert_to(v_contenido, 'UTF8'), 'sha256'), 'hex') <> 'e1a0abb348ed7860ec015c4493c142984b1aa61c23db9c8ce707349997ff3d14' THEN
+    RAISE EXCEPTION '251: el texto de privacy_information no coincide con supabase/legal/privacy_information.md';
+  END IF;
+  PERFORM public.publish_legal_document_version('privacy_information', '3.0', 'Información de privacidad', v_contenido);
+END
+$publicar$;
 
-SELECT public.publish_legal_document_version(
-  'cookie_policy',
-  '3.0',
-  'Política de cookies',
-  $legal$# Política de cookies
+-- 03 · cookie_policy
+DO $publicar$
+DECLARE
+  v_contenido text := $legal$# Política de cookies
 
 ## 1. Qué son las cookies y tecnologías similares
 Las cookies son pequeños archivos que un sitio web guarda en tu navegador. Esta política también cubre tecnologías similares que MODIRA usa, como el almacenamiento local (localStorage) y el almacenamiento de sesión (sessionStorage) del navegador. En este documento llamamos «cookies» a todas ellas.
@@ -344,14 +355,19 @@ El tratamiento de los datos obtenidos mediante cookies se explica en la Informac
 
 ## 9. Versión
 Versión 3.0 (versión de consentimiento 2026-12). En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 2.0 de 4 de diciembre de 2026, después de medir de nuevo las cookies y el almacenamiento del sitio web y del Área de Cliente: precisa la duración real de las cookies de Google Analytics. Las categorías y las finalidades no cambian, por lo que no se vuelve a pedir la decisión a quien ya la tomó.
-$legal$
-);
+$legal$;
+BEGIN
+  IF encode(extensions.digest(convert_to(v_contenido, 'UTF8'), 'sha256'), 'hex') <> '683ad8d681319bd794aff045dd87ec3c2570f8269209f61a7b0b6e84a8e6d818' THEN
+    RAISE EXCEPTION '251: el texto de cookie_policy no coincide con supabase/legal/cookie_policy.md';
+  END IF;
+  PERFORM public.publish_legal_document_version('cookie_policy', '3.0', 'Política de cookies', v_contenido);
+END
+$publicar$;
 
-SELECT public.publish_legal_document_version(
-  'terms_of_use',
-  '3.0',
-  'Términos de uso del sitio web y del Área de Cliente',
-  $legal$# Términos de uso del sitio web y del Área de Cliente
+-- 04 · terms_of_use
+DO $publicar$
+DECLARE
+  v_contenido text := $legal$# Términos de uso del sitio web y del Área de Cliente
 
 ## 1. Quién presta el servicio
 Estos términos regulan el uso de www.modira.es y del Área de Cliente de MODIRA. El prestador es Adrián Modino Merino, empresario individual con nombre comercial MODIRA, NIF 06641212P, con domicilio en Calle Lisboa 25, 28670 Villaviciosa de Odón (Madrid), España, y correo info@modira.es.
@@ -437,14 +453,19 @@ Estos términos se rigen por la legislación española. Al ser una relación ent
 
 ## 17. Versión
 Versión 3.0. En vigor desde el 9 de diciembre de 2026 para las cuentas nuevas y desde el 24 de diciembre de 2026 para las cuentas creadas antes. Sustituye a la versión 2.1 de 4 de diciembre de 2026. Cambios: menciona el hosting de automatizaciones entre los servicios contratables y su régimen de disponibilidad, y explica cómo se avisan y aplican los cambios de estos términos.
-$legal$
-);
+$legal$;
+BEGIN
+  IF encode(extensions.digest(convert_to(v_contenido, 'UTF8'), 'sha256'), 'hex') <> 'f584f0142bf65a10aaf24faf9f6d121a510c510a6db62e766c70a489e4eac97c' THEN
+    RAISE EXCEPTION '251: el texto de terms_of_use no coincide con supabase/legal/terms_of_use.md';
+  END IF;
+  PERFORM public.publish_legal_document_version('terms_of_use', '3.0', 'Términos de uso del sitio web y del Área de Cliente', v_contenido);
+END
+$publicar$;
 
-SELECT public.publish_legal_document_version(
-  'contract_terms',
-  '3.0',
-  'Condiciones generales de contratación de proyectos y hosting',
-  $legal$# Condiciones generales de contratación de proyectos y hosting
+-- 05 · contract_terms
+DO $publicar$
+DECLARE
+  v_contenido text := $legal$# Condiciones generales de contratación de proyectos y hosting
 
 ## 1. Partes y objeto
 Estas condiciones regulan los proyectos que MODIRA (Adrián Modino Merino, NIF 06641212P, Calle Lisboa 25, 28670 Villaviciosa de Odón, Madrid, info@modira.es) realiza para sus clientes: análisis, diseño, implantación e integración de automatizaciones, desarrollo de software a medida, documentación y formación asociada. También regulan el servicio de hosting con el que MODIRA ejecuta en su infraestructura las automatizaciones de esos proyectos.
@@ -635,14 +656,19 @@ Versión 3.0. En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 
 - el presupuesto indica qué herramientas de terceros necesita la solución, quién las contrata y quién paga su consumo (apartado 4);
 - describe la cancelación del proyecto registrada por MODIRA (apartado 20).
 Los presupuestos aceptados con la versión 2.1 siguen rigiéndose por ella; el hosting de esos proyectos se rige por esta versión a partir del 8 de enero de 2027, 30 días después de su publicación.
-$legal$
-);
+$legal$;
+BEGIN
+  IF encode(extensions.digest(convert_to(v_contenido, 'UTF8'), 'sha256'), 'hex') <> '3a6abf58e9b4618fd151eb77a97f5c88c07877c748c12ef9a8a3a8559d66165a' THEN
+    RAISE EXCEPTION '251: el texto de contract_terms no coincide con supabase/legal/contract_terms.md';
+  END IF;
+  PERFORM public.publish_legal_document_version('contract_terms', '3.0', 'Condiciones generales de contratación de proyectos y hosting', v_contenido);
+END
+$publicar$;
 
-SELECT public.publish_legal_document_version(
-  'maintenance_contract_terms',
-  '3.0',
-  'Condiciones generales del servicio de mantenimiento Modira Care',
-  $legal$# Condiciones generales del servicio de mantenimiento Modira Care
+-- 06 · maintenance_contract_terms
+DO $publicar$
+DECLARE
+  v_contenido text := $legal$# Condiciones generales del servicio de mantenimiento Modira Care
 
 ## 1. Partes y objeto
 Estas condiciones regulan el servicio de mantenimiento Modira Care que MODIRA (Adrián Modino Merino, NIF 06641212P, Calle Lisboa 25, 28670 Villaviciosa de Odón, Madrid, info@modira.es) presta a empresas y profesionales sobre las automatizaciones y soluciones que tiene en funcionamiento.
@@ -759,14 +785,19 @@ Versión 3.0. En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 
 - al terminar, el hosting de las automatizaciones sigue con sus propias condiciones (apartado 14);
 - el coste de herramientas de terceros se rige por lo que indique el presupuesto del proyecto, sin afirmar que siempre las contrata el cliente (apartados 5 y 9).
 Los contratos celebrados con la versión 2.1 siguen rigiéndose por ella hasta su siguiente renovación posterior al 8 de enero de 2027, 30 días después de esta publicación.
-$legal$
-);
+$legal$;
+BEGIN
+  IF encode(extensions.digest(convert_to(v_contenido, 'UTF8'), 'sha256'), 'hex') <> 'a8be5d3dd42807c964dd4f65e153ab72566cccdd051d980a5c3ebb1042b9a3c5' THEN
+    RAISE EXCEPTION '251: el texto de maintenance_contract_terms no coincide con supabase/legal/maintenance_contract_terms.md';
+  END IF;
+  PERFORM public.publish_legal_document_version('maintenance_contract_terms', '3.0', 'Condiciones generales del servicio de mantenimiento Modira Care', v_contenido);
+END
+$publicar$;
 
-SELECT public.publish_legal_document_version(
-  'maintenance_specific_conditions',
-  '3.0',
-  'Condiciones particulares de los planes Modira Care',
-  $legal$# Condiciones particulares de los planes Modira Care
+-- 07 · maintenance_specific_conditions
+DO $publicar$
+DECLARE
+  v_contenido text := $legal$# Condiciones particulares de los planes Modira Care
 
 ## 1. Objeto
 Estas condiciones particulares detallan lo que incluye cada plan de Modira Care. Completan las Condiciones generales del servicio de mantenimiento Modira Care y prevalecen sobre ellas en lo que regulan expresamente. El plan contratado, su precio y el proyecto cubierto figuran en el contrato de mantenimiento del Área de Cliente.
@@ -819,14 +850,19 @@ El plan Custom se ofrece cuando ningún plan estándar encaja. MODIRA envía una
 
 ## 9. Versión
 Versión 3.0. En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 2.1 de 4 de diciembre de 2026: añade la modalidad de hosting incluida en cada plan y aclara que solo una propuesta Custom puede acumular horas. Cada contrato queda vinculado a la versión vigente al contratar; los cambios posteriores se comunican con 30 días de antelación.
-$legal$
-);
+$legal$;
+BEGIN
+  IF encode(extensions.digest(convert_to(v_contenido, 'UTF8'), 'sha256'), 'hex') <> '90c186afd55df939550320fb4308bcb2f9a993ac185971249d29dd272f3dca5b' THEN
+    RAISE EXCEPTION '251: el texto de maintenance_specific_conditions no coincide con supabase/legal/maintenance_specific_conditions.md';
+  END IF;
+  PERFORM public.publish_legal_document_version('maintenance_specific_conditions', '3.0', 'Condiciones particulares de los planes Modira Care', v_contenido);
+END
+$publicar$;
 
-SELECT public.publish_legal_document_version(
-  'data_processing_agreement',
-  '3.0',
-  'Acuerdo de encargo del tratamiento de datos',
-  $legal$# Acuerdo de encargo del tratamiento de datos
+-- 08 · data_processing_agreement
+DO $publicar$
+DECLARE
+  v_contenido text := $legal$# Acuerdo de encargo del tratamiento de datos
 
 ## 1. Partes y naturaleza del acuerdo
 Este acuerdo regula el tratamiento de datos personales que MODIRA (Adrián Modino Merino, NIF 06641212P, Calle Lisboa 25, 28670 Villaviciosa de Odón, Madrid, info@modira.es), como encargado del tratamiento, realiza por cuenta del cliente, como responsable del tratamiento, al prestar sus servicios.
@@ -937,14 +973,19 @@ Versión 3.0. En vigor desde el 9 de diciembre de 2026 (la numeración se alinea
 - añade Hostinger (correo) y ajusta el ciclo de las copias de seguridad (apartado 12 y anexos I y II);
 - distingue las herramientas que contrata el cliente directamente de las que contrata MODIRA (apartados 5 y 7).
 Para los servicios contratados con la versión 1.1, esta versión se aplica a partir del 24 de diciembre de 2026, 15 días después de su publicación, salvo que el cliente se oponga por escrito antes de esa fecha en los términos del apartado 7.
-$legal$
-);
+$legal$;
+BEGIN
+  IF encode(extensions.digest(convert_to(v_contenido, 'UTF8'), 'sha256'), 'hex') <> '56b3671d088c5d04f80bb4a60a769a9bfc1a5c16849ae5a80896d7d47636d416' THEN
+    RAISE EXCEPTION '251: el texto de data_processing_agreement no coincide con supabase/legal/data_processing_agreement.md';
+  END IF;
+  PERFORM public.publish_legal_document_version('data_processing_agreement', '3.0', 'Acuerdo de encargo del tratamiento de datos', v_contenido);
+END
+$publicar$;
 
-SELECT public.publish_legal_document_version(
-  'audit_terms',
-  '3.0',
-  'Condiciones del diagnóstico gratuito',
-  $legal$# Condiciones del diagnóstico gratuito
+-- 09 · audit_terms
+DO $publicar$
+DECLARE
+  v_contenido text := $legal$# Condiciones del diagnóstico gratuito
 
 ## 1. Qué es el diagnóstico
 El diagnóstico gratuito (también llamado auditoría inicial) es un análisis inicial que MODIRA (Adrián Modino Merino, NIF 06641212P, info@modira.es) ofrece a empresas y profesionales para identificar qué procesos podrían automatizarse. Consiste en:
@@ -990,14 +1031,19 @@ Estas condiciones se rigen por la legislación española. Las controversias se s
 
 ## 11. Versión
 Versión 3.0. En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 2.0 de 4 de diciembre de 2026: actualiza el nombre de las Condiciones generales de contratación de proyectos y hosting. El resto no cambia.
-$legal$
-);
+$legal$;
+BEGIN
+  IF encode(extensions.digest(convert_to(v_contenido, 'UTF8'), 'sha256'), 'hex') <> 'b389437c180087adf2a82cf881728880971c7dcb4d4d1cfc640e352410f32879' THEN
+    RAISE EXCEPTION '251: el texto de audit_terms no coincide con supabase/legal/audit_terms.md';
+  END IF;
+  PERFORM public.publish_legal_document_version('audit_terms', '3.0', 'Condiciones del diagnóstico gratuito', v_contenido);
+END
+$publicar$;
 
-SELECT public.publish_legal_document_version(
-  'ai_usage',
-  '3.0',
-  'Uso de inteligencia artificial: Modira AI',
-  $legal$# Uso de inteligencia artificial: Modira AI
+-- 10 · ai_usage
+DO $publicar$
+DECLARE
+  v_contenido text := $legal$# Uso de inteligencia artificial: Modira AI
 
 ## 1. Qué es Modira AI
 Modira AI es un asistente conversacional basado en inteligencia artificial, disponible en www.modira.es. Responde preguntas sobre los servicios de MODIRA, su forma de trabajar y posibles ideas de automatización para empresas.
@@ -1043,14 +1089,19 @@ Este documento resume y completa la Información de privacidad, que es el texto 
 
 ## 10. Versión
 Versión 3.0. En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 2.0 de 4 de diciembre de 2026: explica la petición adicional con la que se extraen la empresa y el sector.
-$legal$
-);
+$legal$;
+BEGIN
+  IF encode(extensions.digest(convert_to(v_contenido, 'UTF8'), 'sha256'), 'hex') <> 'c0202a601546ced0692ac47a4973e9b28eeb6751eacfa48f2834f746b863e0fb' THEN
+    RAISE EXCEPTION '251: el texto de ai_usage no coincide con supabase/legal/ai_usage.md';
+  END IF;
+  PERFORM public.publish_legal_document_version('ai_usage', '3.0', 'Uso de inteligencia artificial: Modira AI', v_contenido);
+END
+$publicar$;
 
-SELECT public.publish_legal_document_version(
-  'worker_privacy_information',
-  '3.0',
-  'Información de privacidad para el personal de MODIRA',
-  $legal$# Información de privacidad para el personal de MODIRA
+-- 11 · worker_privacy_information
+DO $publicar$
+DECLARE
+  v_contenido text := $legal$# Información de privacidad para el personal de MODIRA
 
 ## 1. Quién trata tus datos
 | Dato | Información |
@@ -1109,5 +1160,11 @@ MODIRA no toma decisiones sobre tu relación laboral basadas únicamente en el t
 
 ## 9. Versión
 Versión 3.0. En vigor desde el 9 de diciembre de 2026 (la numeración se alinea con el resto de textos legales). Sustituye a la versión 1.0 de 4 de diciembre de 2026: concreta los proveedores (ubicación de Supabase, copias en Google Drive y correo de Hostinger) y pide no incluir datos médicos en las ausencias. Al activar tu cuenta confirmas que has recibido esta información; no es un consentimiento, porque los tratamientos se basan en el contrato y en la ley.
-$legal$
-);
+$legal$;
+BEGIN
+  IF encode(extensions.digest(convert_to(v_contenido, 'UTF8'), 'sha256'), 'hex') <> 'f480e62fb03c5f8f36df0d74d3f75cc071716bfa2f9e67b243bbd50529b0cb54' THEN
+    RAISE EXCEPTION '251: el texto de worker_privacy_information no coincide con supabase/legal/worker_privacy_information.md';
+  END IF;
+  PERFORM public.publish_legal_document_version('worker_privacy_information', '3.0', 'Información de privacidad para el personal de MODIRA', v_contenido);
+END
+$publicar$;
