@@ -3,10 +3,11 @@
  * modelos de lenguaje, generado en el build desde src/data/site.ts para que no
  * se desincronice de la web. Solo datos que la web ya publica.
  */
-import { CARE_PLANS, HOME_FAQS, LEGAL_DOCS, SECTORS, SERVICES, SITE } from "../data/site";
+import { CARE_PLANS, HOME_FAQS, HOSTING_FACTS, HOSTING_TIERS, LEGAL_DOCS, SECTORS, SERVICES, SITE, WARRANTY_FACTS, eur as eurEs } from "../data/site";
 
 const url = (path: string) => `${SITE.url}${path}`;
 const eur = (n: number) => `${n} €`;
+const hosting = HOSTING_TIERS.map((t) => `${t.name} ${eurEs(t.price)}/mes`).join(", ");
 const plans = CARE_PLANS.map((p) => `${p.name} ${eur(p.price)}/mes (hasta ${p.hours} h/mes, alcance ${p.scope.toLowerCase()})`).join(", ");
 
 function head(): string[] {
@@ -20,7 +21,8 @@ function head(): string[] {
     "- Público: pymes de servicios, sobre todo de 5 a 100 personas, con administración o equipo comercial saturados.",
     "- Método: diagnóstico gratuito (30 min) → propuesta de una página con precio cerrado → implantación por hitos → mantenimiento Modira Care.",
     "- Principio: reglas automáticas para lo que siempre es igual, IA para lo que hay que entender y una persona para lo que hay que decidir.",
-    "- Propiedad: los flujos, el código y la documentación que construimos son del cliente.",
+    "- Propiedad: los flujos, el código y la documentación que construimos son del cliente una vez pagado el proyecto.",
+    "- Garantía: 90 días naturales desde la puesta en servicio, que se hace después de que el cliente acepte la entrega (10 días hábiles para revisarla).",
     "- MODIRA no publica todavía casos de clientes ni testimonios.",
     "",
   ];
@@ -30,6 +32,7 @@ const pricing = () => [
   "## Precios (IVA incluido)",
   "",
   `- [Precios](${url("/precios")}): diagnóstico gratuito; implantación con presupuesto cerrado tras el diagnóstico y pagos por hitos; mantenimiento Modira Care ${plans} y Custom a medida. Las horas no consumidas no se acumulan. Nuevas automatizaciones o cambios de alcance se presupuestan aparte.`,
+  `- [Hosting](${url("/precios#hosting")}): ejecución de las automatizaciones en la infraestructura de MODIRA. Una sola cuota por empresa, la de la modalidad más alta de sus proyectos en servicio: ${hosting}. Empieza con la puesta en servicio, sin permanencia; incluido en Modira Care.`,
   "",
 ];
 
@@ -83,6 +86,7 @@ export function llmsFullTxt(): string {
   }
   out.push(...pricing(), "### Planes Modira Care", "");
   for (const p of CARE_PLANS) out.push(`- ${p.name}: ${eur(p.price)}/mes, IVA incluido. ${p.pitch} Hasta ${p.hours} h de trabajo al mes. Alcance técnico ${p.scope.toLowerCase()}.`);
+  out.push("", "### Hosting", "", ...HOSTING_FACTS.map((f) => `- ${f}`), "", "### Entrega y garantía", "", ...WARRANTY_FACTS.map((f) => `- ${f}`));
   out.push("", "## Preguntas frecuentes", "", ...HOME_FAQS.map((f) => `- ${f.q} ${f.a}`), "", ...more());
   return out.join("\n");
 }

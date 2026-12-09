@@ -4,7 +4,7 @@
  * quién es MODIRA, qué ofrece y cómo se relacionan sus páginas.
  * Solo datos verificables: sin valoraciones, reseñas ni cifras inventadas.
  */
-import { CARE_PLANS, SITE } from "../data/site";
+import { CARE_PLANS, HOSTING_TIERS, SITE } from "../data/site";
 
 export const ORG_ID = `${SITE.url}/#organization`;
 export const SITE_ID = `${SITE.url}/#website`;
@@ -127,6 +127,32 @@ export function careCatalog() {
         referenceQuantity: { "@type": "QuantitativeValue", value: 1, unitCode: "MON" },
       },
       url: `${SITE.url}/precios`,
+    })),
+  };
+}
+
+/** Catálogo del hosting con los precios de hosting_tier_catalog_price (IVA incluido). */
+export const HOSTING_CATALOG_ID = `${SITE.url}/precios#hosting`;
+
+export function hostingCatalog() {
+  return {
+    "@type": "OfferCatalog",
+    "@id": HOSTING_CATALOG_ID,
+    name: "Hosting de automatizaciones",
+    itemListElement: HOSTING_TIERS.filter((t) => t.price > 0).map((t) => ({
+      "@type": "Offer",
+      name: `Hosting ${t.name}`,
+      description: `${t.text} Una sola cuota por empresa, desde la puesta en servicio, sin permanencia. Incluido en Modira Care ${t.includedIn}.`,
+      seller: { "@id": ORG_ID },
+      priceSpecification: {
+        "@type": "UnitPriceSpecification",
+        price: t.price.toFixed(2),
+        priceCurrency: "EUR",
+        valueAddedTaxIncluded: true,
+        unitText: "MONTH",
+        referenceQuantity: { "@type": "QuantitativeValue", value: 1, unitCode: "MON" },
+      },
+      url: `${SITE.url}/precios#hosting`,
     })),
   };
 }
