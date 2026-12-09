@@ -22,6 +22,8 @@ Variables (en `.env` y en Vercel; todas públicas):
 ## Estructura
 
 - `src/data/site.ts`: todo el texto comercial (servicios, sectores, planes, FAQ). Es la fuente de verdad del contenido.
+  - `SITE.phone`: teléfono de contacto, vacío hasta que se publique. Al rellenarlo (por ejemplo `"+34 600 000 000"`), aparece solo en Contacto, en el pie, en `/legal/aviso-legal` (bajo el documento), en el JSON-LD (`telephone` de la organización y de su `contactPoint`) y en `llms.txt`. No hay que tocar nada más.
+  - `SITE.sameAs`: perfiles públicos de la empresa (LinkedIn, Instagram…). Vacío, no se emite `sameAs` en el JSON-LD ni la columna «Síguenos» del pie; al añadir URLs aparecen en los dos sitios.
 - `src/components/`: Header, Footer, CookieConsent, ModiraAI, AuditForm, CareCard (tarjeta 3D), LayersFlow, etc.
 - `src/lib/`: `api` (fetch a Supabase), `consent`, `analytics`, `modiraAi`, `seo` (JSON-LD), `legalDocs`, `boot` (único script en línea).
 - `src/pages/legal/*`: privacidad, cookies, términos y condiciones de la auditoría se leen de `legal_documents` en el build. Si la lectura falla, **el build falla**, a propósito.

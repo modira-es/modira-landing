@@ -9,7 +9,7 @@ Estas condiciones particulares detallan lo que incluye cada plan de Modira Care.
 | Growth | 299 € | Hasta 6 h | Estándar | Quincenal | Profesional |
 | Business | 499 € | Hasta 12 h | Avanzado | Continua | Avanzado |
 | Custom | Según propuesta aceptada | Según propuesta | A medida | Según propuesta | Según propuesta |
-Los precios incluyen el IVA al tipo general del 21 %. Si a la empresa le corresponde otro tratamiento del IVA, el importe final se muestra antes de pagar. La facturación es mensual, por adelantado y con renovación automática. El hosting incluido cubre las automatizaciones de los proyectos del contrato, sin cuota aparte, como explican las condiciones generales del servicio.
+Los precios incluyen el IVA al tipo general del 21 %. Si a la empresa le corresponde otro tratamiento del IVA, el importe final se muestra antes de pagar. La facturación es mensual, por adelantado y con renovación automática. El hosting incluido es la ejecución, supervisión y mantenimiento técnico de las automatizaciones de los proyectos del contrato en servidores de MODIRA en la Unión Europea, sin cuota aparte, como explican las condiciones generales del servicio. No incluye las cuentas ni los consumos de servicios de terceros, que son del cliente.
 
 ## 3. Qué incluye cada plan
 | Prestación | Essential | Growth | Business |
@@ -40,7 +40,7 @@ El plan Custom se ofrece cuando ningún plan estándar encaja. MODIRA envía una
 - La prioridad indica el orden de atención. MODIRA no garantiza tiempos de respuesta ni de resolución concretos, salvo que se pacten de forma expresa en una propuesta Custom.
 
 ## 7. Horas
-- Las horas no usadas no se acumulan ni pasan al mes siguiente, salvo que una propuesta Custom diga otra cosa.
+- Las horas no usadas no se acumulan ni pasan al mes siguiente, en ningún plan, tampoco en Custom.
 - El periodo de horas coincide con el periodo de facturación mensual del contrato.
 - Si una petición va a superar las horas disponibles, MODIRA avisa antes de hacerla y la presupuesta aparte si el cliente quiere hacerla en ese mes.
 - Una funcionalidad nueva nunca entra en el mantenimiento, aunque queden horas disponibles: se presupuesta aparte.
@@ -50,4 +50,4 @@ El plan Custom se ofrece cuando ningún plan estándar encaja. MODIRA envía una
 - Cambio de plan: se aplica al inicio del siguiente periodo de facturación, sin prorrateo. Una petición por empresa cada 7 días.
 
 ## 9. Versión
-Versión 3.0. En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 2.1 de 4 de diciembre de 2026: añade la modalidad de hosting incluida en cada plan y aclara que solo una propuesta Custom puede acumular horas. Cada contrato queda vinculado a la versión vigente al contratar; los cambios posteriores se comunican con 30 días de antelación.
+Versión 3.1. En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 3.0 de 9 de diciembre de 2026: precisa qué es el hosting incluido, que las cuentas y los consumos de servicios de terceros son del cliente y que las horas no se acumulan en ningún plan, tampoco en Custom. Cada contrato queda vinculado a la versión vigente al contratar; los cambios posteriores se comunican con 30 días de antelación.

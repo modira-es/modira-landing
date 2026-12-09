@@ -46,11 +46,13 @@ export function organization() {
       "Make",
       "Zapier",
     ],
-    sameAs: [SITE.social.linkedin, SITE.social.instagram],
+    ...(SITE.sameAs.length ? { sameAs: [...SITE.sameAs] } : {}),
+    ...(SITE.phone ? { telephone: SITE.phone } : {}),
     contactPoint: {
       "@type": "ContactPoint",
       contactType: "sales",
       email: SITE.email,
+      ...(SITE.phone ? { telephone: SITE.phone } : {}),
       availableLanguage: "es",
       areaServed: "ES",
     },
@@ -142,7 +144,7 @@ export function hostingCatalog() {
     itemListElement: HOSTING_TIERS.filter((t) => t.price > 0).map((t) => ({
       "@type": "Offer",
       name: `Hosting ${t.name}`,
-      description: `${t.text} Una sola cuota por empresa, desde la puesta en servicio, sin permanencia. Incluido en Modira Care ${t.includedIn}.`,
+      description: `Ejecución, supervisión y mantenimiento técnico de automatizaciones en servidores de MODIRA en la Unión Europea. Modalidad para: ${t.text.charAt(0).toLowerCase()}${t.text.slice(1)} Una sola cuota por empresa, desde la puesta en servicio, sin permanencia. Incluido en Modira Care ${t.includedIn}. No incluye cuentas ni consumos de terceros.`,
       seller: { "@id": ORG_ID },
       priceSpecification: {
         "@type": "UnitPriceSpecification",

@@ -3,7 +3,7 @@ import Base from "../layouts/Base.astro";
 import HeroVisual from "../components/HeroVisual.astro";
 import PageHero from "../components/PageHero.astro";
 import AiConsult from "../components/AiConsult.astro";
-import { CLIENT_PORTAL_URL, SITE } from "../data/site";
+import { CLIENT_PORTAL_URL, SITE, telHref } from "../data/site";
 import { graph, webPage } from "../lib/seo";
 
 const title = "Contacto: diagnóstico, correo y Modira AI | MODIRA";
@@ -55,6 +55,7 @@ const jsonLd = graph(webPage({ path: "/contacto", title, description, type: "Con
         <span class="link-arrow">Entrar al área de clientes <span class="arr" aria-hidden="true">→</span></span>
       </a>
     </div>
+    {SITE.phone && <p class="wrap phone-line">También puedes llamarnos al <a href={telHref(SITE.phone)}>{SITE.phone}</a>.</p>}
   </section>
 
   <AiConsult band title="¿Tienes una duda rápida?" lead="Pregúntale a Modira AI. Si tu caso necesita a una persona, te lo dirá y te llevará al diagnóstico." />
@@ -64,4 +65,5 @@ const jsonLd = graph(webPage({ path: "/contacto", title, description, type: "Con
   .ch { padding: 32px; display: flex; flex-direction: column; gap: 12px; text-align: left; font: inherit; color: inherit; cursor: pointer; }
   .ch .h3 { overflow-wrap: anywhere; }
   .ch .link-arrow { margin-top: auto; }
+  .phone-line { margin-top: 24px; color: var(--fg2b); }
 </style>

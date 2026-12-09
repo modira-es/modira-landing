@@ -1,8 +1,8 @@
 # Condiciones generales de contratación de proyectos y hosting
 
 ## 1. Partes y objeto
-Estas condiciones regulan los proyectos que MODIRA (Adrián Modino Merino, NIF 06641212P, Calle Lisboa 25, 28670 Villaviciosa de Odón, Madrid, info@modira.es) realiza para sus clientes: análisis, diseño, implantación e integración de automatizaciones, desarrollo de software a medida, documentación y formación asociada. También regulan el servicio de hosting con el que MODIRA ejecuta en su infraestructura las automatizaciones de esos proyectos.
-El cliente es la empresa o profesional que acepta el presupuesto. Estas condiciones solo se aplican a relaciones entre empresas o profesionales (B2B). MODIRA no contrata estos servicios con consumidores.
+Estas condiciones regulan los proyectos que MODIRA (Adrián Modino Merino, NIF 06641212P, Calle Lisboa 25, 28670 Villaviciosa de Odón, Madrid, info@modira.es) realiza para sus clientes: análisis, diseño, implantación e integración de automatizaciones, desarrollo de software a medida, documentación y formación asociada. También regulan el servicio de hosting: la ejecución, supervisión y mantenimiento técnico de las automatizaciones de esos proyectos en servidores de MODIRA situados en la Unión Europea.
+El cliente es la empresa o profesional que acepta el presupuesto. Estas condiciones solo se aplican a relaciones entre empresas o profesionales (B2B). MODIRA no contrata estos servicios con consumidores, por lo que no se aplican el derecho de desistimiento ni el resto de la normativa de protección de los consumidores. Al aceptar el presupuesto, el cliente declara que contrata para su actividad empresarial o profesional.
 Forman el contrato, por este orden de prevalencia:
 - el presupuesto aceptado y el alcance aprobado del proyecto, incluida la modalidad de hosting que figure en él;
 - estas condiciones generales;
@@ -28,7 +28,7 @@ La información publicada en el sitio web, el diagnóstico y las respuestas de M
 ## 4. Precio e impuestos
 El precio del proyecto es el del presupuesto aceptado. Los presupuestos detallan la base imponible, el IVA y, cuando corresponda, la retención de IRPF. El precio cubre el trabajo de MODIRA descrito en el alcance.
 La cuota de hosting no forma parte del precio del proyecto: es un servicio mensual que se rige por el apartado 14.
-Salvo que el presupuesto diga lo contrario, el precio no incluye el coste de las herramientas y servicios de terceros que necesite la solución (por ejemplo, licencias de software, consumo de APIs de inteligencia artificial, mensajería o almacenamiento). El presupuesto indica qué herramientas de terceros necesita la solución, quién las contrata y quién paga su consumo. MODIRA no añade sobrecoste a lo que factura el proveedor cuando repercute ese coste al cliente.
+Las cuentas en servicios de terceros que use la solución (por ejemplo, WhatsApp Business, correo electrónico, CRM o ERP, Google o Microsoft y APIs de inteligencia artificial) son del cliente: están a su nombre y las paga él directamente al proveedor, incluidos los consumos de inteligencia artificial, SMS o reconocimiento de documentos (OCR). MODIRA las configura con el acceso que el cliente le da. MODIRA no revende ni repercute licencias ni consumos de terceros, y ni el precio del proyecto ni la cuota de hosting los incluyen. La propuesta indica qué cuentas de terceros necesita la solución.
 
 ## 5. Pagos por hitos
 El precio del proyecto se paga en partes vinculadas a hitos. MODIRA fija la estructura antes de la aceptación, teniendo en cuenta la complejidad, la duración y el riesgo del proyecto. Las estructuras habituales son:
@@ -62,7 +62,8 @@ El cliente ve en el Área de Cliente el estado del proyecto (en desarrollo, entr
 ## 9. Obligaciones del cliente
 El cliente debe:
 - facilitar a tiempo la información, documentación, accesos y credenciales necesarios, y nombrar a una persona de contacto con capacidad de decisión;
-- mantener activas, pagadas y con los accesos necesarios las herramientas de terceros que el presupuesto le atribuya;
+- mantener a su nombre, activas, pagadas y con los accesos necesarios las cuentas en servicios de terceros que usa la solución (apartado 4);
+- si el proyecto tiene la modalidad «Sin hosting», mantener disponible, actualizada y segura la infraestructura en la que se ejecutan las automatizaciones (apartado 14.1);
 - revisar y validar los entregables en los plazos de estas condiciones;
 - tener base legal para los datos personales que la solución vaya a tratar y cumplir sus propias obligaciones como responsable del tratamiento;
 - usar las automatizaciones alojadas por MODIRA solo para fines lícitos y dentro del uso previsto en el alcance;
@@ -81,22 +82,28 @@ Cuando la solución está lista, MODIRA la entrega (demostración, entorno de pr
 - Los defectos menores que no impiden el uso no impiden la aceptación y se corrigen dentro de la garantía.
 
 ## 12. Puesta en servicio
-Una vez aceptada la entrega, MODIRA pone el proyecto en servicio y lo registra en el Área de Cliente, donde el proyecto pasa a «En servicio». Esa fecha es la de inicio de la garantía, la de instalación de las automatizaciones y la de inicio del hosting. MODIRA puede poner el proyecto en servicio aunque haya facturas del proyecto pendientes de pago, sin que eso suponga renunciar a cobrarlas.
+Una vez aceptada la entrega, MODIRA pone el proyecto en servicio y lo registra en el Área de Cliente, donde el proyecto pasa a «En servicio». Esa fecha es la de inicio de la garantía, la de instalación de las automatizaciones y la de inicio del hosting. Con la modalidad «Sin hosting», la instalación se hace en la infraestructura del cliente (apartado 14.1). MODIRA puede poner el proyecto en servicio aunque haya facturas del proyecto pendientes de pago, sin que eso suponga renunciar a cobrarlas.
 
 ## 13. Garantía
 Cada proyecto tiene una garantía de 90 días naturales desde su puesta en servicio, contando como primer día el de la puesta en servicio, salvo que el presupuesto establezca un plazo mayor. El cliente ve la fecha de fin de la garantía de cada proyecto y de cada automatización en el Área de Cliente.
 La garantía cubre, sin coste y sin consumir horas de mantenimiento, la corrección de errores atribuibles a la implantación de MODIRA en las automatizaciones entregadas y confirmadas del proyecto, es decir, cuando la solución no funciona como se describió en el alcance aprobado. Los fallos se comunican con la opción de reportar un fallo del Área de Cliente.
 La garantía no cubre:
 - cambios hechos por el cliente o por terceros en la solución;
-- cambios, caídas o limitaciones de herramientas, APIs o servicios de terceros, o la caducidad de credenciales;
+- cambios, caídas o limitaciones de herramientas, APIs o servicios de terceros, incluidas las cuentas del cliente, o la caducidad de credenciales;
+- fallos, caídas, falta de actualización o problemas de seguridad de la infraestructura del cliente, cuando el proyecto tiene la modalidad «Sin hosting»;
 - errores causados por datos incorrectos o por un uso distinto del previsto;
 - nuevas funcionalidades, mejoras o adaptaciones a procesos nuevos.
 Terminada la garantía, si el proyecto no tiene un mantenimiento Modira Care, la corrección de un fallo se presupuesta antes de hacerla y no empieza hasta que el cliente acepta el presupuesto. El hosting no incluye correcciones.
 
 ## 14. Hosting de las automatizaciones
 ### 14.1 Qué es
-El hosting consiste en que MODIRA ejecuta las automatizaciones del proyecto en la infraestructura que opera y supervisa su funcionamiento técnico. No incluye correcciones de errores, cambios ni mejoras: los errores atribuibles a MODIRA se corrigen dentro de la garantía y el resto, con Modira Care o con un presupuesto.
-Cuando MODIRA no ejecuta en su infraestructura ninguna automatización del proyecto, el proyecto tiene la modalidad «Sin hosting» y no hay cuota.
+El hosting es el servicio de ejecución, supervisión y mantenimiento técnico de las automatizaciones del cliente. Con el hosting, MODIRA:
+- ejecuta las automatizaciones del proyecto en sus servidores, situados en la Unión Europea;
+- supervisa su funcionamiento: cada ejecución y cada error quedan registrados, MODIRA revisa las incidencias y el cliente ve en el Área de Cliente el estado de cada automatización y sus incidencias;
+- mantiene actualizados y protegidos los servidores y el software con los que se ejecutan.
+El hosting no da acceso a la plataforma de automatización con la que MODIRA ejecuta los flujos: el cliente no entra en ella ni crea o edita flujos. Los cambios en las automatizaciones los hace MODIRA.
+El hosting no incluye correcciones de errores, cambios ni mejoras de las automatizaciones: los errores atribuibles a MODIRA se corrigen dentro de la garantía y el resto, con Modira Care o con un presupuesto. Tampoco incluye las cuentas ni los consumos de servicios de terceros, que son del cliente (apartado 4).
+Con la modalidad «Sin hosting», MODIRA entrega e instala las automatizaciones en la infraestructura del cliente (su propio servidor o su cuenta de n8n Cloud), con el acceso que el cliente le da, y no hay cuota. MODIRA no las ejecuta ni las supervisa. La disponibilidad, la actualización, la seguridad y el coste de esa infraestructura corresponden al cliente. La garantía cubre los errores de la implantación de MODIRA, no los fallos de esa infraestructura (apartado 13).
 
 ### 14.2 Modalidades y precios
 | Modalidad | Cuota mensual (IVA incluido) |
@@ -104,19 +111,23 @@ Cuando MODIRA no ejecuta en su infraestructura ninguna automatización del proye
 | Básico | 24,90 € |
 | Profesional | 34,90 € |
 | Avanzado | 49,90 € |
-Los precios incluyen el IVA al tipo general. Si a la empresa le corresponde otro tratamiento del IVA, el importe se ajusta y figura en la factura. La modalidad de cada proyecto figura en el presupuesto aceptado y en el Área de Cliente. MODIRA la elige según el número, la complejidad y el volumen de las automatizaciones alojadas.
+Los precios incluyen el IVA al tipo general. Si a la empresa le corresponde otro tratamiento del IVA, el importe se ajusta y figura en la factura. MODIRA fija en el presupuesto la modalidad de cada proyecto según su automatización más exigente:
+- Básico: automatizaciones sencillas, con pocos pasos y pocas integraciones.
+- Profesional: automatizaciones que conectan varias herramientas o usan inteligencia artificial.
+- Avanzado: automatizaciones críticas para la actividad del cliente, de gran volumen o con lógica compleja.
+La modalidad de cada proyecto figura en el presupuesto aceptado y en el Área de Cliente.
 
 ### 14.3 Una cuota por empresa
 Cada empresa paga una sola cuota de hosting, la de la modalidad más alta entre sus proyectos en servicio. Los proyectos cubiertos por un mantenimiento Modira Care activo no suman a esa cuota, porque el plan incluye el hosting en los términos de sus condiciones.
 
 ### 14.4 Inicio, renovación y cobro
-- El hosting empieza con la puesta en servicio del proyecto. La cuota se cobra por meses, por adelantado, desde el día en que MODIRA la da de alta, que nunca es anterior a la puesta en servicio. MODIRA no cobra el tiempo anterior al alta.
+- El hosting empieza con la puesta en servicio del proyecto, que MODIRA registra después de que el cliente acepte la entrega (apartado 12). La cuota se cobra por meses, por adelantado, desde el día en que MODIRA la da de alta, que nunca es anterior a la puesta en servicio. MODIRA no cobra el tiempo anterior al alta.
 - Se renueva cada mes de forma automática hasta la baja.
 - Si el cliente guarda un método de pago en el Área de Cliente (mediante la pasarela de Stripe), cada cuota se carga en él. Si no lo guarda, MODIRA le envía la factura de cada periodo, que debe pagarse en 15 días naturales.
 - MODIRA emite una factura por cada cuota, en las series H y HR.
 
 ### 14.5 Cambios de modalidad
-- MODIRA puede cambiar la modalidad de un proyecto cuando cambian las automatizaciones alojadas o su uso, y lo comunica al cliente en el Área de Cliente. El cliente puede pedir un cambio desde el soporte.
+- MODIRA puede cambiar la modalidad de un proyecto cuando cambian las automatizaciones alojadas o su uso, y lo comunica al cliente en el Área de Cliente, con la nueva cuota y la fecha en que se aplica. El cliente puede pedir un cambio desde el soporte.
 - Un cambio de modalidad, al alza o a la baja, se aplica en la siguiente renovación, sin prorrateo. Las facturas ya emitidas no cambian.
 - MODIRA puede actualizar los precios de las modalidades avisando con al menos 30 días naturales de antelación a la renovación en la que se aplican. Si el cliente no está de acuerdo, puede pedir la baja antes de esa renovación.
 
@@ -124,7 +135,7 @@ Cada empresa paga una sola cuota de hosting, la de la modalidad más alta entre 
 Si el cobro de una cuota falla o la factura no se paga en plazo, MODIRA avisa al cliente para que actualice el método de pago o pague la factura, y el Área de Cliente muestra el cobro pendiente. Un impago no detiene las automatizaciones. Se aplican los intereses de demora y la indemnización por costes de cobro de la Ley 3/2004. Si el impago dura más de 60 días, MODIRA puede dar por terminado el hosting avisando por escrito con 15 días naturales de antelación; en ese caso se aplica el apartado 14.8.
 
 ### 14.7 Disponibilidad
-MODIRA mantiene la infraestructura de hosting con la diligencia de un profesional del sector, pero no garantiza un funcionamiento ininterrumpido ni un porcentaje de disponibilidad concreto. Puede haber interrupciones por mantenimiento, actualizaciones, fallos de proveedores o causas ajenas a su control razonable. MODIRA avisará con antelación de las interrupciones programadas cuando sea posible. Las automatizaciones dependen también de servicios de terceros que MODIRA no controla.
+MODIRA mantiene los servidores de hosting con la diligencia de un profesional del sector, pero no garantiza un funcionamiento ininterrumpido ni un porcentaje de disponibilidad concreto. Puede haber interrupciones por mantenimiento, actualizaciones, fallos de proveedores o causas ajenas a su control razonable. MODIRA avisará con antelación de las interrupciones programadas cuando sea posible. Las automatizaciones dependen también de servicios de terceros, incluidas las cuentas del cliente, que MODIRA no controla.
 
 ### 14.8 Baja y fin del hosting
 - Sin permanencia: el cliente puede pedir la baja del hosting de un proyecto en cualquier momento desde el Área de Cliente («Solicitar baja del servicio»).
@@ -138,7 +149,8 @@ MODIRA se compromete a entregar la solución descrita en el alcance, no un resul
 ## 16. Propiedad intelectual
 - Entregables: una vez pagado el precio completo del proyecto, el cliente es titular de los flujos de automatización, el código desarrollado específicamente para él y la documentación del proyecto. MODIRA le cede en exclusiva los derechos de explotación (reproducción, transformación, distribución y comunicación pública) para todo el mundo y por el plazo máximo legal. Hasta ese pago, el cliente puede usarlos solo para las pruebas del proyecto. Que MODIRA aloje las automatizaciones no cambia su titularidad.
 - Componentes previos de MODIRA: las plantillas, librerías, metodologías, piezas reutilizables y conocimientos que MODIRA tenía antes del proyecto o desarrolla de forma general siguen siendo de MODIRA. Si forman parte de un entregable, el cliente recibe una licencia no exclusiva, perpetua, gratuita y transferible junto con la solución para usarlos y modificarlos dentro de ella.
-- Herramientas de terceros: se rigen por las licencias y condiciones de sus titulares.
+- Servicios de terceros: se rigen por las licencias y condiciones de sus titulares. Las cuentas del cliente en esos servicios son suyas.
+- Plataforma de hosting: la plataforma y los servidores con los que MODIRA ejecuta las automatizaciones son herramientas de trabajo de MODIRA y el hosting no concede al cliente ningún derecho sobre ellos. Los flujos de las automatizaciones del cliente son suyos y se le entregan exportados al terminar el hosting (apartado 14.8).
 - MODIRA puede reutilizar su conocimiento general y técnicas, sin usar información confidencial del cliente.
 - MODIRA solo mencionará al cliente como referencia comercial con su autorización expresa.
 
@@ -157,8 +169,8 @@ Cada parte responde de los daños que cause por incumplir el contrato. En todo c
 
 ## 20. Cancelación del proyecto
 El cliente puede cancelar el proyecto en cualquier momento, comunicándolo por escrito.
-- Antes de empezar los trabajos: no se factura nada; si ya pagó el pago inicial, MODIRA lo devuelve, descontando solo los costes de terceros que hubiera asumido para el proyecto con su autorización.
-- Una vez empezados: MODIRA factura el trabajo realizado hasta la cancelación, con el detalle de lo hecho, y los costes de terceros asumidos con autorización. Los pagos ya realizados se aplican a ese importe; si superan lo realizado, se devuelve la diferencia.
+- Antes de empezar los trabajos: no se factura nada; si ya pagó el pago inicial, MODIRA lo devuelve íntegro.
+- Una vez empezados: MODIRA factura el trabajo realizado hasta la cancelación, con el detalle de lo hecho. Los pagos ya realizados se aplican a ese importe; si superan lo realizado, se devuelve la diferencia.
 - Al cancelar, el cliente recibe los entregables correspondientes al trabajo pagado.
 Cuando MODIRA cierra un proyecto como cancelado en uno de los casos que le permiten estas condiciones (apartados 7, 9 y 21), lo registra con el motivo, el cliente lo ve en el Área de Cliente como «Cancelado» y se liquida el trabajo realizado como en el párrafo anterior.
 
@@ -182,10 +194,10 @@ Cada presupuesto aceptado queda vinculado a la versión de estas condiciones vig
 El contrato se rige por la legislación española. Las partes se someten a los juzgados y tribunales de Madrid capital, salvo que una norma imperativa establezca otro fuero. Antes, intentarán resolver la discrepancia de forma amistosa durante 30 días.
 
 ## 27. Versión
-Versión 3.0. En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 2.1 de 4 de diciembre de 2026. Cambios principales:
-- añade las condiciones del hosting (apartado 14): modalidades y precios, una cuota por empresa, inicio con la puesta en servicio, cobro, cambios, impago, disponibilidad, baja y fin;
-- la garantía de 90 días se cuenta desde la puesta en servicio, que MODIRA registra después de la aceptación (apartados 12 y 13);
-- detalla el plazo de revisión de la entrega: días hábiles, pausas por incidencia (máximo 3), revisión de lo corregido y aceptación por uso real (apartado 11);
-- el presupuesto indica qué herramientas de terceros necesita la solución, quién las contrata y quién paga su consumo (apartado 4);
-- describe la cancelación del proyecto registrada por MODIRA (apartado 20).
-Los presupuestos aceptados con la versión 2.1 siguen rigiéndose por ella; el hosting de esos proyectos se rige por esta versión a partir del 8 de enero de 2027, 30 días después de su publicación.
+Versión 3.1. En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 3.0 de 9 de diciembre de 2026. Cambios principales:
+- describe el hosting como servicio de ejecución, supervisión y mantenimiento técnico de las automatizaciones en servidores de MODIRA en la Unión Europea, sin acceso del cliente a la plataforma de automatización (apartados 1, 14.1 y 16);
+- explica la modalidad «Sin hosting»: instalación en la infraestructura del cliente, que MODIRA no ejecuta ni supervisa (apartados 9, 12, 13 y 14.1);
+- fija el criterio de cada modalidad: la automatización más exigente del proyecto (apartado 14.2);
+- las cuentas en servicios de terceros son del cliente, están a su nombre y las paga él; MODIRA no revende consumos (apartados 4, 9 y 16);
+- precisa el carácter B2B (apartado 1) y que, si se cancela antes de empezar, se devuelve íntegro el pago inicial (apartado 20).
+Los presupuestos aceptados con versiones anteriores siguen rigiéndose por ellas; el hosting de esos proyectos se rige por esta versión a partir del 8 de enero de 2027, 30 días después de su publicación.

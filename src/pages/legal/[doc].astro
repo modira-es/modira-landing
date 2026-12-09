@@ -6,7 +6,7 @@
  * Supabase y la página la muestra al momento (ver src/lib/legalLive.ts).
  */
 import Legal from "../../layouts/Legal.astro";
-import { LEGAL_DOCS, type LegalDocEntry } from "../../data/site";
+import { LEGAL_DOCS, SITE, telHref, type LegalDocEntry } from "../../data/site";
 import { fetchLegalDoc, fmtDate, parseLegal } from "../../lib/legalDocs";
 
 export function getStaticPaths() {
@@ -33,4 +33,10 @@ const legalTitle = (t: string, label: string) => (`${t} | MODIRA`.length <= 60 ?
     hash: doc.content_hash,
     source: "Texto vigente publicado desde el registro de documentos legales de MODIRA. La huella identifica esta versión exacta: es la que se registra cuando alguien la acepta.",
   }}
-/>
+>
+  {entry.type === "legal_notice" && SITE.phone && (
+    <aside class="doc-contact" aria-label="Otros medios de contacto">
+      <p><strong>Teléfono:</strong> <a href={telHref(SITE.phone)}>{SITE.phone}</a></p>
+    </aside>
+  )}
+</Legal>

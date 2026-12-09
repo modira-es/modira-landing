@@ -10,6 +10,7 @@ La contratación de servicios se rige por documentos específicos que se aceptan
 - Condiciones generales del servicio de mantenimiento Modira Care y condiciones particulares del plan, al contratar mantenimiento.
 - Acuerdo de encargo del tratamiento de datos, que forma parte de ambos contratos.
 - Condiciones del diagnóstico gratuito, al solicitarlo.
+El Área de Cliente no da acceso a la plataforma con la que MODIRA ejecuta las automatizaciones del hosting: su estado y sus incidencias se consultan en el Área de Cliente.
 Si hay contradicción, prevalece el documento más específico respecto de lo que regula expresamente: primero el presupuesto o las condiciones particulares aceptadas, después las condiciones generales correspondientes y, por último, estos términos.
 
 ## 3. Destinatarios: solo empresas y profesionales
@@ -17,7 +18,7 @@ La plataforma y los servicios de MODIRA se dirigen exclusivamente a empresas, pr
 - eres mayor de edad y tienes capacidad para contratar;
 - usas la plataforma en nombre de una empresa o de tu actividad profesional, no como consumidor;
 - si actúas en nombre de una empresa, tienes facultades suficientes para obligarla en las operaciones que realices.
-Al tratarse de relaciones entre empresas, no se aplica el derecho de desistimiento previsto para consumidores. Si MODIRA detecta que un usuario actúa como consumidor, podrá no aceptar su contratación o adaptar las condiciones a la normativa de consumo.
+MODIRA no contrata con consumidores. Al tratarse de relaciones entre empresas, no se aplican el derecho de desistimiento ni el resto de la normativa de protección de los consumidores. Si MODIRA detecta que un usuario actúa como consumidor, no acepta su contratación y puede cerrar su cuenta.
 
 ## 4. Registro y aceptación
 Para crear una cuenta debes facilitar datos veraces, declarar que eres mayor de edad, aceptar estos términos y confirmar que has leído la Información de privacidad. La cuenta se activa cuando ambas acciones quedan registradas.
@@ -83,4 +84,4 @@ La plataforma y la contratación se ofrecen en español. MODIRA archiva electró
 Estos términos se rigen por la legislación española. Al ser una relación entre empresas, las partes se someten, para cualquier controversia, a los juzgados y tribunales de Madrid capital, salvo que una norma imperativa establezca otro fuero. Antes de acudir a los tribunales, las partes intentarán resolver la discrepancia de forma amistosa escribiendo a info@modira.es.
 
 ## 17. Versión
-Versión 3.0. En vigor desde el 9 de diciembre de 2026 para las cuentas nuevas y desde el 24 de diciembre de 2026 para las cuentas creadas antes. Sustituye a la versión 2.1 de 4 de diciembre de 2026. Cambios: menciona el hosting de automatizaciones entre los servicios contratables y su régimen de disponibilidad, y explica cómo se avisan y aplican los cambios de estos términos.
+Versión 3.1. En vigor desde el 9 de diciembre de 2026 para las cuentas nuevas y desde el 24 de diciembre de 2026 para las cuentas creadas antes. Sustituye a la versión 3.0 de 9 de diciembre de 2026. Cambios: MODIRA no acepta la contratación de consumidores (apartado 3) y el Área de Cliente no da acceso a la plataforma de automatización (apartado 2).

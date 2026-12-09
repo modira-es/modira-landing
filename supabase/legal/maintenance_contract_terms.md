@@ -11,7 +11,7 @@ Forman el contrato, por este orden de prevalencia:
 - los Términos de uso del sitio web y del Área de Cliente.
 
 ## 2. Requisitos para contratar
-- El servicio se dirige solo a empresas y profesionales (B2B). Al tratarse de una relación entre empresas, no se aplica el derecho de desistimiento de los consumidores.
+- El servicio se contrata solo entre empresas o profesionales (B2B). MODIRA no lo contrata con consumidores, por lo que no se aplican el derecho de desistimiento ni el resto de la normativa de protección de los consumidores.
 - Se contrata desde el Área de Cliente por la persona autorizada de la empresa.
 - Cada contrato se asocia a uno o varios proyectos de la empresa. Un proyecto solo puede tener un contrato de mantenimiento activo.
 - Los datos fiscales de la empresa deben estar completos antes de pagar.
@@ -40,14 +40,14 @@ No forman parte del mantenimiento, aunque queden horas disponibles:
 - nuevas automatizaciones, integraciones, aplicaciones o módulos;
 - rediseños completos, migraciones de plataforma o cambios de arquitectura;
 - nuevas funcionalidades que cambian el alcance de la solución;
-- el coste de herramientas, licencias o consumos de servicios de terceros, salvo lo que el plan o la propuesta Custom incluyan expresamente;
+- las cuentas, licencias y consumos de servicios de terceros (por ejemplo, de inteligencia artificial, SMS u OCR), que son del cliente, están a su nombre y los paga él;
 - la recuperación de datos que el cliente debía respaldar;
 - los daños causados por manipulaciones del cliente o de terceros no autorizados por MODIRA, cuya corrección consume horas del plan.
 Estos trabajos se presupuestan aparte y no empiezan hasta que el cliente acepta el presupuesto.
 
 ## 6. Horas de trabajo
 - Cada plan incluye un número máximo de horas de trabajo al mes. MODIRA registra el tiempo efectivamente dedicado a cada trabajo y el cliente ve en el Área de Cliente el tiempo registrado, las tareas visibles y el estado de sus automatizaciones.
-- Las horas no usadas en un mes no se acumulan ni pasan al siguiente, salvo que una propuesta Custom diga otra cosa.
+- Las horas no usadas en un mes no se acumulan ni pasan al siguiente, en ningún plan, tampoco en Custom.
 - Si una petición va a superar las horas disponibles del mes, MODIRA avisa antes y ofrece dos opciones: dejarla para el mes siguiente o presupuestar las horas adicionales. MODIRA no factura horas adicionales sin aceptación previa del cliente.
 - Las incidencias críticas no se interrumpen por haber agotado las horas: MODIRA aplica las medidas urgentes para contener el problema y presupuesta lo que exceda.
 
@@ -55,17 +55,18 @@ Estos trabajos se presupuestan aparte y no empiezan hasta que el cliente acepta 
 La garantía de cada proyecto y el mantenimiento son independientes y pueden coexistir. La garantía dura 90 días naturales desde la puesta en servicio del proyecto, según las Condiciones generales de contratación de proyectos y hosting. Mientras un proyecto está en garantía, los errores atribuibles a la implantación de MODIRA se corrigen sin consumir horas del plan. El resto de trabajos del mantenimiento sí las consumen.
 
 ## 8. Hosting incluido
-Mientras el contrato está activo, el plan incluye el hosting de las automatizaciones de los proyectos que cubre, sin cuota de hosting aparte, hasta esta modalidad:
+Mientras el contrato está activo, el plan incluye el hosting de las automatizaciones de los proyectos que cubre (su ejecución, supervisión y mantenimiento técnico en servidores de MODIRA en la Unión Europea), sin cuota de hosting aparte, hasta esta modalidad:
 | Plan | Hosting incluido |
 | Essential | Básico |
 | Growth | Profesional |
 | Business | Avanzado |
 | Custom | Según la propuesta aceptada |
 Si la modalidad de hosting de un proyecto cubierto es superior a la incluida en el plan, MODIRA no cobra suplemento sin acuerdo previo: le propondrá al cliente el plan adecuado. Cuando el mantenimiento termina, el hosting de esos proyectos pasa a cobrarse según las Condiciones generales de contratación de proyectos y hosting desde la siguiente renovación de la cuota de hosting de la empresa, sin cobrar el tiempo intermedio.
+Si las automatizaciones de un proyecto cubierto se ejecutan en la infraestructura del cliente (modalidad «Sin hosting»), MODIRA presta el mantenimiento con el acceso que el cliente le da a esa infraestructura. Su disponibilidad, su actualización y su seguridad siguen correspondiendo al cliente.
 
 ## 9. Cómo se piden los trabajos
 Las incidencias y peticiones se comunican desde el soporte del Área de Cliente, indicando el proyecto o la automatización afectada. MODIRA puede detectar incidencias también por la monitorización de las automatizaciones cubiertas. La prioridad de cada petición depende de su gravedad y del plan contratado.
-Para poder prestar el servicio, el cliente debe mantener activas, pagadas y con los accesos necesarios las herramientas de terceros que le correspondan según el presupuesto del proyecto.
+Para poder prestar el servicio, el cliente debe mantener activas, pagadas y con los accesos necesarios las cuentas en servicios de terceros que usa la solución, que son del cliente y están a su nombre.
 
 ## 10. Precio, facturación y renovación
 - El precio del plan es mensual y se cobra por adelantado al inicio de cada periodo.
@@ -109,9 +110,9 @@ MODIRA puede modificar estas condiciones avisando con al menos 30 días naturale
 El contrato se rige por la legislación española. Las partes se someten a los juzgados y tribunales de Madrid capital, salvo que una norma imperativa establezca otro fuero, después de intentar durante 30 días una solución amistosa.
 
 ## 20. Versión
-Versión 3.0. En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 2.1 de 4 de diciembre de 2026. Cambios principales:
-- el plan incluye el hosting de los proyectos cubiertos hasta una modalidad por plan (apartado 8);
-- la suspensión por impago no detiene las automatizaciones alojadas (apartado 12);
-- al terminar, el hosting de las automatizaciones sigue con sus propias condiciones (apartado 14);
-- el coste de herramientas de terceros se rige por lo que indique el presupuesto del proyecto, sin afirmar que siempre las contrata el cliente (apartados 5 y 9).
-Los contratos celebrados con la versión 2.1 siguen rigiéndose por ella hasta su siguiente renovación posterior al 8 de enero de 2027, 30 días después de esta publicación.
+Versión 3.1. En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 3.0 de 9 de diciembre de 2026. Cambios principales:
+- precisa qué es el hosting incluido en el plan y cómo se presta el mantenimiento cuando las automatizaciones se ejecutan en la infraestructura del cliente (apartado 8);
+- las cuentas y los consumos de servicios de terceros son del cliente, están a su nombre y los paga él (apartados 5 y 9);
+- las horas no usadas no se acumulan en ningún plan, tampoco en Custom (apartado 6);
+- precisa el carácter B2B (apartado 2).
+Los contratos celebrados con versiones anteriores siguen rigiéndose por ellas hasta su siguiente renovación posterior al 8 de enero de 2027, 30 días después de esta publicación.

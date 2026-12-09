@@ -4,7 +4,7 @@ import HeroVisual from "../components/HeroVisual.astro";
 import PageHero from "../components/PageHero.astro";
 import FaqList from "../components/FaqList.astro";
 import CtaFinal from "../components/CtaFinal.astro";
-import { CARE_MATRIX, CARE_PLANS, HOSTING_FACTS, HOSTING_TIERS, SCOPES, WARRANTY_FACTS, eur } from "../data/site";
+import { CARE_MATRIX, CARE_PLANS, HOSTING_EXCLUDES, HOSTING_FACTS, HOSTING_INCLUDES, HOSTING_NONE, HOSTING_TIERS, SCOPES, THIRD_PARTY, WARRANTY_FACTS, eur } from "../data/site";
 import { careCatalog, faqPage, graph, hostingCatalog, webPage } from "../lib/seo";
 
 const title = "Precios: automatización, hosting y Modira Care | MODIRA";
@@ -13,11 +13,13 @@ const description =
 const FAQS = [
   { q: "¿Por qué no publicáis el precio de la implantación?", a: "Porque depende de lo que haya que automatizar y de tus herramientas. Tras el diagnóstico gratuito te damos un precio cerrado por escrito, con pagos vinculados a hitos del proyecto." },
   { q: "¿Qué plan de mantenimiento necesito?", a: "El plan mínimo depende de la complejidad de lo que mantenemos (alcance básico, estándar o avanzado). Las horas y el nivel de soporte deciden después cuánto servicio recibes cada mes." },
-  { q: "¿Las horas que no uso se acumulan?", a: "No. Las horas no consumidas no se acumulan ni pasan al mes siguiente." },
-  { q: "¿Qué pasa si falla algo que construisteis vosotros?", a: "Si es un error atribuible a nuestra implantación, lo corregimos sin consumir horas de mantenimiento durante la garantía de 90 días naturales, que empieza cuando el proyecto entra en servicio, después de que aceptes la entrega." },
-  { q: "¿Qué es el hosting y cuánto cuesta?", a: "Es la ejecución de tus automatizaciones en nuestra infraestructura. Hay una sola cuota por empresa, la de la modalidad más alta de tus proyectos en servicio: Básico 24,90 €, Profesional 34,90 € o Avanzado 49,90 € al mes, IVA incluido. Si no alojamos ninguna automatización, no hay cuota. Con Modira Care va incluido." },
-  { q: "¿Cuándo empieza a cobrarse el hosting?", a: "Cuando el proyecto entra en servicio. Es mensual, por adelantado y sin permanencia: pides la baja cuando quieras y se aplica al final del periodo pagado. Un impago nunca detiene tus automatizaciones." },
-  { q: "¿Quién paga las herramientas de terceros?", a: "Depende de cada solución: en la propuesta te indicamos qué herramientas hacen falta (una API de IA o WhatsApp Business, por ejemplo), quién las contrata y quién paga su consumo. No les ponemos sobrecoste." },
+  { q: "¿Las horas que no uso se acumulan?", a: "No. Las horas no consumidas no se acumulan ni pasan al mes siguiente, en ningún plan." },
+  { q: "¿Qué pago cada mes?", a: "Si ejecutamos tus automatizaciones, una sola cuota de hosting por empresa, según tu automatización más exigente: Básico 24,90 €, Profesional 34,90 € o Avanzado 49,90 € al mes, IVA incluido. Si contratas Modira Care pagas solo el plan, desde 149 €/mes, porque incluye el hosting. Las cuentas de terceros, como la API de IA, las pagas directamente a cada proveedor." },
+  { q: "¿Qué pasa si no quiero hosting?", a: "Eliges «Sin hosting» y no hay cuota: instalamos las automatizaciones en tu propio servidor o en tu cuenta de n8n Cloud. No las ejecutamos ni las supervisamos, y la garantía cubre los errores de nuestra implantación, no los de tu infraestructura." },
+  { q: "¿Las herramientas como WhatsApp o la IA van incluidas?", a: "No. Las cuentas en servicios de terceros (WhatsApp Business, tu correo, tu CRM, Google o Microsoft, la API de IA) son tuyas, van a tu nombre y las pagas tú, también los consumos de IA, SMS u OCR. Nosotros las configuramos con el acceso que nos des y no revendemos consumos." },
+  { q: "¿Hay permanencia?", a: "No. El hosting y Modira Care son mensuales. La baja del hosting se aplica al final del periodo pagado. En Modira Care, si cancelas al menos 7 días antes de la renovación no se cobra otro mes; si no, se cobra uno más y el servicio termina al final de ese mes." },
+  { q: "¿Qué cubre la garantía de 90 días?", a: "Corrige sin coste, y sin gastar horas de mantenimiento, los errores de nuestra implantación: que una automatización no haga lo acordado en el alcance. Empieza cuando ponemos el proyecto en servicio, después de que aceptes la entrega. No cubre cambios hechos por otros, caídas de servicios externos ni funciones nuevas." },
+  { q: "¿Puedo cambiar de nivel?", a: "Sí. Pide el cambio de modalidad de hosting desde el soporte del Área de Cliente; si cambian tus automatizaciones, también podemos proponértelo. Se aplica en la siguiente renovación, sin prorrateo, y te avisamos antes de la nueva cuota. El plan de Modira Care se cambia desde el Área de Cliente y entra en el siguiente periodo." },
 ];
 const jsonLd = graph(webPage({ path: "/precios", title, description }), careCatalog(), hostingCatalog(), faqPage("/precios", FAQS));
 const MIN: Record<string, string> = { basico: "essential", estandar: "growth", avanzado: "business" };
@@ -78,7 +80,7 @@ const EXCLUDED = [
         <li class="card card--accent st" data-reveal style="--d:120ms">
           <span class="mono accent">03 · Modira Care</span>
           <span class="num big"><span class="pre">desde </span>149 €<span class="pre">/mes</span></span>
-          <p class="muted">Soporte, mantenimiento y evolución de lo que construimos.</p>
+          <p class="muted">Soporte, mantenimiento y evolución de lo que construimos. Incluye el hosting.</p>
         </li>
       </ol>
     </div>
@@ -127,6 +129,7 @@ const EXCLUDED = [
         </div>
         <a class="btn btn-g" href="/diagnostico?plan=custom" data-track="plan_select" data-track-plan="custom" data-track-location="precios">Hablar de un plan a medida</a>
       </div>
+      <p class="care-host" data-reveal><span class="dot on" aria-hidden="true"></span><span>Todos los planes incluyen el <a href="#hosting">hosting de tus automatizaciones</a>, sin cuota aparte, y conviven con la garantía de 90 días: mientras dura, los errores de nuestra implantación no gastan horas.</span></p>
     </div>
   </section>
 
@@ -196,7 +199,7 @@ const EXCLUDED = [
         </div>
         <div class="card list" data-reveal style="--d:60ms">
           <h3 class="h4">Herramientas de terceros</h3>
-          <p class="muted">En la propuesta te indicamos qué herramientas de terceros necesita tu solución (una API de IA o WhatsApp Business, por ejemplo), quién las contrata y quién paga su consumo. No les ponemos sobrecoste.</p>
+          <p class="muted">{THIRD_PARTY}</p>
         </div>
       </div>
     </div>
@@ -207,22 +210,60 @@ const EXCLUDED = [
       <div class="section-head" data-reveal>
         <span class="mono eyebrow">Hosting · IVA incluido</span>
         <h2 class="disp h2" id="hosting-title">Hosting de tus automatizaciones</h2>
-        <p class="lead">Si ejecutamos tus automatizaciones en nuestra infraestructura, pagas una cuota mensual por empresa. Con Modira Care va incluida.</p>
+        <p class="lead">Ejecutamos tus automatizaciones en nuestros servidores de la Unión Europea, las supervisamos y mantenemos al día lo que las hace funcionar. Pagas una cuota al mes por empresa. Con Modira Care, ninguna.</p>
       </div>
-      <ul class="tiers" role="list">
-        {HOSTING_TIERS.map((t, i) => (
-          <li class:list={["card tier", { "card--dashed": t.price === 0 }]} data-reveal style={`--d:${i * 60}ms`}>
-            <span class="mono eyebrow">{t.name}</span>
-            <span class="num tprice">{eur(t.price)}<span class="pre">/mes</span></span>
-            <p class="muted">{t.text}</p>
-            <span class="mono eyebrow tinc">{t.includedIn ? `Incluido en Care ${t.includedIn}` : "Sin cuota"}</span>
-          </li>
-        ))}
-      </ul>
-      <div class="card list" data-reveal>
-        <h3 class="h4">Cómo funciona</h3>
-        <ul role="list">{HOSTING_FACTS.map((x) => <li>{x}</li>)}</ul>
-        <p class="muted sm">Condiciones completas en las <a href="/legal/condiciones-contratacion">condiciones de contratación de proyectos y hosting</a>.</p>
+
+      <div class="host-top">
+        <div class="card ladder" data-reveal>
+          <span class="mono eyebrow">Una cuota por empresa, según tu automatización más exigente</span>
+          <ol class="rungs" role="list">
+            {HOSTING_TIERS.filter((t) => t.price > 0).map((t) => (
+              <li class="rung">
+                <div class="rung-name">
+                  <h3 class="h4">{t.name}</h3>
+                  <p class="muted">{t.text}</p>
+                </div>
+                <p class="rung-price"><span class="num">{eur(t.price)}</span><span class="pre">/mes</span></p>
+              </li>
+            ))}
+          </ol>
+          <p class="muted sm">Fijamos la modalidad de cada proyecto en el presupuesto. Si tienes varios proyectos en servicio, pagas solo la modalidad más alta.</p>
+        </div>
+
+        <aside class="card card--accent care-box" aria-labelledby="host-care-title" data-reveal style="--d:60ms">
+          <span class="mono accent">Con Modira Care</span>
+          <p class="care-zero"><span class="num">0 €</span><span class="pre"> de hosting</span></p>
+          <h3 class="h4" id="host-care-title">El plan ya incluye el hosting</h3>
+          <dl class="care-map">
+            {HOSTING_TIERS.filter((t) => t.includedIn).map((t) => (
+              <div><dt>{t.includedIn}</dt><dd>hasta {t.name}</dd></div>
+            ))}
+          </dl>
+          <a class="link-arrow" href="#planes">Ver planes de Modira Care <span class="arr" aria-hidden="true">→</span></a>
+        </aside>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card list" data-reveal>
+          <h3 class="h4"><span class="dot on" aria-hidden="true"></span> Qué incluye</h3>
+          <ul role="list">{HOSTING_INCLUDES.map((x) => <li>{x}</li>)}</ul>
+        </div>
+        <div class="card list" data-reveal style="--d:60ms">
+          <h3 class="h4"><span class="dot sched" aria-hidden="true"></span> Qué no incluye</h3>
+          <ul role="list" class="off">{HOSTING_EXCLUDES.map((x) => <li>{x}</li>)}</ul>
+        </div>
+      </div>
+
+      <div class="host-notes" data-reveal>
+        <div class="note-col">
+          <h3 class="h4">Cuándo empieza y cómo se paga</h3>
+          <ul role="list" class="facts">{HOSTING_FACTS.map((x) => <li>{x}</li>)}</ul>
+        </div>
+        <div class="note-col">
+          <h3 class="h4">Sin hosting · 0 €</h3>
+          <p class="muted">{HOSTING_NONE}</p>
+          <p class="muted sm">Condiciones completas en las <a href="/legal/condiciones-contratacion">condiciones de contratación de proyectos y hosting</a>.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -273,14 +314,35 @@ const EXCLUDED = [
   .list ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
   .list li { padding-left: 24px; position: relative; }
   .list li::before { content: "+"; position: absolute; left: 0; color: var(--acc-t); font-weight: 700; }
-  .list .off li::before { content: "2"; color: var(--fg3); }
+  .list .off li::before { content: "\2212"; color: var(--fg3); }
   .sm { font-size: 14px; }
-  .tiers { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s6, 24px); }
-  @media (min-width: 560px) { .tiers { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (min-width: 1100px) { .tiers { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-  .tier { padding: 26px; display: flex; flex-direction: column; gap: 12px; }
-  .tprice { font-size: clamp(32px, 3.4vw, 40px); }
-  .tinc { margin-top: auto; }
+  .care-host { display: flex; gap: 12px; align-items: baseline; max-width: 72ch; color: var(--fg2b); }
+  .care-host .dot { flex: none; transform: translateY(-2px); }
+
+  .host-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s6, 24px); }
+  @media (min-width: 900px) { .host-top { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); } }
+  .ladder { padding: clamp(24px, 3vw, 34px); display: flex; flex-direction: column; gap: 18px; }
+  .rungs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .rung { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 24px; padding: 18px 0; border-top: 1px solid rgba(var(--lnA), 0.1); }
+  .rung:last-child { border-bottom: 1px solid rgba(var(--lnA), 0.1); }
+  .rung-name { display: flex; flex-direction: column; gap: 4px; min-inline-size: 0; }
+  .rung-price { margin: 0; white-space: nowrap; }
+  .rung-price .num { font-size: clamp(30px, 3.4vw, 40px); }
+  @media (max-width: 420px) { .rung { grid-template-columns: minmax(0, 1fr); } }
+  .care-box { padding: clamp(24px, 3vw, 34px); display: flex; flex-direction: column; gap: 14px; }
+  .care-zero { margin: 0; }
+  .care-zero .num { font-size: clamp(44px, 5vw, 60px); }
+  .care-map { margin: 0; display: flex; flex-direction: column; }
+  .care-map div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid rgba(var(--lnA), 0.1); }
+  .care-map dt { font-weight: 600; }
+  .care-map dd { margin: 0; color: var(--fg2b); }
+  .care-box .link-arrow { margin-top: auto; }
+  .host-notes { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s6, 24px); padding-top: var(--s6, 24px); border-top: 1px solid rgba(var(--lnA), 0.1); }
+  @media (min-width: 900px) { .host-notes { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 48px; } }
+  .note-col { display: flex; flex-direction: column; gap: 12px; }
+  .facts { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; color: var(--fg2b); }
+  .facts li { padding-left: 18px; position: relative; }
+  .facts li::before { content: ""; position: absolute; left: 2px; top: 0.6em; width: 6px; height: 6px; border-radius: 50%; background: var(--fg3); }
 </style>
 
 <script>

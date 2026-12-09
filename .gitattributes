@@ -1,0 +1,4 @@
+# Las migraciones legales comprueban la huella SHA-256 del texto con saltos LF:
+# un checkout con CRLF (Windows) las haría fallar.
+supabase/migrations/*.sql text eol=lf
+supabase/legal/*.md text eol=lf
