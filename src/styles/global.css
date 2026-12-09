@@ -1,6 +1,6 @@
 /* ==========================================================================
    MODIRA · Sistema Señal
-   Tokens trasladados de "Identidad Visual Modira" (Claude Design).
+   Tokens de las pizarras «Identidad visual Modira» (Azul MODIRA, 2026-12).
    Un solo tema compartido: oscuro por defecto en el diseño, claro en .light.
    El modo inicial sigue prefers-color-scheme; la elección se recuerda.
    ========================================================================== */
@@ -48,21 +48,23 @@
   --sched: #8a929b;
   --hi: #ffffff;
   --chip: #171b20;
-  --ok-bg: #12201a;
-  --ok-fg: #cff5de;
+  --ok-bg: #0e1a33;
+  --ok-fg: #c9d7ff;
   --wait-bg: #221b0f;
   --inv2: #4b5258;
   --inv3: #3a4047;
-  --acc: #3ddc84;
-  --acc-t: #3ddc84;
-  --acc-h: #7cebae;
+  --acc: #86a6ff;
+  --acc-t: #9db7ff;
+  --acc-h: #c3d3ff;
   --wait: #f5b13d;
   --wait-t: #f5b13d;
-  --cta: #3ddc84;
-  --cta-h: #6be8a3;
-  --cta-ink: #04110a;
-  --danger: #ff8a7a;
+  --cta: #86a6ff;
+  --cta-h: #a9c0ff;
+  --cta-ink: #07122b;
+  --danger: #ff6369;
   --lnA: 255, 255, 255;
+  --accA: 134, 166, 255; /* --acc en rgb, para halos y transparencias */
+  --waitA: 245, 177, 61;
   --header: rgba(10, 12, 15, 0.82);
   --m-fg: #f4f5f2;
   --m-fg2: #d9dde0;
@@ -124,21 +126,23 @@
   --sched: #8a929b;
   --hi: #000000;
   --chip: #ecebe6;
-  --ok-bg: #dff3e6;
-  --ok-fg: #0b5a31;
+  --ok-bg: #e3eafb;
+  --ok-fg: #0f2b6e;
   --wait-bg: #fbebd0;
   --inv2: #a3aab2;
   --inv3: #c9ced3;
-  --acc: #16b865;
-  --acc-t: #096b39; /* 5,4:1 sobre --band claro (AA) */
-  --acc-h: #095f33;
+  --acc: #3366e6; /* solo luz o punto «funcionando», nunca texto */
+  --acc-t: #173b8f;
+  --acc-h: #0f2b6e;
   --wait: #e99a16;
   --wait-t: #8a5300;
-  --cta: #0b7a41;
-  --cta-h: #095f33;
+  --cta: #173b8f;
+  --cta-h: #0f2b6e;
   --cta-ink: #ffffff;
-  --danger: #b3261e;
+  --danger: #b4232a;
   --lnA: 15, 18, 22;
+  --accA: 23, 59, 143;
+  --waitA: 233, 154, 22;
   --header: rgba(245, 244, 240, 0.86);
   --m-fg: #14171b;
   --m-fg2: #3b4148;
@@ -147,7 +151,7 @@
     repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.03) 0 1px, transparent 1px 3px),
     linear-gradient(160deg, #e9ebec, #b9bec3 58%, #d8dbde);
   --glare: rgba(255, 255, 255, 0.75);
-  --tglare: rgba(22, 184, 101, 0.12);
+  --tglare: rgba(23, 59, 143, 0.08);
   --sheen-blend: overlay;
   --sheen-op: 0.7;
   --card-shadow: 0 40px 70px -30px rgba(30, 35, 40, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.9);
@@ -329,12 +333,12 @@ a.card { color: var(--fg); text-decoration: none; display: flex; }
 
 /* --- Luces de estado ---------------------------------------------------- */
 .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
-.dot.on { background: var(--acc); box-shadow: 0 0 0 4px rgba(61, 220, 132, 0.16); animation: pulse 2.4s ease-in-out infinite; }
-.dot.wait { background: var(--wait); box-shadow: 0 0 0 4px rgba(245, 177, 61, 0.14); }
+.dot.on { background: var(--acc); box-shadow: 0 0 0 4px rgba(var(--accA), 0.16); animation: pulse 2.4s ease-in-out infinite; }
+.dot.wait { background: var(--wait); box-shadow: 0 0 0 4px rgba(var(--waitA), 0.14); }
 .dot.sched { background: var(--sched); }
 @keyframes pulse {
-  0%, 100% { box-shadow: 0 0 0 4px rgba(61, 220, 132, 0.16); }
-  50% { box-shadow: 0 0 0 8px rgba(61, 220, 132, 0); }
+  0%, 100% { box-shadow: 0 0 0 4px rgba(var(--accA), 0.16); }
+  50% { box-shadow: 0 0 0 8px rgba(var(--accA), 0); }
 }
 .status-pill {
   display: inline-flex; align-self: flex-start; align-items: center; gap: 10px; padding: 8px 14px;
@@ -422,6 +426,23 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .legal-prose dt { color: var(--fg3); font-size: 14px; }
 .legal-prose dd { overflow-wrap: anywhere; }
 @media (max-width: 560px) { .legal-prose dl { grid-template-columns: 1fr; } .legal-prose dd { margin-bottom: 8px; } }
+/* Tablas legales: se desplazan en horizontal dentro de su marco y lo enseñan
+   con una sombra en el borde por el que queda contenido (scroll shadows). */
+.legal-prose .table-wrap {
+  margin: 0 0 18px; overflow-x: auto; border: 1px solid rgba(var(--lnA), 0.12); border-radius: var(--r-md);
+  background:
+    linear-gradient(to right, var(--surface) 30%, transparent) left center / 40px 100% no-repeat local,
+    linear-gradient(to left, var(--surface) 30%, transparent) right center / 40px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgba(var(--lnA), 0.22), transparent) left center / 14px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgba(var(--lnA), 0.22), transparent) right center / 14px 100% no-repeat scroll,
+    var(--surface);
+}
+.legal-prose .table-wrap:focus-visible { outline: 2px solid var(--hi); outline-offset: 2px; }
+.legal-prose table { inline-size: 100%; min-inline-size: 560px; border-collapse: collapse; font-size: 14px; line-height: 1.45; overflow-wrap: normal; }
+.legal-prose th, .legal-prose td { text-align: start; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid rgba(var(--lnA), 0.08); }
+.legal-prose th { color: var(--fg); font-weight: 600; background: rgba(var(--lnA), 0.04); }
+.legal-prose tbody tr:last-child td { border-bottom: 0; }
+.legal-prose td:first-child { color: var(--fg); }
 
 /* --- Hero a pantalla completa -------------------------------------------
    Todo el hero cabe en la primera pantalla del dispositivo (100svh: la altura
@@ -444,7 +465,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
   transition: opacity 0.3s var(--ease-out);
   background:
     radial-gradient(circle at var(--mx, 50%) var(--my, 50%), var(--tglare), transparent 42%),
-    linear-gradient(115deg, transparent 30%, rgba(110, 200, 255, 0.09) 44%, rgba(120, 255, 170, 0.09) 56%, transparent 70%);
+    linear-gradient(115deg, transparent 30%, rgba(var(--lnA), 0.05) 44%, rgba(var(--accA), 0.07) 56%, transparent 70%);
   background-size: 100% 100%, 260% 260%;
   background-position: 0 0, var(--mx, 50%) var(--my, 50%);
 }
@@ -455,13 +476,12 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .hero-bg::before {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0;
   transition: opacity 0.6s var(--ease-out);
-  background-image: radial-gradient(rgba(61, 220, 132, 0.55) 1px, transparent 1.5px);
+  background-image: radial-gradient(rgba(var(--accA), 0.55) 1px, transparent 1.5px);
   background-size: 28px 28px;
   -webkit-mask-image: radial-gradient(260px circle at var(--sx, 50%) var(--sy, 50%), #000, transparent 70%);
   mask-image: radial-gradient(260px circle at var(--sx, 50%) var(--sy, 50%), #000, transparent 70%);
 }
 .hero-bg.is-lit::before { opacity: 1; }
-:root.light .hero-bg::before { background-image: radial-gradient(rgba(11, 122, 65, 0.5) 1px, transparent 1.5px); }
 
 /* Barra de progreso de lectura bajo la cabecera */
 .scroll-progress {
@@ -477,7 +497,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .prob-title { transition: color 0.5s var(--ease-out); }
 .prob-fix { margin-top: auto; font-size: 15px; color: var(--fg2); }
 .motion .prob-fix { opacity: 0; transform: translateY(8px); transition: opacity 0.5s var(--ease-out) 0.15s, transform 0.5s var(--ease-out) 0.15s; }
-.prob.is-done { border-color: rgba(61, 220, 132, 0.35); }
+.prob.is-done { border-color: rgba(var(--accA), 0.35); }
 .prob.is-done .prob-title { color: var(--fg3); text-decoration: line-through; text-decoration-color: var(--acc); text-decoration-thickness: 2px; }
 .prob.is-done .prob-fix { opacity: 1; transform: none; }
 .prob.is-done .is-auto { display: inline; }

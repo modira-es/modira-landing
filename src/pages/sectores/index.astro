@@ -4,24 +4,19 @@ import HeroVisual from "../../components/HeroVisual.astro";
 import PageHero from "../../components/PageHero.astro";
 import CtaFinal from "../../components/CtaFinal.astro";
 import { SECTORS } from "../../data/site";
-import { breadcrumb, graph, webPage } from "../../lib/seo";
+import { graph, webPage } from "../../lib/seo";
 
-const title = "Automatización por sectores: mantenimiento y asesorías | MODIRA";
+const title = "Automatización por sectores para pymes | MODIRA";
 const description =
-  "Automatizaciones pensadas para empresas de mantenimiento e instalaciones y para asesorías, despachos e ingenierías. Diagnóstico gratuito.";
-const crumbs = [
-  { name: "Inicio", path: "/" },
-  { name: "Sectores", path: "/sectores" },
-];
-const jsonLd = graph(webPage({ path: "/sectores", title, description, type: "CollectionPage", crumbs }), breadcrumb("/sectores", crumbs));
+  "Automatizaciones para empresas de mantenimiento e instalaciones y para asesorías, despachos e ingenierías. Pide tu diagnóstico gratuito de 30 minutos.";
+const jsonLd = graph(webPage({ path: "/sectores", title, description, type: "CollectionPage" }));
 ---
 
 <Base title={title} description={description} jsonLd={jsonLd}>
-  <PageHero
+  <PageHero updatedPath="/sectores"
     eyebrow="Sectores"
     title="Conocemos cómo trabaja tu sector"
     lead="Empezamos por dos sectores donde el trabajo repetitivo se come más horas. Si el tuyo no está, el diagnóstico gratuito sirve igual."
-    crumbs={crumbs}
     primary={{ href: "/diagnostico", label: "Reservar diagnóstico gratuito" }}
   >
     <HeroVisual
@@ -45,7 +40,7 @@ const jsonLd = graph(webPage({ path: "/sectores", title, description, type: "Col
             <div class="sec-copy">
               <span class="mono accent">{s.name}</span>
               <h2 class="disp h2 sec-title">{s.pain}</h2>
-              <p class="muted">{s.lead}</p>
+              <p class="muted">{s.summary}</p>
               <span class="link-arrow">Ver {s.name.toLowerCase()} <span class="arr" aria-hidden="true">→</span></span>
             </div>
             <div class="panel sec-flow" aria-hidden="true">

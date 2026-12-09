@@ -3,15 +3,11 @@ import Base from "../../layouts/Base.astro";
 import HeroVisual from "../../components/HeroVisual.astro";
 import PageHero from "../../components/PageHero.astro";
 import CtaFinal from "../../components/CtaFinal.astro";
-import { breadcrumb, graph, webPage } from "../../lib/seo";
+import { graph, webPage } from "../../lib/seo";
 
 const title = "Calculadora de ahorro por automatización | MODIRA";
 const description =
   "Calcula cuántas horas y euros al mes cuesta una tarea repetitiva en tu empresa y cuánto podrías recuperar automatizándola. Fórmula a la vista.";
-const crumbs = [
-  { name: "Inicio", path: "/" },
-  { name: "Calculadora de ahorro", path: "/recursos/calculadora-de-ahorro" },
-];
 const app = {
   "@type": "WebApplication",
   name: "Calculadora de ahorro por automatización",
@@ -20,7 +16,7 @@ const app = {
   offers: { "@type": "Offer", price: 0, priceCurrency: "EUR" },
   url: "https://www.modira.es/recursos/calculadora-de-ahorro",
 };
-const jsonLd = graph(webPage({ path: "/recursos/calculadora-de-ahorro", title, description, crumbs }), breadcrumb("/recursos/calculadora-de-ahorro", crumbs), app);
+const jsonLd = graph(webPage({ path: "/recursos/calculadora-de-ahorro", title, description }), app);
 ---
 
 <Base title={title} description={description} jsonLd={jsonLd}>
@@ -28,7 +24,6 @@ const jsonLd = graph(webPage({ path: "/recursos/calculadora-de-ahorro", title, d
     eyebrow="Herramienta gratuita"
     title="¿Cuánto te cuesta hacerlo a mano?"
     lead="Tres datos y una fórmula a la vista. Es una estimación orientativa: en el diagnóstico la afinamos con tu caso real."
-    crumbs={crumbs}
   >
     <HeroVisual
       slot="visual"

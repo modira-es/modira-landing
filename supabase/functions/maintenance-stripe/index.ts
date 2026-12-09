@@ -29,14 +29,8 @@ import { SESSION_BLOCK_MESSAGE, sessionSecurityBlock } from "../_shared/session_
 //   STRIPE_SECRET_KEY
 //   MAINTENANCE_STRIPE_WEBHOOK_SECRET
 //   MODIRA_APP_URL
-// Optional issuer snapshot variables used by the official invoice PDF:
-//   MODIRA_INVOICE_ISSUER_LEGAL_NAME
-//   MODIRA_INVOICE_ISSUER_TAX_ID
-//   MODIRA_INVOICE_ISSUER_ADDRESS
-//   MODIRA_INVOICE_ISSUER_POSTAL_CODE
-//   MODIRA_INVOICE_ISSUER_CITY
-//   MODIRA_INVOICE_ISSUER_PROVINCE
-//   MODIRA_INVOICE_ISSUER_COUNTRY
+// Issuer fiscal data: public.fiscal_issuer_settings (migration 229). The DB
+// copies it into every invoice on issue and refuses to issue while incomplete.
 //
 // Fixed maintenance plans use the official Stripe Price IDs stored in
 // public.maintenance_plans.stripe_price_id.
@@ -48,6 +42,7 @@ import { SESSION_BLOCK_MESSAGE, sessionSecurityBlock } from "../_shared/session_
 import Stripe from "npm:stripe@18.5.0";
 import { PDFDocument, StandardFonts, rgb } from "npm:pdf-lib@1.17.1";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { assertCustomerInThisEnv, customerEnvMetadata, eventBelongsToThisEnv } from "../_shared/stripe_env.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -364,6 +359,7 @@ async function getPlanByCode(planCode: string) {
     .from("maintenance_plans")
     .select("*")
     .eq("code", planCode)
+    .eq("plan_kind", "maintenance") // 242: los planes de hosting los cobra hosting-stripe
     .eq("activo", true)
     .maybeSingle();
 
@@ -532,6 +528,7 @@ async function findOrCreateStripeCustomer(
   });
 
   if (search.data.length > 0) {
+    await assertCustomerInThisEnv(stripe, search.data[0]);
     return search.data[0];
   }
 
@@ -544,10 +541,21 @@ async function findOrCreateStripeCustomer(
     metadata: {
       modira_company_id: companyId,
       ...(taxId ? { modira_tax_id: taxId } : {}),
+      ...customerEnvMetadata(),
     },
   });
 
   return customer;
+}
+
+/**
+ * Vuelta por defecto de Checkout cuando la llamada no trae success_url/cancel_url:
+ * siempre al área de cliente del portal (MODIRA_APP_URL = https://app.modira.es en
+ * producción), nunca a una ruta del CRM: quien paga el mantenimiento es el cliente.
+ */
+function portalReturnUrl(pathAndQuery: string): string {
+  const base = requireEnv(MODIRA_APP_URL, "MODIRA_APP_URL").replace(/\/+$/, "");
+  return `${base}${pathAndQuery}`;
 }
 
 function normalizeUrl(value: string | undefined, fallback: string): string {
@@ -581,6 +589,26 @@ function canCancelWithoutNextCharge(currentPeriodEnd: string | Date): boolean {
 function isoDateFromUnix(timestamp: number | null | undefined): string | null {
   if (!timestamp) return null;
   return new Date(timestamp * 1000).toISOString().slice(0, 10);
+}
+
+/**
+ * maintenance_contracts_cancel_dates_check (049) exige cancel_requested_at cuando hay
+ * cancel_effective_at. Las bajas que llegan desde Stripe (cancelación inmediata o
+ * programada en el panel de Stripe) no pasan por request_cancellation, así que la
+ * fecha de solicitud se toma de Stripe (canceled_at) o, si falta, de ahora. Si el
+ * contrato ya tenía una solicitud registrada, se conserva.
+ */
+async function cancelRequestedAtFor(subscription: Stripe.Subscription): Promise<string> {
+  const { data, error } = await supabase
+    .from("maintenance_contracts")
+    .select("cancel_requested_at")
+    .eq("stripe_subscription_id", subscription.id)
+    .maybeSingle();
+  if (error) throw error;
+  if (data?.cancel_requested_at) return data.cancel_requested_at as string;
+  return subscription.canceled_at
+    ? new Date(subscription.canceled_at * 1000).toISOString()
+    : new Date().toISOString();
 }
 
 function getRenewalDayFromPeriodStart(timestamp: number | null | undefined): number | null {
@@ -849,22 +877,60 @@ async function ensureCustomProposalAccepted(
 
   return (data || proposal) as Record<string, any>;
 }
-function assertMaintenanceLegalAcceptanceFlags(
+const MAINTENANCE_LEGAL_TYPES = [
+  "maintenance_contract_terms",
+  "maintenance_specific_conditions",
+  "data_processing_agreement",
+] as const;
+
+type MaintenanceLegalHashes = Record<(typeof MAINTENANCE_LEGAL_TYPES)[number], string>;
+
+/**
+ * Comprueba las tres aceptaciones explícitas (condiciones generales,
+ * particulares y acuerdo de encargo) y que el cliente aceptó exactamente las
+ * versiones vigentes: el portal envía el hash del texto completo que mostró.
+ */
+async function assertMaintenanceLegalAcceptance(
   body: Record<string, unknown>,
-) {
+): Promise<MaintenanceLegalHashes> {
   if (body.accept_general_conditions !== true) {
-    throw new HttpError(
-      400,
-      "Debes aceptar las condiciones generales de mantenimiento.",
-    );
+    throw new HttpError(400, "Debes aceptar las condiciones generales de mantenimiento.");
+  }
+  if (body.accept_specific_conditions !== true) {
+    throw new HttpError(400, "Debes aceptar las condiciones particulares de mantenimiento.");
+  }
+  if (body.accept_data_processing_agreement !== true) {
+    throw new HttpError(400, "Debes aceptar expresamente el acuerdo de encargo del tratamiento de datos.");
   }
 
-  if (body.accept_specific_conditions !== true) {
-    throw new HttpError(
-      400,
-      "Debes aceptar las condiciones particulares de mantenimiento.",
-    );
+  const shown = (body.accepted_document_hashes ?? {}) as Record<string, unknown>;
+  const { data, error } = await supabase
+    .from("legal_documents")
+    .select("document_type, content_hash")
+    .in("document_type", [...MAINTENANCE_LEGAL_TYPES])
+    .eq("is_current", true);
+
+  if (error) {
+    console.error("[maintenance-stripe] legal hashes lookup failed", error);
+    throw new HttpError(500, "No se pudieron comprobar las condiciones vigentes.");
   }
+
+  const current = new Map((data ?? []).map((d) => [String(d.document_type), String(d.content_hash)]));
+  const result = {} as MaintenanceLegalHashes;
+  for (const type of MAINTENANCE_LEGAL_TYPES) {
+    const hash = current.get(type);
+    if (!hash) {
+      throw new HttpError(409, "Las condiciones de mantenimiento no están disponibles. No se puede contratar.");
+    }
+    if (typeof shown[type] !== "string" || shown[type] !== hash) {
+      throw new HttpError(
+        409,
+        "Las condiciones han cambiado o no se han mostrado completas. Actualiza la página, revísalas y vuelve a aceptarlas.",
+      );
+    }
+    result[type] = hash;
+  }
+  return result;
 }
 async function recordMaintenanceLegalAcceptances(
   req: Request,
@@ -877,6 +943,7 @@ async function recordMaintenanceLegalAcceptances(
     proposalId?: string | null;
     termsVersion: string;
 specificConditionsVersion: string;
+    dpaHash: string;
   },
 ) {
   const ip =
@@ -964,6 +1031,36 @@ if (
     "Las condiciones legales han cambiado durante la contratación. Actualiza la página y vuelve a intentarlo.",
   );
 }
+
+  // Acuerdo de encargo (art. 28 RGPD): aceptación explícita y propia,
+  // vinculada a este intento de contratación.
+  const { error: dpaError } = await supabase.rpc("record_company_dpa_acceptance", {
+    p_user_id: params.userId,
+    p_company_id: params.companyId,
+    p_context: "maintenance_checkout_dpa",
+    p_expected_hash: params.dpaHash,
+    p_reference: {
+      maintenance_checkout_attempt_id: params.checkoutAttemptId,
+      stripe_checkout_session_id: params.checkoutSessionId,
+      plan_id: params.planId,
+      proposal_id: params.proposalId ?? null,
+    },
+    p_ip: ip,
+    p_user_agent: userAgent,
+  });
+
+  if (dpaError) {
+    console.error("[maintenance-stripe] DPA acceptance failed", dpaError);
+    try {
+      await stripe.checkout.sessions.expire(params.checkoutSessionId);
+    } catch (expireError) {
+      console.error("[maintenance-stripe] could not expire checkout after DPA failure", expireError);
+    }
+    throw new HttpError(
+      409,
+      "No se pudo registrar la aceptación del acuerdo de encargo. Actualiza la página y vuelve a intentarlo.",
+    );
+  }
 
 }
 async function getCurrentMaintenanceLegalVersions(): Promise<{
@@ -1194,7 +1291,7 @@ async function acceptCustomMaintenanceProposal(
 ) {
   const { user, companyId } = await requireActiveUser(req);
 
-assertMaintenanceLegalAcceptanceFlags(body);
+const maintenanceLegalHashes = await assertMaintenanceLegalAcceptance(body);
 
 const {
   termsVersion,
@@ -1270,8 +1367,8 @@ console.info("[maintenance-stripe] create_checkout_session:project_ok", {
         termsVersion,
     );
 
-    const defaultSuccess = `${requireEnv(MODIRA_APP_URL, "MODIRA_APP_URL")}/employee/maintenance?checkout=success&custom_proposal=${proposal.id}`;
-    const defaultCancel = `${requireEnv(MODIRA_APP_URL, "MODIRA_APP_URL")}/employee/maintenance?checkout=cancelled&custom_proposal=${proposal.id}`;
+    const defaultSuccess = portalReturnUrl(`/area-cliente/mantenimiento?checkout=success&custom_proposal=${proposal.id}`);
+    const defaultCancel = portalReturnUrl(`/area-cliente/mantenimiento/personalizado?checkout=cancelled&custom_proposal=${proposal.id}`);
 
     const successUrl = normalizeUrl(
       typeof body.success_url === "string" ? body.success_url : undefined,
@@ -1353,6 +1450,7 @@ modira_iva_porcentaje:
   proposalId: proposal.id,
    termsVersion,
   specificConditionsVersion,
+  dpaHash: maintenanceLegalHashes.data_processing_agreement,
 });
 
 await rememberCheckoutSession(companyId, session.id);
@@ -2136,7 +2234,7 @@ async function createCheckoutSession(req: Request, body: Record<string, unknown>
     user_id: user.id,
   });
 
-assertMaintenanceLegalAcceptanceFlags(body);
+const maintenanceLegalHashes = await assertMaintenanceLegalAcceptance(body);
 
   const company = await getCompany(companyId);
 
@@ -2205,8 +2303,8 @@ const {
       company,
     );
 
-    const defaultSuccess = `${requireEnv(MODIRA_APP_URL, "MODIRA_APP_URL")}/employee/maintenance?checkout=success`;
-    const defaultCancel = `${requireEnv(MODIRA_APP_URL, "MODIRA_APP_URL")}/employee/maintenance?checkout=cancelled`;
+    const defaultSuccess = portalReturnUrl("/area-cliente/mantenimiento?checkout=success");
+    const defaultCancel = portalReturnUrl("/area-cliente/mantenimiento?checkout=cancelled");
 
     const successUrl = normalizeUrl(
       typeof body.success_url === "string" ? body.success_url : undefined,
@@ -2284,6 +2382,7 @@ modira_iva_porcentaje:
   planId: plan.id,
   termsVersion,
   specificConditionsVersion,
+  dpaHash: maintenanceLegalHashes.data_processing_agreement,
 });
 
 await rememberCheckoutSession(companyId, session.id);
@@ -2765,26 +2864,6 @@ async function getSubscriptionStatus(req: Request, body: Record<string, unknown>
   });
 }
 
-function modiraIssuerFiscalSnapshot() {
-  const first = (...keys: string[]) => {
-    for (const key of keys) {
-      const value = Deno.env.get(key);
-      if (typeof value === "string" && value.trim()) return value.trim();
-    }
-    return null;
-  };
-
-  return {
-    legalName: first("MODIRA_INVOICE_ISSUER_LEGAL_NAME") || "Modira",
-    taxId: first("MODIRA_INVOICE_ISSUER_TAX_ID") || "",
-    address: first("MODIRA_INVOICE_ISSUER_ADDRESS"),
-    postalCode: first("MODIRA_INVOICE_ISSUER_POSTAL_CODE"),
-    city: first("MODIRA_INVOICE_ISSUER_CITY"),
-    province: first("MODIRA_INVOICE_ISSUER_PROVINCE"),
-    country: first("MODIRA_INVOICE_ISSUER_COUNTRY") || "ES",
-  };
-}
-
 function pdfSafeText(value: unknown, fallback = ""): string {
   if (value === null || value === undefined) return fallback;
   return String(value).replace(/\r/g, "").trim();
@@ -2981,29 +3060,18 @@ async function generateMaintenanceInvoicePdf(
   y -= 20;
 };
 
-  // Para rectificativas se usan deliberadamente los datos provisionales
-  // solicitados por Modira. Las facturas ordinarias conservan su configuración.
-  const issuerName = isRectification
-    ? "MODIRA"
-    : pdfSafeText(invoice.issuer_legal_name) || modiraIssuerFiscalSnapshot().legalName;
-  const issuerTaxId = isRectification
-    ? "999999"
-    : pdfSafeText(invoice.issuer_tax_id) || modiraIssuerFiscalSnapshot().taxId;
-  const issuerAddress = isRectification
-    ? "A DETERMINAR"
-    : pdfSafeText(invoice.issuer_address) || modiraIssuerFiscalSnapshot().address || "";
-  const issuerPostal = isRectification
-    ? ""
-    : pdfSafeText(invoice.issuer_postal_code) || modiraIssuerFiscalSnapshot().postalCode || "";
-  const issuerCity = isRectification
-    ? ""
-    : pdfSafeText(invoice.issuer_city) || modiraIssuerFiscalSnapshot().city || "";
-  const issuerProvince = isRectification
-    ? ""
-    : pdfSafeText(invoice.issuer_province) || modiraIssuerFiscalSnapshot().province || "";
-  const issuerCountry = isRectification
-    ? "ES"
-    : pdfSafeText(invoice.issuer_country) || modiraIssuerFiscalSnapshot().country || "ES";
+  // Emisor: exclusivamente la fotografía guardada en la factura al emitirla
+  // (trigger maintenance_invoices_aa_number_and_issuer, migración 229).
+  const issuerName = pdfSafeText(invoice.issuer_legal_name);
+  const issuerTaxId = pdfSafeText(invoice.issuer_tax_id);
+  const issuerAddress = pdfSafeText(invoice.issuer_address);
+  const issuerPostal = pdfSafeText(invoice.issuer_postal_code);
+  const issuerCity = pdfSafeText(invoice.issuer_city);
+  const issuerProvince = pdfSafeText(invoice.issuer_province);
+  const issuerCountry = pdfSafeText(invoice.issuer_country, "ES");
+  if (!issuerName || !issuerTaxId || !issuerAddress) {
+    throw new Error("La factura no tiene la fotografía fiscal del emisor; no se genera el PDF.");
+  }
 
   // Header
   drawText("MODIRA", MARGIN, y, 25, bold, accent);
@@ -3661,13 +3729,7 @@ async function createMaintenanceInvoiceRectification(
 
   const today = new Date().toISOString().slice(0, 10);
   const issuerSnapshot = {
-    issuer_legal_name: "MODIRA",
-    issuer_tax_id: "999999",
-    issuer_address: "A DETERMINAR",
-    issuer_postal_code: null,
-    issuer_city: null,
-    issuer_province: null,
-    issuer_country: "ES",
+    // Serie, número y emisor los asigna la BD al insertar (migración 229).
   };
 
   // Se genera una fila nueva con serie propia. Los importes se recalculan en
@@ -3962,7 +4024,6 @@ if (!periodStart || !periodEnd) {
   const company = await getCompany(resolvedContract.company_id);
   assertCurrentFiscalData(company);
   const fiscal = companyFiscalSnapshot(company);
-  const issuer = modiraIssuerFiscalSnapshot();
 
   // Sincronizamos ahora las fechas del contrato con Stripe. No modificamos
   // aquí los campos pending_project_* del workflow de Modira.
@@ -3975,12 +4036,18 @@ if (!periodStart || !periodEnd) {
 
   // 091: resolvemos el proyecto respecto al periodo facturado y aplicamos
   // el cambio aprobado justo al alcanzar su fecha efectiva.
-  const projectResolution = await applyMaintenanceProjectChangeForInvoicePeriod(
-    resolvedContract as Record<string, any>,
-    periodStart,
-  );
-  resolvedContract = projectResolution.contract;
-  const invoiceProjectId = projectResolution.projectId;
+  // 242: un contrato de hosting no tiene proyecto de mantenimiento; la factura
+  // (serie H, invoice_kind = hosting) la clasifica la BD a partir del contrato.
+  const isHostingContract = resolvedContract.contract_kind === "hosting";
+  let invoiceProjectId: string | null = null;
+  if (!isHostingContract) {
+    const projectResolution = await applyMaintenanceProjectChangeForInvoicePeriod(
+      resolvedContract as Record<string, any>,
+      periodStart,
+    );
+    resolvedContract = projectResolution.contract;
+    invoiceProjectId = projectResolution.projectId;
+  }
 
   const existing = await supabase
     .from("maintenance_invoices")
@@ -4088,7 +4155,9 @@ if (contractIvaAplicado) {
         : null,
       periodo_inicio: periodStart,
       periodo_fin: periodEnd,
-      descripcion: `Plan de mantenimiento ${resolvedContract.nombre_plan}`,
+      descripcion: isHostingContract
+        ? `Cuota mensual de ${resolvedContract.nombre_plan}`
+        : `Plan de mantenimiento ${resolvedContract.nombre_plan}`,
       contract_snapshot: resolvedContract.plan_snapshot,
       subtotal,
 iva_aplicado: contractIvaAplicado,
@@ -4108,13 +4177,7 @@ importe_a_pagar: stripeTotal,
       customer_city: fiscal.city,
       customer_province: fiscal.province,
       customer_country: fiscal.country,
-      issuer_legal_name: issuer.legalName,
-      issuer_tax_id: issuer.taxId,
-      issuer_address: issuer.address,
-      issuer_postal_code: issuer.postalCode,
-      issuer_city: issuer.city,
-      issuer_province: issuer.province,
-      issuer_country: issuer.country,
+      // serie, numero e issuer_* los fija la BD (migración 229).
       stripe_invoice_id: getInvoiceId(invoice),
       stripe_customer_id: typeof invoiceRecord.customer === "string"
         ? invoiceRecord.customer
@@ -4478,6 +4541,10 @@ async function handleSubscriptionUpdated(subscription: Stripe.Subscription) {
     updated_at: new Date().toISOString(),
   };
 
+  if (subscription.cancel_at_period_end) {
+    updates.cancel_requested_at = await cancelRequestedAtFor(subscription);
+  }
+
   if (currentPlan) {
     updates.plan_id = currentPlan.id;
     updates.nombre_plan = currentPlan.nombre;
@@ -4528,6 +4595,7 @@ async function handleSubscriptionDeleted(subscription: Stripe.Subscription) {
       estado: "cancelado",
       fecha_fin: isoDateFromUnix(subscription.ended_at ?? subscription.canceled_at ?? null),
       cancel_at_period_end: false,
+      cancel_requested_at: await cancelRequestedAtFor(subscription),
       cancel_effective_at: isoDateFromUnix(subscription.ended_at ?? subscription.canceled_at ?? null),
       updated_at: new Date().toISOString(),
     })
@@ -4856,6 +4924,12 @@ async function handleWebhook(req: Request) {
     return json({ error: "Invalid webhook signature" }, 400);
   }
 
+  // Evento de otro entorno (p. ej. pruebas E2E locales sobre el mismo sandbox): se confirma
+  // sin registrarlo ni procesarlo. Ver _shared/stripe_env.ts.
+  if (!(await eventBelongsToThisEnv(stripe, event))) {
+    return json({ received: true, ignored: "other_environment" });
+  }
+
   const claim = await claimStripeWebhookEvent(event);
 
   if (claim.claimed === false) {
@@ -4875,6 +4949,15 @@ async function handleWebhook(req: Request) {
   });
 
   try {
+    if (await handleHostingWebhookEvent(event)) {
+      await markStripeWebhookEventProcessed(event.id);
+      console.info("[maintenance-stripe] hosting webhook processed", {
+        event_id: event.id,
+        event_type: event.type,
+      });
+      return json({ received: true });
+    }
+
     switch (event.type) {
       case "invoice.created": {
         const invoice = event.data.object as Stripe.Invoice;
@@ -5316,6 +5399,150 @@ async function dispatchAuthenticated(req: Request, body: Record<string, unknown>
       return await attachMaintenanceCustomProposalDocument(req, body);
     default:
       throw new HttpError(400, "Acción de mantenimiento no soportada");
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 242 · Hosting. La suscripción la crea y cambia la Edge Function hosting-stripe
+// (cola hosting_billing_requests). Este endpoint, que ya recibe los webhooks de
+// la cuenta, solo sincroniza su estado, registra sus facturas con la misma
+// maquinaria fiscal (serie H) y avisa de los impagos. Nunca pausa nada.
+// ---------------------------------------------------------------------------
+function isHostingMetadata(metadata: Stripe.Metadata | null | undefined): boolean {
+  return metadata?.modira_contract_kind === "hosting";
+}
+
+function hostingSubscriptionPayload(subscription: Stripe.Subscription) {
+  const item = subscription.items?.data?.[0];
+  const priceId = typeof item?.price === "string" ? item.price : item?.price?.id;
+  return {
+    id: subscription.id,
+    item_id: item?.id ?? null,
+    customer_id: typeof subscription.customer === "string"
+      ? subscription.customer
+      : subscription.customer?.id ?? null,
+    price_id: priceId ?? null,
+    period_start: isoDateFromUnix(
+      item?.current_period_start ?? subscription.start_date ?? subscription.created,
+    ),
+    period_end: isoDateFromUnix(item?.current_period_end ?? null),
+    status: subscription.status,
+    cancel_at_period_end: subscription.cancel_at_period_end,
+    cancel_at: isoDateFromUnix(subscription.cancel_at ?? null),
+    ended_at: isoDateFromUnix(subscription.ended_at ?? subscription.canceled_at ?? null),
+    collection_method: subscription.collection_method,
+  };
+}
+
+async function syncHostingSubscription(subscription: Stripe.Subscription) {
+  const { error } = await supabase.rpc("hosting_sync_subscription", {
+    p_subscription: hostingSubscriptionPayload(subscription),
+  });
+  if (error) throw error;
+}
+
+async function saveHostingPaymentMethodFromSession(session: Stripe.Checkout.Session) {
+  const companyId = session.metadata?.modira_company_id;
+  const userId = session.metadata?.modira_user_id;
+  const setupIntentId = typeof session.setup_intent === "string"
+    ? session.setup_intent
+    : session.setup_intent?.id;
+  const customerId = typeof session.customer === "string"
+    ? session.customer
+    : session.customer?.id;
+  if (!companyId || !userId || !setupIntentId || !customerId) {
+    throw new Error("La sesión de método de pago del hosting no tiene los metadatos de Modira");
+  }
+  const setupIntent = await stripe.setupIntents.retrieve(setupIntentId, {
+    expand: ["payment_method"],
+  });
+  const paymentMethod = setupIntent.payment_method as Stripe.PaymentMethod | string | null;
+  const paymentMethodId = typeof paymentMethod === "string" ? paymentMethod : paymentMethod?.id;
+  if (setupIntent.status !== "succeeded" || !paymentMethodId) return;
+  const card = typeof paymentMethod === "string" ? null : paymentMethod?.card ?? null;
+  await stripe.customers.update(customerId, {
+    invoice_settings: { default_payment_method: paymentMethodId },
+  });
+  const { error } = await supabase.rpc("hosting_save_payment_method", {
+    p_company_id: companyId,
+    p_user_id: userId,
+    p_customer_id: customerId,
+    p_payment_method_id: paymentMethodId,
+    p_brand: card?.brand ?? null,
+    p_last4: card?.last4 ?? null,
+    p_session_id: session.id,
+  });
+  if (error) throw error;
+}
+
+// true = evento del hosting ya tratado; false = sigue el camino de mantenimiento.
+async function handleHostingWebhookEvent(event: Stripe.Event): Promise<boolean> {
+  switch (event.type) {
+    case "checkout.session.completed": {
+      const session = event.data.object as Stripe.Checkout.Session;
+      if (session.mode !== "setup" || session.metadata?.modira_purpose !== "hosting_payment_method") {
+        return false;
+      }
+      await saveHostingPaymentMethodFromSession(session);
+      return true;
+    }
+    case "customer.subscription.created":
+    case "customer.subscription.updated":
+    case "customer.subscription.deleted":
+    case "customer.subscription.paused":
+    case "customer.subscription.resumed": {
+      const subscription = event.data.object as Stripe.Subscription;
+      if (!isHostingMetadata(subscription.metadata)) return false;
+      await syncHostingSubscription(subscription);
+      return true;
+    }
+    case "invoice.created":
+    case "invoice.finalized":
+    case "invoice.paid":
+    case "invoice.payment_failed":
+    case "invoice.payment_action_required":
+    case "invoice.marked_uncollectible": {
+      const invoice = event.data.object as Stripe.Invoice;
+      const subscriptionId = getInvoiceSubscriptionId(invoice);
+      if (!subscriptionId) return false;
+      const subscription = await stripe.subscriptions.retrieve(subscriptionId);
+      if (!isHostingMetadata(subscription.metadata)) return false;
+      const contract = await getContractBySubscription(subscriptionId);
+      if (!contract) {
+        // hosting-stripe aún no ha registrado el contrato: Stripe reintentará.
+        throw new Error("Contrato de hosting todavía no registrado para la suscripción");
+      }
+      if (event.type === "invoice.created") return true;
+      await createMaintenanceInvoiceFromStripeInvoice(invoice, subscription);
+      if (event.type === "invoice.finalized") return true;
+      if (event.type === "invoice.paid") {
+        await registerMaintenancePayment(invoice);
+        const { error } = await supabase.rpc("hosting_register_payment_success", {
+          p_subscription_id: subscriptionId,
+        });
+        if (error) throw error;
+        await syncHostingSubscription(subscription);
+        return true;
+      }
+      const { error: unpaidError } = await supabase
+        .from("maintenance_invoices")
+        .update({ estado: "impagada", updated_at: new Date().toISOString() })
+        .eq("stripe_invoice_id", getInvoiceId(invoice));
+      if (unpaidError) throw unpaidError;
+      const invoiceRecord = stripeInvoiceRecord(invoice);
+      const reason = typeof invoiceRecord.last_finalization_error?.message === "string"
+        ? invoiceRecord.last_finalization_error.message
+        : "Stripe no ha podido completar el cobro de la cuota de hosting.";
+      const { error } = await supabase.rpc("hosting_register_payment_failure", {
+        p_subscription_id: subscriptionId,
+        p_stripe_invoice_id: getInvoiceId(invoice),
+        p_reason: reason,
+      });
+      if (error) throw error;
+      return true;
+    }
+    default:
+      return false;
   }
 }
 

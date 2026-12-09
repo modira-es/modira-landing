@@ -4,19 +4,15 @@ import HeroVisual from "../components/HeroVisual.astro";
 import PageHero from "../components/PageHero.astro";
 import AiConsult from "../components/AiConsult.astro";
 import { CLIENT_PORTAL_URL, SITE } from "../data/site";
-import { breadcrumb, graph, webPage } from "../lib/seo";
+import { graph, webPage } from "../lib/seo";
 
-const title = "Contacto | MODIRA";
-const description = "Habla con MODIRA: diagnóstico gratuito, correo info@modira.es, asistente Modira AI y área de clientes.";
-const crumbs = [
-  { name: "Inicio", path: "/" },
-  { name: "Contacto", path: "/contacto" },
-];
-const jsonLd = graph(webPage({ path: "/contacto", title, description, type: "ContactPage", crumbs }), breadcrumb("/contacto", crumbs));
+const title = "Contacto: diagnóstico, correo y Modira AI | MODIRA";
+const description = "Habla con MODIRA: reserva el diagnóstico gratuito de 30 minutos, escríbenos a info@modira.es, pregunta a Modira AI o entra en tu área de clientes.";
+const jsonLd = graph(webPage({ path: "/contacto", title, description, type: "ContactPage" }));
 ---
 
 <Base title={title} description={description} jsonLd={jsonLd}>
-  <PageHero eyebrow="Contacto" title="Hablemos" lead="Elige la vía que mejor te venga. Si es por un proyecto nuevo, el diagnóstico gratuito es el camino más rápido." crumbs={crumbs} >
+  <PageHero eyebrow="Contacto" title="Hablemos" lead="Elige la vía que mejor te venga. Si es por un proyecto nuevo, el diagnóstico gratuito es el camino más rápido." >
     <HeroVisual
       slot="visual"
       label="Ilustración: canales de contacto de MODIRA"

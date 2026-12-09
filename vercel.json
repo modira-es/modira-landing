@@ -28,7 +28,17 @@
     },
     {
       "source": "/quienes-somos",
-      "destination": "/sobre-modira",
+      "destination": "/como-trabajamos",
+      "permanent": true
+    },
+    {
+      "source": "/sobre-modira",
+      "destination": "/como-trabajamos",
+      "permanent": true
+    },
+    {
+      "source": "/sobre-modira/",
+      "destination": "/como-trabajamos",
       "permanent": true
     },
     {

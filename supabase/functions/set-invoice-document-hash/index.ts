@@ -598,7 +598,7 @@ async function generateInvoicePdf(
   issuerY = drawLabelValue(
     page,
     "Razón social",
-    "MODIRA",
+    safeText(invoice.issuer_legal_name, "-"),
     MARGIN_X,
     issuerY,
     columnWidth,
@@ -609,7 +609,7 @@ async function generateInvoicePdf(
   issuerY = drawLabelValue(
     page,
     "NIF / CIF / VAT",
-    "999999",
+    safeText(invoice.issuer_tax_id, "-"),
     MARGIN_X,
     issuerY - 3,
     columnWidth,
@@ -620,7 +620,7 @@ async function generateInvoicePdf(
   issuerY = drawLabelValue(
     page,
     "Dirección",
-    "A DETERMINAR",
+    safeText(invoice.issuer_address, "-"),
     MARGIN_X,
     issuerY - 3,
     columnWidth,
@@ -631,7 +631,12 @@ async function generateInvoicePdf(
   issuerY = drawLabelValue(
     page,
     "Localidad",
-    "ES",
+    [
+      safeText(invoice.issuer_postal_code),
+      safeText(invoice.issuer_city),
+      safeText(invoice.issuer_province),
+      safeText(invoice.issuer_country),
+    ].filter(Boolean).join(", ") || "-",
     MARGIN_X,
     issuerY - 3,
     columnWidth,
@@ -1771,338 +1776,6 @@ async function getOriginalInvoiceNumber(
 // de una factura todavía no documentada.
 // ============================================================
 
-async function completeFiscalFallback(
-  invoice: Record<string, any>,
-): Promise<Record<string, any>> {
-  const completed = {
-    ...invoice,
-  };
-
-  const issuerMissing =
-    !safeText(invoice.issuer_legal_name) ||
-    !safeText(invoice.issuer_tax_id) ||
-    !safeText(invoice.issuer_address) ||
-    !safeText(invoice.issuer_postal_code) ||
-    !safeText(invoice.issuer_city);
-
-  if (issuerMissing && invoice.company_id) {
-    const {
-      data: company,
-      error,
-    } = await supabaseAdmin
-      .from("companies")
-      .select(
-        "legal_name, company_name, cif_vat, address, postal_code, city, province, country",
-      )
-      .eq("id", invoice.company_id)
-      .maybeSingle();
-
-    if (error) {
-      throw new Error(
-        `No se han podido obtener los datos fiscales del emisor: ${error.message}`,
-      );
-    }
-
-    if (company) {
-      completed.issuer_legal_name =
-        safeText(
-          invoice.issuer_legal_name,
-          safeText(
-            company.legal_name,
-            safeText(
-              company.company_name,
-              "-",
-            ),
-          ),
-        );
-
-      completed.issuer_tax_id =
-        safeText(
-          invoice.issuer_tax_id,
-          safeText(company.cif_vat, "-"),
-        );
-
-      completed.issuer_address =
-        safeText(
-          invoice.issuer_address,
-          safeText(company.address, "-"),
-        );
-
-      completed.issuer_postal_code =
-        safeText(
-          invoice.issuer_postal_code,
-          safeText(company.postal_code, "-"),
-        );
-
-      completed.issuer_city =
-        safeText(
-          invoice.issuer_city,
-          safeText(company.city, "-"),
-        );
-
-      completed.issuer_province =
-        safeText(
-          invoice.issuer_province,
-          safeText(company.province, ""),
-        );
-
-      completed.issuer_country =
-        safeText(
-          invoice.issuer_country,
-          safeText(company.country, "ES"),
-        );
-    }
-  }
-
-  // ==========================================================
-  // COMPLETAR LOS DATOS DEL DESTINATARIO SIN CONFUNDIRLOS
-  // CON LOS DEL EMISOR
-  // ==========================================================
-  //
-  // issuer_*   = datos del emisor.
-  // customer_* = datos del destinatario.
-  //
-  // En una rectificativa:
-  // - original_invoice: usar los datos de la factura original.
-  // - current_company: usar los datos fiscales actuales del cliente.
-  //
-  // Nunca copiar issuer_* a customer_*.
-  // ==========================================================
-
-  let customerFallback: Record<string, any> = {};
-
-  if (invoice.rectifies_invoice_id) {
-      const {
-      data: originalData,
-      error: originalError,
-    } = await supabaseAdmin
-      .from("invoices")
-      .select(
-        [
-          "id",
-          "company_id",
-          "client_id",
-          "customer_legal_name",
-          "customer_tax_id",
-          "customer_address",
-          "customer_postal_code",
-          "customer_city",
-          "customer_province",
-          "customer_country",
-          "customer_contact_name",
-        ].join(", "),
-      )
-      .eq("id", invoice.rectifies_invoice_id)
-      .maybeSingle();
-
-    if (originalError) {
-      throw new Error(
-        `No se han podido recuperar los datos de la factura original: ${originalError.message}`,
-      );
-    }
-
-    if (!originalData) {
-      throw new Error(
-        "No se encuentra la factura original de la rectificativa.",
-      );
-    }
-
-    const original: Record<string, any> = originalData;
-    if (original.company_id !== invoice.company_id) {
-      throw new Error(
-        "La factura original no pertenece a la misma empresa.",
-      );
-    }
-
-    if (
-      invoice.rectification_customer_data_source ===
-      "original_invoice"
-    ) {
-      customerFallback = {
-        customer_legal_name: original.customer_legal_name,
-        customer_tax_id: original.customer_tax_id,
-        customer_address: original.customer_address,
-        customer_postal_code: original.customer_postal_code,
-        customer_city: original.customer_city,
-        customer_province: original.customer_province,
-        customer_country: original.customer_country,
-        customer_contact_name: original.customer_contact_name,
-      };
-    } else if (
-      invoice.rectification_customer_data_source ===
-      "current_company"
-    ) {
-      if (!original.client_id) {
-        throw new Error(
-          "La factura original no tiene un cliente asociado para recuperar sus datos fiscales actuales.",
-        );
-      }
-
-      const {
-        data: client,
-        error: clientError,
-      } = await supabaseAdmin
-        .from("clients")
-        .select(
-          "company_id, empresa, nombre, cif_vat, direccion, codigo_postal, ciudad, provincia, pais",
-        )
-        .eq("id", original.client_id)
-        .maybeSingle();
-
-      if (clientError) {
-        throw new Error(
-          `No se han podido recuperar los datos actuales del cliente: ${clientError.message}`,
-        );
-      }
-
-      if (client == null) {
-        throw new Error(
-          "No se encuentra el cliente asociado a la factura original.",
-        );
-      }
-
-      if (client.company_id !== original.company_id) {
-        throw new Error(
-          "El cliente no pertenece a la empresa de la factura original.",
-        );
-      }
-
-      customerFallback = {
-        customer_legal_name:
-          client.empresa?.trim() ||
-          client.nombre?.trim() ||
-          null,
-        customer_tax_id: client.cif_vat,
-        customer_address: client.direccion,
-        customer_postal_code: client.codigo_postal,
-        customer_city: client.ciudad,
-        customer_province: client.provincia,
-        customer_country: client.pais || "ES",
-        customer_contact_name: client.nombre,
-      };
-    }
-  } else if (invoice.client_id) {
-    const {
-      data: client,
-      error: clientError,
-    } = await supabaseAdmin
-      .from("clients")
-      .select(
-        "company_id, empresa, nombre, cif_vat, direccion, codigo_postal, ciudad, provincia, pais",
-      )
-      .eq("id", invoice.client_id)
-      .maybeSingle();
-
-    if (clientError) {
-      throw new Error(
-        `No se han podido recuperar los datos del cliente: ${clientError.message}`,
-      );
-    }
-
-    if (client && client.company_id === invoice.company_id) {
-      customerFallback = {
-        customer_legal_name:
-          client.empresa?.trim() ||
-          client.nombre?.trim() ||
-          null,
-        customer_tax_id: client.cif_vat,
-        customer_address: client.direccion,
-        customer_postal_code: client.codigo_postal,
-        customer_city: client.ciudad,
-        customer_province: client.provincia,
-        customer_country: client.pais || "ES",
-        customer_contact_name: client.nombre,
-      };
-    }
-  }
-
-    // ==========================================================
-  // DATOS DEL CLIENTE PARA EL PDF
-  // ==========================================================
-  //
-  // Se priorizan los campos issuer_* de la factura,
-  // replicando el comportamiento actual de presupuestos.
-  //
-  // Si no están disponibles, se utilizan los datos recuperados
-  // del cliente asociado y, finalmente, los customer_* guardados.
-  //
-  // ==========================================================
-
-  completed.customer_legal_name =
-    safeText(
-      invoice.issuer_legal_name,
-      safeText(
-        customerFallback.customer_legal_name,
-        safeText(invoice.customer_legal_name, "-"),
-      ),
-    );
-
-  completed.customer_tax_id =
-    safeText(
-      invoice.issuer_tax_id,
-      safeText(
-        customerFallback.customer_tax_id,
-        safeText(invoice.customer_tax_id, "-"),
-      ),
-    );
-
-  completed.customer_address =
-    safeText(
-      invoice.issuer_address,
-      safeText(
-        customerFallback.customer_address,
-        safeText(invoice.customer_address, "-"),
-      ),
-    );
-
-  completed.customer_postal_code =
-    safeText(
-      invoice.issuer_postal_code,
-      safeText(
-        customerFallback.customer_postal_code,
-        safeText(invoice.customer_postal_code, ""),
-      ),
-    );
-
-  completed.customer_city =
-    safeText(
-      invoice.issuer_city,
-      safeText(
-        customerFallback.customer_city,
-        safeText(invoice.customer_city, ""),
-      ),
-    );
-
-  completed.customer_province =
-    safeText(
-      invoice.issuer_province,
-      safeText(
-        customerFallback.customer_province,
-        safeText(invoice.customer_province, ""),
-      ),
-    );
-
-  completed.customer_country =
-    safeText(
-      invoice.issuer_country,
-      safeText(
-        customerFallback.customer_country,
-        safeText(invoice.customer_country, "ES"),
-      ),
-    );
-
-  completed.customer_contact_name =
-    safeText(
-      customerFallback.customer_contact_name,
-      safeText(invoice.customer_contact_name, ""),
-    );
-
-  return completed;
-}
-// ============================================================
-// FINALIZAR DOCUMENTO BACKEND
-// ============================================================
-
 async function finalizeBackendDocument(
   invoiceId: string,
   documentPath: string,
@@ -2133,22 +1806,33 @@ async function finalizeBackendDocument(
 // GENERAR Y FINALIZAR PDF AUTOMÁTICO
 // ============================================================
 
-async function generateAndFinalizeInvoiceDocument(
-  invoice: Record<string, any>,
-) {
-  const invoiceId =
-    String(invoice.id);
+async function prepareInvoiceIssuance(
+  invoiceId: string,
+): Promise<Record<string, any>> {
+  // Migración 229: número definitivo de la serie + fotografía fiscal de
+  // emisor (fiscal_issuer_settings) y destinatario (empresa o rectificada).
+  // Falla si falta cualquier dato: no se emite nada con datos inventados.
+  const { data, error } = await supabaseAdmin.rpc(
+    "prepare_invoice_issuance",
+    { p_invoice_id: invoiceId },
+  );
 
-  const invoiceNumber =
-    safeText(
-      invoice.numero_factura,
-    );
-
-  if (!invoiceNumber) {
+  if (error || !data) {
     throw new Error(
-      "La factura no tiene número de factura",
+      error?.message || "No se ha podido preparar la emisión de la factura",
     );
   }
+
+  return data as Record<string, any>;
+}
+
+async function generateAndFinalizeInvoiceDocument(
+  invoiceInput: Record<string, any>,
+) {
+  let invoice = invoiceInput;
+
+  const invoiceId =
+    String(invoice.id);
 
   // Una factura aceptada no puede regenerar/sustituir su documento.
   if (
@@ -2171,10 +1855,21 @@ async function generateAndFinalizeInvoiceDocument(
     );
   }
 
-  const completeInvoice =
-    await completeFiscalFallback(
-      invoice,
+  invoice = await prepareInvoiceIssuance(invoiceId);
+
+  const invoiceNumber =
+    safeText(
+      invoice.numero_factura,
     );
+
+  if (!invoiceNumber || /^(BORRADOR-|MODIRA-)/.test(invoiceNumber)) {
+    throw new Error(
+      "La factura no tiene número definitivo",
+    );
+  }
+
+  // El PDF usa exclusivamente los datos guardados en la factura.
+  const completeInvoice = invoice;
 
   const originalInvoiceNumber =
     await getOriginalInvoiceNumber(

@@ -1,6 +1,7 @@
 import { SESSION_BLOCK_MESSAGE, sessionSecurityBlock } from "../_shared/session_gate.ts";
 import Stripe from "npm:stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { assertCustomerInThisEnv, customerEnvMetadata } from "../_shared/stripe_env.ts";
 
 // Mensaje de error apto para el cliente: conserva los mensajes de
 // negocio (RAISE de la BD con P0001/42501 y errores propios) y oculta
@@ -1086,6 +1087,7 @@ Deno.serve(async (req) => {
       stripeCustomerId = typeof customer === "string"
         ? customer
         : customer?.id ?? "";
+      if (stripeCustomerId) await assertCustomerInThisEnv(stripe, stripeCustomerId);
     } else {
       const customer = await stripe.customers.create(
         {
@@ -1094,6 +1096,7 @@ Deno.serve(async (req) => {
             invoice_id: invoice.id,
             user_id: invoice.user_id,
             company_id: invoice.company_id || "",
+            ...customerEnvMetadata(),
           },
         },
         {

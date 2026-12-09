@@ -13,6 +13,7 @@ npm run check       # astro check (TypeScript)
 npm test            # vitest: hash CSP, escape del chat, parser legal, precios
 npm run build       # dist/ — lee los documentos legales vigentes de Supabase
 npm run gen:vercel  # regenera vercel.json (redirecciones, cabeceras, CSP con hash)
+npm run check:seo   # tras el build: JSON-LD, títulos, descripciones, h1 y canonical de dist/
 ```
 
 Variables (en `.env` y en Vercel; todas públicas):
@@ -35,6 +36,21 @@ Variables (en `.env` y en Vercel; todas públicas):
 | Modira AI | Edge Function `modira-ai` → `ai_conversations` / `ai_messages` |
 | Métricas clave | Edge Function `web-tracking` → `marketing_attribution_events` (solo con consentimiento) |
 | Textos legales | `legal_documents` (versión vigente y hash) |
+
+## Fechas de actualización y sitemap
+
+`src/data/updated.ts` guarda la fecha del último cambio de contenido de cada página (los servicios y sectores la llevan en su campo `updated` de `site.ts`). De ahí salen el `lastmod` del sitemap y la línea «Actualizado: mes año». Al cambiar el texto de una página, actualiza su fecha.
+
+## IndexNow (después de publicar)
+
+La clave es pública por diseño y vive en `public/994dc7f6ae3101d9f8cac798fb6e3736.txt`. Cuando la web nueva esté en producción:
+
+```bash
+node scripts/indexnow.mjs --dry-run   # lista las URLs del sitemap publicado
+node scripts/indexnow.mjs             # las envía a api.indexnow.org (Bing, Yandex, Seznam...)
+```
+
+El script se niega a enviar si la clave publicada no coincide. No forma parte del build.
 
 ## Si cambias el script de arranque
 

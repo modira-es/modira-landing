@@ -1,9 +1,92 @@
 # www.modira.es
-# Todo el contenido público puede rastrearse, indexarse y citarse,
-# también por buscadores y asistentes de IA (GPTBot, OAI-SearchBot, ClaudeBot,
-# PerplexityBot, Google-Extended...), que siguen este grupo general.
+# Todo el contenido público se puede rastrear, indexar y citar.
+# Solo se excluyen la página de agradecimiento del formulario y la 404.
+
+# Buscadores y asistentes de IA: permitidos a propósito, queremos que nos citen.
+User-agent: Googlebot
+Allow: /
+Disallow: /diagnostico/gracias
+Disallow: /404
+
+User-agent: Bingbot
+Allow: /
+Disallow: /diagnostico/gracias
+Disallow: /404
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /diagnostico/gracias
+Disallow: /404
+
+User-agent: Applebot
+Allow: /
+Disallow: /diagnostico/gracias
+Disallow: /404
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /diagnostico/gracias
+Disallow: /404
+
+User-agent: GPTBot
+Allow: /
+Disallow: /diagnostico/gracias
+Disallow: /404
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /diagnostico/gracias
+Disallow: /404
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /diagnostico/gracias
+Disallow: /404
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /diagnostico/gracias
+Disallow: /404
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /diagnostico/gracias
+Disallow: /404
+
+User-agent: Claude-User
+Allow: /
+Disallow: /diagnostico/gracias
+Disallow: /404
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /diagnostico/gracias
+Disallow: /404
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /diagnostico/gracias
+Disallow: /404
+
+User-agent: CCBot
+Allow: /
+Disallow: /diagnostico/gracias
+Disallow: /404
+
+User-agent: DuckAssistBot
+Allow: /
+Disallow: /diagnostico/gracias
+Disallow: /404
+
+User-agent: meta-externalagent
+Allow: /
+Disallow: /diagnostico/gracias
+Disallow: /404
+
+# Resto de rastreadores
 User-agent: *
 Allow: /
 Disallow: /diagnostico/gracias
+Disallow: /404
 
 Sitemap: https://www.modira.es/sitemap-index.xml

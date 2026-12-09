@@ -1,9 +1,24 @@
 ---
 import Logo from "./Logo.astro";
-import { CLIENT_PORTAL_URL, NAV } from "../data/site";
+import { CLIENT_PORTAL_URL, NAV, RESOURCES, SECTORS, SERVICES, type NavItem } from "../data/site";
 
 const path = Astro.url.pathname.replace(/\.html$/, "").replace(/\/index$/, "").replace(/\/$/, "") || "/";
 const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
+
+type MenuLink = { href: string; label: string; line?: string };
+/** Hijos de cada elemento con panel: salen de los mismos datos que /servicios/[slug] y /sectores/[slug]. */
+const menuOf = (item: NavItem): { links: MenuLink[]; extra: MenuLink[]; all: string } | null => {
+  if (item.menu === "services")
+    return {
+      links: SERVICES.map((s) => ({ href: `/servicios/${s.slug}`, label: s.area, line: s.promise })),
+      extra: RESOURCES.map((r) => ({ href: r.href, label: r.label, line: r.line })),
+      all: "Ver todos los servicios",
+    };
+  if (item.menu === "sectors")
+    return { links: SECTORS.map((s) => ({ href: `/sectores/${s.slug}`, label: s.name, line: s.pain })), extra: [], all: "Ver todos los sectores" };
+  return null;
+};
+const menus = NAV.map((item) => ({ item, menu: menuOf(item), id: `menu-${item.href.slice(1)}` }));
 ---
 
 <header class="site-header" data-header>
@@ -13,13 +28,52 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
     </a>
 
     <nav aria-label="Principal" class="primary hide-md">
-      {
-        NAV.map((item) => (
-          <a class="navlink" href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined} data-track="nav_click" data-track-item={item.label} data-track-location="header">
-            {item.label}
-          </a>
-        ))
-      }
+      <ul class="primary-list" role="list">
+        {
+          menus.map(({ item, menu, id }) => (
+            <li class={menu ? "dd" : undefined} data-dd={menu ? "" : undefined}>
+              <a class="navlink" data-dd-link={menu ? "" : undefined} href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined} data-track="nav_click" data-track-item={item.label} data-track-location="header">
+                {item.label}
+              </a>
+              {menu && (
+                <>
+                  <button class="navlink dd-btn" type="button" data-dd-btn aria-expanded="false" aria-controls={id} aria-current={isCurrent(item.href) ? "true" : undefined}>
+                    {item.label}
+                    <svg class="dd-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+                  </button>
+                  <div class="dd-panel" id={id} data-dd-panel hidden>
+                    <ul class="dd-list" role="list">
+                      {menu.links.map((l) => (
+                        <li>
+                          <a class="dd-link" href={l.href} aria-current={path === l.href ? "page" : undefined} data-track="nav_click" data-track-item={l.label} data-track-location="header">
+                            <span class="dd-name">{l.label}</span>
+                            {l.line && <span class="dd-line">{l.line}</span>}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                    {menu.extra.length > 0 && (
+                      <ul class="dd-list dd-extra" role="list">
+                        {menu.extra.map((l) => (
+                          <li>
+                            <a class="dd-link" href={l.href} aria-current={path === l.href ? "page" : undefined} data-track="nav_click" data-track-item={l.label} data-track-location="header">
+                              <span class="dd-name">{l.label}</span>
+                              {l.line && <span class="dd-line">{l.line}</span>}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    <a class="dd-all" href={item.href} aria-current={path === item.href ? "page" : undefined} data-track="nav_click" data-track-item={item.label} data-track-location="header">
+                      {menu.all} <span aria-hidden="true">→</span>
+                    </a>
+                  </div>
+                </>
+              )}
+            </li>
+          ))
+        }
+      </ul>
     </nav>
 
     <div class="actions">
@@ -46,8 +100,30 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
   </div>
   <nav aria-label="Menú móvil" class="wrap mm-nav">
     <a href="/" class="mm-link" aria-current={path === "/" ? "page" : undefined}>Inicio</a>
-    {NAV.map((item, i) => <a href={item.href} class="mm-link" style={`--i:${i + 1}`} aria-current={isCurrent(item.href) ? "page" : undefined} data-track="nav_click" data-track-item={item.label} data-track-location="mobile_menu">{item.label}</a>)}
-    <a href="/recursos/calculadora-de-ahorro" class="mm-link" style="--i:6">Calculadora de ahorro</a>
+    {
+      menus.map(({ item, menu, id }, i) =>
+        menu ? (
+          <div class="mm-group" style={`--i:${i + 1}`}>
+            <button class="mm-link mm-acc" type="button" data-mm-acc aria-expanded="false" aria-controls={`mm-${id}`} aria-current={isCurrent(item.href) ? "true" : undefined}>
+              {item.label}
+              <svg class="dd-chev" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+            </button>
+            <ul class="mm-sub" id={`mm-${id}`} role="list" hidden>
+              {[...menu.links, ...menu.extra].map((l) => (
+                <li>
+                  <a class="mm-sublink" href={l.href} aria-current={path === l.href ? "page" : undefined} data-track="nav_click" data-track-item={l.label} data-track-location="mobile_menu">{l.label}</a>
+                </li>
+              ))}
+              <li>
+                <a class="mm-sublink mm-all" href={item.href} aria-current={path === item.href ? "page" : undefined} data-track="nav_click" data-track-item={item.label} data-track-location="mobile_menu">{menu.all} <span aria-hidden="true">→</span></a>
+              </li>
+            </ul>
+          </div>
+        ) : (
+          <a href={item.href} class="mm-link" style={`--i:${i + 1}`} aria-current={isCurrent(item.href) ? "page" : undefined} data-track="nav_click" data-track-item={item.label} data-track-location="mobile_menu">{item.label}</a>
+        ),
+      )
+    }
   </nav>
   <div class="wrap mm-foot">
     <a class="btn btn-p" href="/diagnostico" data-track="cta_click" data-track-cta-id="diagnostico" data-track-cta-location="mobile_menu">Reservar diagnóstico gratuito</a>
@@ -71,7 +147,48 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
   .bar { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: var(--header-h); }
   .brand { display: inline-flex; align-items: center; color: var(--fg); text-decoration: none; min-height: 44px; }
   .brand:hover { color: var(--hi); }
-  .primary { display: flex; gap: 28px; align-items: center; }
+  .primary-list { display: flex; gap: 28px; align-items: center; margin: 0; padding: 0; list-style: none; }
+  .dd { position: relative; }
+  /* Sin JS, el elemento es un enlace a la página índice; con JS, un botón que abre el panel. */
+  .dd-btn { display: none; }
+  :global(.js) .dd [data-dd-link] { display: none; }
+  :global(.js) .dd-btn {
+    display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; cursor: pointer;
+    font: inherit; font-size: 15px; font-weight: 500; min-height: 44px;
+  }
+  .dd-chev { transition: transform var(--dur-2) var(--ease-out); }
+  [aria-expanded="true"] > .dd-chev { transform: rotate(180deg); }
+  .dd-btn[aria-current="true"], .dd-btn[aria-expanded="true"] { color: var(--hi); }
+  .dd-btn[aria-current="true"]::after {
+    content: ""; position: absolute; left: calc(50% - 10px); bottom: 2px; width: 4px; height: 4px; border-radius: 50%;
+    background: var(--acc); transform: translateX(-50%);
+  }
+  .dd-panel {
+    position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%);
+    inline-size: min(26rem, calc(100vw - 2 * var(--gutter))); z-index: 50;
+    background: var(--surface); border: 1px solid rgba(var(--lnA), 0.08); border-radius: var(--r-lg);
+    box-shadow: var(--pop-shadow); padding: var(--s2);
+  }
+  .dd-panel[hidden] { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .dd-panel:not([hidden]) { animation: ddIn var(--dur-2) var(--ease-out); }
+  }
+  @keyframes ddIn { from { opacity: 0; transform: translate(-50%, -6px); } }
+  .dd-list { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+  .dd-extra { margin-top: var(--s2); padding-top: var(--s2); border-top: 1px solid rgba(var(--lnA), 0.08); }
+  .dd-link {
+    display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: var(--r-sm);
+    color: var(--fg); text-decoration: none; min-block-size: 44px; justify-content: center;
+  }
+  .dd-link:hover { background: rgba(var(--lnA), 0.05); color: var(--hi); }
+  .dd-link[aria-current="page"] { background: rgba(var(--lnA), 0.05); }
+  .dd-link[aria-current="page"] .dd-name { color: var(--acc-t); }
+  .dd-name { font-size: 15px; font-weight: 600; line-height: 1.3; }
+  .dd-line { font-size: 13px; color: var(--fg2); line-height: 1.4; }
+  .dd-all {
+    display: flex; align-items: center; gap: 6px; margin-top: var(--s2); padding: 10px 12px; min-block-size: 44px;
+    border-top: 1px solid rgba(var(--lnA), 0.08); font-size: 14px; font-weight: 600; text-decoration: none;
+  }
   .navlink { color: var(--fg2b); text-decoration: none; font-size: 15px; font-weight: 500; position: relative; padding: 10px 0; }
   .navlink.small { font-size: 14px; }
   .navlink:hover { color: var(--hi); }
@@ -105,10 +222,24 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
     font-family: var(--font-disp); font-weight: 600; font-size: clamp(28px, 8vw, 40px); letter-spacing: -0.03em;
     color: var(--fg); text-decoration: none; padding: 10px 0; border-bottom: 1px solid rgba(var(--lnA), 0.08);
   }
-  .mm-link[aria-current="page"] { color: var(--acc-t); }
+  .mm-link[aria-current="page"], .mm-acc[aria-current="true"] { color: var(--acc-t); }
+  .mm-group { display: flex; flex-direction: column; }
+  .mm-acc {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; inline-size: 100%;
+    background: none; border: 0; border-bottom: 1px solid rgba(var(--lnA), 0.08); cursor: pointer; text-align: start;
+  }
+  .mm-sub { display: flex; flex-direction: column; margin: 0; padding: 4px 0 12px; list-style: none; border-bottom: 1px solid rgba(var(--lnA), 0.08); }
+  .mm-sub[hidden] { display: none; }
+  .mm-sublink {
+    display: flex; align-items: center; gap: 6px; min-block-size: 44px; padding: 4px 0;
+    font-size: 17px; font-weight: 500; color: var(--fg2b); text-decoration: none;
+  }
+  .mm-sublink[aria-current="page"] { color: var(--acc-t); }
+  .mm-all { color: var(--acc-t); font-weight: 600; }
   .mm-foot { display: flex; flex-direction: column; gap: 12px; padding-bottom: 32px; }
   @media (prefers-reduced-motion: no-preference) {
     .mobile-menu:not([hidden]) .mm-link { animation: mmIn 0.32s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 35ms); }
+    .mm-sub:not([hidden]) { animation: fadeIn var(--dur-2) var(--ease-out); }
     .mobile-menu:not([hidden]) { animation: fadeIn 0.2s var(--ease-out); }
   }
   @keyframes mmIn { from { opacity: 0; transform: translateY(12px); } }
@@ -146,11 +277,58 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
     window.setTimeout(() => document.body.classList.remove("theme-anim"), 350);
   });
 
+  // Paneles de la cabecera (patrón disclosure): clic, Enter o Espacio abren;
+  // Escape, clic fuera o abrir otro cierran. Escape devuelve el foco al botón.
+  const dds = Array.from(document.querySelectorAll<HTMLElement>("[data-dd]"));
+  const ddParts = (dd: HTMLElement) => ({
+    btn: dd.querySelector<HTMLButtonElement>("[data-dd-btn]")!,
+    panel: dd.querySelector<HTMLElement>("[data-dd-panel]")!,
+  });
+  const setDd = (dd: HTMLElement, open: boolean) => {
+    const { btn, panel } = ddParts(dd);
+    btn.setAttribute("aria-expanded", String(open));
+    panel.hidden = !open;
+  };
+  const closeAllDd = (except?: HTMLElement) => dds.forEach((d) => d !== except && setDd(d, false));
+  dds.forEach((dd) => {
+    const { btn } = ddParts(dd);
+    btn.addEventListener("click", () => {
+      const open = btn.getAttribute("aria-expanded") !== "true";
+      closeAllDd(dd);
+      setDd(dd, open);
+    });
+    dd.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && btn.getAttribute("aria-expanded") === "true") {
+        setDd(dd, false);
+        btn.focus();
+      }
+    });
+    // Si el foco sale del elemento (Tab fuera del panel), se cierra.
+    dd.addEventListener("focusout", (e) => {
+      const next = e.relatedTarget as Node | null;
+      if (next && !dd.contains(next)) setDd(dd, false);
+    });
+  });
+  document.addEventListener("click", (e) => {
+    const t = e.target as Node;
+    if (!dds.some((d) => d.contains(t))) closeAllDd();
+  });
+
+  // Acordeón del menú móvil (mismo patrón).
+  document.querySelectorAll<HTMLButtonElement>("[data-mm-acc]").forEach((btn) => {
+    const sub = document.getElementById(btn.getAttribute("aria-controls") || "");
+    btn.addEventListener("click", () => {
+      const open = btn.getAttribute("aria-expanded") !== "true";
+      btn.setAttribute("aria-expanded", String(open));
+      if (sub) sub.hidden = !open;
+    });
+  });
+
   // Menú móvil con trampa de foco y Escape.
   const menu = document.getElementById("mobile-menu")!;
   const openBtn = document.querySelector<HTMLButtonElement>("[data-menu-open]");
   const closeBtn = menu.querySelector<HTMLButtonElement>("[data-menu-close]");
-  const focusables = () => Array.from(menu.querySelectorAll<HTMLElement>("a, button"));
+  const focusables = () => Array.from(menu.querySelectorAll<HTMLElement>("a, button")).filter((el) => el.offsetParent !== null);
   const close = () => {
     menu.hidden = true;
     document.body.style.overflow = "";

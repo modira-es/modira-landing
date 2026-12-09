@@ -1,5 +1,6 @@
 import Stripe from "npm:stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { eventBelongsToThisEnv } from "../_shared/stripe_env.ts";
 
 const stripeSecretKey = Deno.env.get("STRIPE_SECRET_KEY");
 const webhookSecret = Deno.env.get("STRIPE_WEBHOOK_SECRET");
@@ -93,6 +94,15 @@ Deno.serve(async (request) => {
         },
       }
     );
+  }
+
+  // Evento de otro entorno (pruebas E2E locales sobre el mismo sandbox): se confirma sin
+  // procesarlo. Ver _shared/stripe_env.ts.
+  if (!(await eventBelongsToThisEnv(stripe, event))) {
+    return new Response(JSON.stringify({ received: true, ignored: "other_environment" }), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    });
   }
 
   console.log(
@@ -224,28 +234,8 @@ Deno.serve(async (request) => {
         );
       }
 
-      if (!alreadyAttached) {
-        if (
-          stripeInvoice.status !== "open" ||
-          stripeInvoice.amount_due !== paymentIntent.amount
-        ) {
-          throw new Error(
-            `La factura de Stripe ${stripeInvoiceId} no admite el pago ${paymentIntent.id}`,
-          );
-        }
-
-        await stripe.invoices.attachPayment(stripeInvoiceId, {
-          payment_intent: paymentIntent.id,
-        });
-      }
-
-      const confirmedInvoice = alreadyAttached
-        ? stripeInvoice
-        : await stripe.invoices.retrieve(stripeInvoiceId, {
-          expand: ["payments.data.payment.payment_intent"],
-        });
-      const confirmedPayments =
-        (confirmedInvoice as Stripe.Invoice & {
+      const isAttachedTo = (invoice: Stripe.Invoice) =>
+        ((invoice as Stripe.Invoice & {
           payments?: {
             data?: Array<{
               payment?: {
@@ -253,19 +243,55 @@ Deno.serve(async (request) => {
               } | null;
             }>;
           };
-        }).payments?.data ?? [];
-      const paymentIsAttached = confirmedPayments.some((entry) => {
-        const attached = entry.payment?.payment_intent;
-        const attachedId = typeof attached === "string"
-          ? attached
-          : attached?.id;
+        }).payments?.data ?? []).some((entry) => {
+          const attached = entry.payment?.payment_intent;
+          const attachedId = typeof attached === "string"
+            ? attached
+            : attached?.id;
 
-        return attachedId === paymentIntent.id;
-      });
+          return attachedId === paymentIntent.id;
+        });
 
+      let confirmedInvoice: Stripe.Invoice = stripeInvoice;
+
+      if (!alreadyAttached) {
+        if (
+          stripeInvoice.status === "open" &&
+          stripeInvoice.amount_due === paymentIntent.amount
+        ) {
+          try {
+            await stripe.invoices.attachPayment(stripeInvoiceId, {
+              payment_intent: paymentIntent.id,
+            });
+          } catch (attachError) {
+            // Carrera conocida: checkout.session.completed y payment_intent.succeeded
+            // del mismo pago llegan a la vez y ambos intentan adjuntarlo. El segundo
+            // falla porque la factura ya está pagada; se comprueba abajo si fue con
+            // este mismo pago y, si es así, se trata como ya procesado (sin 500).
+            console.warn(
+              `attachPayment ${stripeInvoiceId}/${paymentIntent.id} rechazado; se comprueba si ya estaba adjunto`,
+              attachError instanceof Error ? attachError.message : attachError,
+            );
+          }
+        }
+
+        // Releer la factura (con reintentos cortos por si el otro evento aún
+        // está terminando de adjuntar el pago).
+        for (let attempt = 0; attempt < 3; attempt++) {
+          if (attempt > 0) await new Promise((r) => setTimeout(r, 1000));
+          confirmedInvoice = await stripe.invoices.retrieve(stripeInvoiceId, {
+            expand: ["payments.data.payment.payment_intent"],
+          });
+          if (confirmedInvoice.status === "paid" && isAttachedTo(confirmedInvoice)) break;
+        }
+      }
+
+      // Seguridad intacta: solo se continúa si Stripe tiene la factura pagada
+      // precisamente con este PaymentIntent. Pagada con otro pago, anulada o
+      // con otro importe sigue siendo un error.
       if (
         confirmedInvoice.status !== "paid" ||
-        !paymentIsAttached
+        !isAttachedTo(confirmedInvoice)
       ) {
         throw new Error(
           `Stripe no confirmó como pagada la factura ${stripeInvoiceId} con el pago ${paymentIntent.id}`,

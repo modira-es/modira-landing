@@ -537,7 +537,8 @@ async function handleRequest(req: Request): Promise<Response> {
       .select(`
         id,
         rol,
-        status
+        status,
+        company_id
       `)
       .eq("id", targetUserId)
       .maybeSingle();
@@ -656,9 +657,9 @@ async function handleRequest(req: Request): Promise<Response> {
      * - Pausado
      * - Completado
      *
-     * NO BLOQUEAN:
+     * NO BLOQUEAN aquí:
      * - Pendiente
-     * - Entregado
+     * - Entregado y los estados de la 236 (ver 15-bis, por empresa)
      */
 
     const {
@@ -726,6 +727,139 @@ async function handleRequest(req: Request): Promise<Response> {
         },
         409,
       );
+    }
+
+    /*
+     * --------------------------------------------------------
+     * 15-bis. ENTREGAS, SERVICIO Y MANTENIMIENTO DE LA EMPRESA
+     * --------------------------------------------------------
+     *
+     * Migración 236 (decisión 8 de docs/propuestas/ciclo-de-vida-proyecto.md):
+     * bloquean los proyectos de la empresa del usuario (o suyos, si no
+     * tiene empresa) en Entregado, Aprobación pendiente, Aprobado o
+     * En servicio (este último incluye el hosting activo), y cualquier
+     * contrato de mantenimiento activo o pausado de la empresa.
+     */
+
+    const LIFECYCLE_BLOCKING_STATES = [
+      "Entregado",
+      "Aprobación pendiente",
+      "Aprobado",
+      "En servicio",
+    ];
+
+    const LIFECYCLE_MESSAGES: Record<string, string> = {
+      "Entregado":
+        "Hay un proyecto entregado pendiente de cierre. Dirección debe darlo por aprobado o completarlo antes de borrar la cuenta.",
+      "Aprobación pendiente":
+        "Hay una entrega pendiente de aceptación. Hay que aceptarla, resolver sus incidencias o reabrirla, y después cerrar el proyecto antes de borrar la cuenta.",
+      "Aprobado":
+        "Hay un proyecto aprobado pendiente de activar o cerrar. Dirección debe completarlo antes de borrar la cuenta.",
+      "En servicio":
+        "Hay un proyecto en servicio (con su hosting y garantía). Dirección debe completarlo y dar de baja el hosting antes de borrar la cuenta.",
+    };
+
+    const targetCompanyId: string | null =
+      (targetProfile as { company_id?: string | null } | null)?.company_id ?? null;
+
+    let lifecycleQuery = adminClient
+      .from("projects")
+      .select("id, nombre, estado")
+      .in("estado", LIFECYCLE_BLOCKING_STATES)
+      .limit(1);
+
+    lifecycleQuery = targetCompanyId
+      ? lifecycleQuery.eq("company_id", targetCompanyId)
+      : lifecycleQuery.eq("user_id", targetUserId);
+
+    const {
+      data: lifecycleProjects,
+      error: lifecycleError,
+    } = await lifecycleQuery;
+
+    if (lifecycleError) {
+      console.error("Project lifecycle check failed:", lifecycleError);
+
+      await adminClient
+        .from("account_deletion_requests")
+        .update({ status: "failed" })
+        .eq("id", requestId);
+
+      return jsonResponse(
+        { error: "Unable to verify project status" },
+        500,
+      );
+    }
+
+    if (lifecycleProjects && lifecycleProjects.length > 0) {
+      const project = lifecycleProjects[0];
+
+      await adminClient
+        .from("account_deletion_requests")
+        .update({ status: "blocked" })
+        .eq("id", requestId);
+
+      return jsonResponse(
+        {
+          error: "Account deletion blocked by a delivered or in-service project",
+          status: "blocked",
+          reason: "project_lifecycle",
+          project_id: project.id,
+          project_status: project.estado,
+          message:
+            LIFECYCLE_MESSAGES[project.estado] ??
+            "Hay un proyecto entregado o en servicio. Hay que cerrarlo antes de borrar la cuenta.",
+        },
+        409,
+      );
+    }
+
+    if (targetCompanyId) {
+      const {
+        data: companyContracts,
+        error: companyContractsError,
+      } = await adminClient
+        .from("maintenance_contracts")
+        .select("id, estado")
+        .eq("company_id", targetCompanyId)
+        .in("estado", ["activo", "pausado"])
+        .limit(1);
+
+      if (companyContractsError) {
+        console.error(
+          "Company maintenance contract check failed:",
+          companyContractsError,
+        );
+
+        await adminClient
+          .from("account_deletion_requests")
+          .update({ status: "failed" })
+          .eq("id", requestId);
+
+        return jsonResponse(
+          { error: "Unable to verify maintenance contracts" },
+          500,
+        );
+      }
+
+      if (companyContracts && companyContracts.length > 0) {
+        await adminClient
+          .from("account_deletion_requests")
+          .update({ status: "blocked" })
+          .eq("id", requestId);
+
+        return jsonResponse(
+          {
+            error: "Account deletion blocked by the company's live maintenance contract",
+            status: "blocked",
+            reason: "maintenance_contract",
+            contract_id: companyContracts[0].id,
+            message:
+              "La empresa tiene un mantenimiento activo o pausado. Hay que cancelarlo (y su suscripción) antes de borrar la cuenta.",
+          },
+          409,
+        );
+      }
     }
 
     /*
@@ -866,10 +1000,10 @@ async function handleRequest(req: Request): Promise<Response> {
      *
      * Las facturas emitidas deben conservarse (obligación fiscal) y
      * el trigger invoices_guard_delete_draft_only impide borrarlas en
-     * cascada, por lo que deleteUser fallaría. Se informa de forma
-     * explícita en lugar de dejar la solicitud en "failed". La vía
-     * para estas cuentas (anonimización conservando la factura) es
-     * una decisión jurídica pendiente.
+     * cascada. En ese caso la supresión (art. 17 RGPD) se ejecuta por
+     * anonimización (RPC anonymize_account_for_erasure, migración 231):
+     * se conservan bloqueadas las facturas con su fotografía fiscal y
+     * las aceptaciones contractuales, y se borra o anonimiza el resto.
      */
 
     const {
@@ -905,24 +1039,9 @@ async function handleRequest(req: Request): Promise<Response> {
       );
     }
 
-    if (
+    const mustRetainFiscalRecords =
       (fiscalInvoices && fiscalInvoices.length > 0) ||
-      (fiscalMaintenanceInvoices && fiscalMaintenanceInvoices.length > 0)
-    ) {
-      await adminClient
-        .from("account_deletion_requests")
-        .update({ status: "blocked" })
-        .eq("id", requestId);
-
-      return jsonResponse(
-        {
-          error: "Account deletion blocked: issued invoices must be retained",
-          status: "blocked",
-          reason: "fiscal_records_retention",
-        },
-        409,
-      );
-    }
+      (fiscalMaintenanceInvoices && fiscalMaintenanceInvoices.length > 0);
 
     /*
      * --------------------------------------------------------
@@ -975,6 +1094,34 @@ async function handleRequest(req: Request): Promise<Response> {
           status: latestRequest.status,
         },
         409,
+      );
+    }
+
+    if (mustRetainFiscalRecords) {
+      const { data: erasure, error: erasureError } = await adminClient.rpc(
+        "anonymize_account_for_erasure",
+        { p_user_id: targetUserId, p_request_id: requestId },
+      );
+      if (erasureError) {
+        console.error("Account anonymization failed:", erasureError);
+        await adminClient
+          .from("account_deletion_requests")
+          .update({ status: "failed" })
+          .eq("id", requestId);
+        return jsonResponse({ error: "Account deletion failed" }, 500);
+      }
+      await adminClient
+        .from("account_deletion_requests")
+        .update({ status: "completed" })
+        .eq("id", requestId);
+      return jsonResponse(
+        {
+          success: true,
+          status: "completed",
+          mode: "anonymized",
+          retained: (erasure as { retained?: unknown } | null)?.retained ?? null,
+        },
+        200,
       );
     }
 

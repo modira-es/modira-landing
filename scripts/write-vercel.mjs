@@ -22,7 +22,10 @@ const redirects = [
   r("/software", "/servicios/desarrollo-a-medida"),
   r("/plataforma", "/servicios/desarrollo-a-medida"),
   r("/mantenimiento", "/servicios/modira-care"),
-  r("/quienes-somos", "/sobre-modira"),
+  r("/quienes-somos", "/como-trabajamos"),
+  // Ya no hay página «Sobre MODIRA» (2026-12): su contenido útil está en Cómo trabajamos.
+  r("/sobre-modira", "/como-trabajamos"),
+  r("/sobre-modira/", "/como-trabajamos"),
   r("/auditoria-gratuita", "/diagnostico"),
   r("/auditoria-gratuita/gracias", "/diagnostico/gracias"),
   r("/politica-privacidad", "/legal/privacidad"),

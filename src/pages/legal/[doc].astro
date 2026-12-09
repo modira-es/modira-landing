@@ -1,0 +1,36 @@
+---
+/**
+ * Todas las páginas legales: /legal/<slug>. El texto, el título, la versión y
+ * la fecha salen de legal_documents (versión vigente de cada tipo). No hay
+ * textos legales en el código: para cambiarlos se publica una versión nueva en
+ * Supabase y la página la muestra al momento (ver src/lib/legalLive.ts).
+ */
+import Legal from "../../layouts/Legal.astro";
+import { LEGAL_DOCS, type LegalDocEntry } from "../../data/site";
+import { fetchLegalDoc, fmtDate, parseLegal } from "../../lib/legalDocs";
+
+export function getStaticPaths() {
+  return LEGAL_DOCS.map((entry) => ({ params: { doc: entry.slug }, props: { entry } }));
+}
+
+const { entry } = Astro.props as { entry: LegalDocEntry };
+const doc = await fetchLegalDoc(entry.type);
+const blocks = parseLegal(doc.content, doc.title);
+/** <title> ≤ 60 caracteres: el título del documento si cabe; si no, su etiqueta corta. */
+const legalTitle = (t: string, label: string) => (`${t} | MODIRA`.length <= 60 ? `${t} | MODIRA` : `${label} | MODIRA`);
+---
+
+<Legal
+  title={legalTitle(doc.title, entry.label)}
+  h1={doc.title}
+  description={entry.description}
+  path={`/legal/${entry.slug}`}
+  blocks={blocks}
+  docType={entry.type}
+  meta={{
+    version: doc.version,
+    effective: fmtDate(doc.effective_from),
+    hash: doc.content_hash,
+    source: "Texto vigente publicado desde el registro de documentos legales de MODIRA. La huella identifica esta versión exacta: es la que se registra cuando alguien la acepta.",
+  }}
+/>

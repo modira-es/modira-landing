@@ -6,23 +6,17 @@ import LayersFlow from "../../components/LayersFlow.astro";
 import FaqList from "../../components/FaqList.astro";
 import CtaFinal from "../../components/CtaFinal.astro";
 import { CARE_PLANS, SERVICES, sectorBySlug, type Service } from "../../data/site";
-import { breadcrumb, careCatalog, faqPage, graph, service as serviceLd, webPage } from "../../lib/seo";
+import { CARE_CATALOG_ID, careCatalog, faqPage, graph, service as serviceLd, webPage } from "../../lib/seo";
 
 export function getStaticPaths() {
   return SERVICES.map((s) => ({ params: { slug: s.slug }, props: { s } }));
 }
 const { s } = Astro.props as { s: Service };
 const path = `/servicios/${s.slug}`;
-const crumbs = [
-  { name: "Inicio", path: "/" },
-  { name: "Servicios", path: "/servicios" },
-  { name: s.name, path },
-];
 const isCare = s.slug === "modira-care";
 const jsonLd = graph(
-  webPage({ path, title: s.title, description: s.description, crumbs }),
-  breadcrumb(path, crumbs),
-  serviceLd({ path, name: s.name, description: s.description, serviceType: s.area }),
+  webPage({ path, title: s.title, description: s.description }),
+  serviceLd({ path, name: s.name, description: s.description, serviceType: s.area, catalogId: isCare ? CARE_CATALOG_ID : undefined }),
   faqPage(path, s.faqs),
   ...(isCare ? [careCatalog()] : []),
 );
@@ -31,11 +25,10 @@ const sectors = s.sectors.map(sectorBySlug).filter(Boolean);
 ---
 
 <Base title={s.title} description={s.description} jsonLd={jsonLd}>
-  <PageHero
+  <PageHero updatedPath={path}
     eyebrow={s.area}
     title={s.h1}
     lead={s.lead}
-    crumbs={crumbs}
     primary={{ href: `/diagnostico?servicio=${s.slug}`, label: "Reservar diagnóstico gratuito" }}
     secondary={isCare ? { href: "/precios#planes", label: "Ver planes", id: "planes" } : { href: "/recursos/calculadora-de-ahorro", label: "Calcular mi ahorro", id: "calculadora" }}
   >

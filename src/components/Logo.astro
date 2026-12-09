@@ -1,7 +1,7 @@
 ---
 /**
  * Símbolo y lockup de MODIRA (guía de identidad): caja 1:1, un solo trazado
- * en currentColor (nunca verde, ámbar ni gris de estado). Nombre en
+ * en currentColor (nunca colores de estado: ni azul de señal, ni ámbar, ni gris). Nombre en
  * Highway Gothic Plus 30 a 0,525·H, separación 0,34·H.
  */
 export const MODIRA_SYMBOL_PATH =
@@ -12,10 +12,12 @@ interface Props {
   wordmark?: boolean;
   title?: string;
   class?: string;
+  /** Tamaño del texto MODIRA en px; por defecto proporcional al símbolo. */
+  wordSize?: number;
 }
-const { size = 28, wordmark = true, title, class: cls } = Astro.props;
+const { size = 28, wordmark = true, title, class: cls, wordSize } = Astro.props;
 const gap = Math.round(size * 0.34);
-const fs = Math.round(size * 0.525);
+const fs = wordSize ?? Math.round(size * 0.525);
 ---
 
 <span class:list={["logo", cls]} style={`gap:${gap}px`}>

@@ -8,7 +8,7 @@ import CtaFinal from "../components/CtaFinal.astro";
 import { CARE_PLANS, HOME_FAQS, SECTORS, SERVICES } from "../data/site";
 import { faqPage, graph, webPage } from "../lib/seo";
 
-const title = "MODIRA · Automatización de procesos para pymes";
+const title = "Automatización de procesos con IA para pymes | MODIRA";
 const description =
   "Implantamos y mantenemos automatizaciones con IA que conectan tu web, WhatsApp, CRM y facturación. Precio cerrado y diagnóstico gratuito de 30 minutos.";
 const jsonLd = graph(webPage({ path: "/", title, description }), faqPage("/", HOME_FAQS));
@@ -294,7 +294,7 @@ const PROBLEMS: [string, string][] = [
 
 <style>
   .hero { position: relative; overflow: hidden; border-bottom: 1px solid rgba(var(--lnA), 0.06); }
-  .glow { position: absolute; right: -10%; top: 10%; width: 720px; height: 720px; border-radius: 50%; background: radial-gradient(circle, rgba(61, 220, 132, 0.1), transparent 62%); pointer-events: none; }
+  .glow { position: absolute; right: -10%; top: 10%; width: 720px; height: 720px; border-radius: 50%; background: radial-gradient(circle, rgba(var(--accA), 0.1), transparent 62%); pointer-events: none; }
   .hero-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
   .hero-copy { display: flex; flex-direction: column; gap: clamp(16px, 2.8svh, 28px); }
   /* Móvil y tablet vertical: una columna; la tarjeta se ajusta al alto que queda
@@ -307,7 +307,7 @@ const PROBLEMS: [string, string][] = [
   /* En el móvil la tarjeta (que reacciona al cursor) no cabe junto al texto: se omite. */
   @media (max-width: 599px), (max-width: 899px) and (max-height: 720px) { .hero-visual { display: none; } }
   .dim { color: var(--sched); }
-  :global(:root.light) .dim { color: #6b727a; }
+  :global(:root.light) .dim { color: var(--fg3); }
   .hero-visual { min-width: 0; }
   @media (prefers-reduced-motion: no-preference) {
     .hero-copy > * { animation: heroIn 0.7s var(--ease-out) both; }
@@ -335,7 +335,7 @@ const PROBLEMS: [string, string][] = [
   .bub.out { align-self: flex-end; border-radius: 14px 14px 4px 14px; background: var(--ok-bg); color: var(--ok-fg); }
   .conn { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; }
   .node { padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(var(--lnA), 0.14); }
-  .wire { flex: 1; height: 1px; background: rgba(61, 220, 132, 0.5); min-width: 8px; position: relative; overflow: hidden; }
+  .wire { flex: 1; height: 1px; background: rgba(var(--accA), 0.5); min-width: 8px; position: relative; overflow: hidden; }
   @media (prefers-reduced-motion: no-preference) {
     .wire::after { content: ""; position: absolute; top: -1px; left: -30%; width: 30%; height: 3px; background: linear-gradient(90deg, transparent, var(--acc)); animation: wire 2.4s linear infinite; }
     .wire:nth-of-type(4)::after { animation-delay: 0.4s; }
@@ -351,7 +351,7 @@ const PROBLEMS: [string, string][] = [
   .method li { padding: 28px 24px 0 0; display: flex; flex-direction: column; gap: 12px; }
   .step-n { font-size: clamp(40px, 1.6rem + 1.6vw, 52px); }
   .dimn { color: var(--sched); }
-  :global(:root.light) .dimn { color: #6b727a; }
+  :global(:root.light) .dimn { color: var(--fg3); }
 
   .sector { padding: 32px; flex-direction: column; gap: 20px; min-height: 300px; }
   .sector-chips { margin-top: auto; }

@@ -46,6 +46,12 @@ verify_jwt = false
 [functions.maintenance-stripe]
 verify_jwt = false
 
+# Cobro del hosting (migración 242). La llaman Dirección (process_queue) y los
+# clientes (método de pago) con su JWT; el cron, si se programa, con el anon key
+# y la cabecera x-modira-cron-secret. Rechaza claves live de Stripe.
+[functions.hosting-stripe]
+verify_jwt = true
+
 # Alta de cuentas desde el área de empleados (solo Dirección; migración
 # 194). Exige JWT y además comprueba current_worker_is_direction().
 [functions.create-user-account]
@@ -92,7 +98,19 @@ enable_confirmations = true
 secure_email_change_enabled = true
 max_frequency = "1m"
 
+[auth.mfa]
+max_enrolled_factors = 10
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+
 [auth.captcha]
 enabled = true
 provider = "turnstile"
 secret = "env(SUPABASE_AUTH_TURNSTILE_SECRET)"
+
+# Agente local de sincronización de automatizaciones (migración 215). Sin JWT:
+# se autentica con el token de la conexión (hash en automation_connection_secrets).
+[functions.automation-sync]
+verify_jwt = false

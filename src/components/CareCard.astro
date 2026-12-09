@@ -20,7 +20,7 @@ const fmtH = (n: number) => n.toLocaleString("es-ES", { minimumFractionDigits: 1
       <div class="sheen" aria-hidden="true"></div>
       <div class="card-in" aria-hidden="true">
         <div class="row">
-          <span class="c-logo"><Logo size={24} /></span>
+          <span class="c-logo"><Logo size={24} wordSize={13} /></span>
           <span class="mono c2">Care</span>
         </div>
         <div class="row-l">
@@ -79,7 +79,6 @@ const fmtH = (n: number) => n.toLocaleString("es-ES", { minimumFractionDigits: 1
   .row.end { align-items: flex-end; }
   .row-l { display: flex; align-items: center; gap: 14px; }
   .c-logo { color: var(--m-fg); }
-  .c-logo :global(.wordmark) { font-size: 13px !important; }
   .c1 { color: var(--m-fg); }
   .c2 { color: var(--m-fg2); }
   .c3 { color: var(--m-fg3); }

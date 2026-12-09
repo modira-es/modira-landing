@@ -4,31 +4,26 @@ import HeroVisual from "../../components/HeroVisual.astro";
 import PageHero from "../../components/PageHero.astro";
 import CtaFinal from "../../components/CtaFinal.astro";
 import { SERVICES } from "../../data/site";
-import { breadcrumb, graph, webPage } from "../../lib/seo";
+import { graph, webPage } from "../../lib/seo";
 
 const title = "Servicios de automatización con IA para pymes | MODIRA";
 const description =
   "Automatización administrativa, comercial y de atención, integración de herramientas, agentes de IA, desarrollo a medida y mantenimiento con Modira Care.";
-const crumbs = [
-  { name: "Inicio", path: "/" },
-  { name: "Servicios", path: "/servicios" },
-];
 const list = {
   "@type": "ItemList",
   "@id": "https://www.modira.es/servicios#lista",
   itemListElement: SERVICES.map((s, i) => ({ "@type": "ListItem", position: i + 1, name: s.name, url: `https://www.modira.es/servicios/${s.slug}` })),
 };
-const jsonLd = graph(webPage({ path: "/servicios", title, description, type: "CollectionPage", crumbs }), breadcrumb("/servicios", crumbs), list);
+const jsonLd = graph(webPage({ path: "/servicios", title, description, type: "CollectionPage" }), list);
 const main = SERVICES.filter((s) => s.tier === 1);
 const more = SERVICES.filter((s) => s.tier === 2);
 ---
 
 <Base title={title} description={description} jsonLd={jsonLd}>
-  <PageHero
+  <PageHero updatedPath="/servicios"
     eyebrow="Servicios"
     title="Automatizamos el trabajo repetitivo. Y lo mantenemos."
     lead="Seis servicios, un mismo método: diagnóstico gratuito, precio cerrado, implantación por hitos y mantenimiento cada mes. Elige por el problema que quieres quitarte de encima."
-    crumbs={crumbs}
     primary={{ href: "/diagnostico", label: "Reservar diagnóstico gratuito" }}
     secondary={{ href: "/precios", label: "Ver precios", id: "precios" }}
   >
@@ -82,7 +77,7 @@ const more = SERVICES.filter((s) => s.tier === 2);
             <a class="card tile" href={`/servicios/${s.slug}`} data-reveal style={`--d:${i * 60}ms`} data-track="service_click" data-track-service={s.slug} data-track-location="servicios">
               <span class="mono accent">{s.area}</span>
               <h3 class="disp h3">{s.name}</h3>
-              <p class="muted">{s.lead}</p>
+              <p class="muted">{s.summary}</p>
               <span class="link-arrow">Ver servicio <span class="arr" aria-hidden="true">→</span></span>
             </a>
           ))

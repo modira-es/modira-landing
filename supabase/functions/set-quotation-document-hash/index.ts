@@ -2037,6 +2037,70 @@ y = rowBottom - 10;
   );
 
   // ----------------------------------------------------------
+  // SERVICIO RECURRENTE (241): modalidad de hosting aceptada con el
+  // presupuesto. Bloque aparte: NO se suma al importe total.
+  // ----------------------------------------------------------
+
+  const hostingLines = recurringServiceLines(
+    quotation.hosting_tier,
+    quotation.hosting_monthly_price,
+  );
+
+  if (hostingLines.length > 0) {
+    y = boxBottom - 22;
+
+    // Cada párrafo se parte con SU fuente (el primero va en negrita) y entre
+    // párrafos queda un respiro de 5 pt, alineados con el título de la sección.
+    const hostingParagraphs = hostingLines.map((line, index) => {
+      const isLead = index === 0;
+      const font = isLead ? boldFont : regularFont;
+      const size = isLead ? 9.5 : 8.5;
+      return { font, size, color: isLead ? DARK : MUTED, lines: wrapText(line, font, size, contentWidth) };
+    });
+    const hostingHeight = 30 +
+      hostingParagraphs.reduce((total, p) => total + p.lines.length * 12 + 5, 0);
+
+    if (y - hostingHeight < MARGIN_BOTTOM + 35) {
+      page = pdf.addPage([
+        A4_WIDTH,
+        A4_HEIGHT,
+      ]);
+
+      y = A4_HEIGHT - MARGIN_TOP;
+
+      // Página de continuación: identifica el presupuesto al que pertenece.
+      page.drawText(
+        normalizePdfText(`Presupuesto ${quotationNumber} · continuación`),
+        { x: MARGIN_X, y, size: 8.5, font: regularFont, color: MUTED },
+      );
+      y -= 28;
+    }
+
+    y = drawSectionTitle(
+      page,
+      "SERVICIO RECURRENTE",
+      MARGIN_X,
+      y,
+      contentWidth,
+      boldFont,
+    );
+
+    for (const paragraph of hostingParagraphs) {
+      for (const line of paragraph.lines) {
+        page.drawText(normalizePdfText(line), {
+          x: MARGIN_X,
+          y,
+          size: paragraph.size,
+          font: paragraph.font,
+          color: paragraph.color,
+        });
+        y -= 12;
+      }
+      y -= 5;
+    }
+  }
+
+  // ----------------------------------------------------------
   // PIE
   // ----------------------------------------------------------
 
@@ -2145,6 +2209,46 @@ y = rowBottom - 10;
 }
 
 // ============================================================
+// SERVICIO RECURRENTE (241)
+// ============================================================
+
+const HOSTING_TIER_NAMES: Record<string, string> = {
+  basic: "Hosting Básico",
+  professional: "Hosting Profesional",
+  advanced: "Hosting Avanzado",
+};
+
+/**
+ * Texto del bloque «Servicio recurrente» del presupuesto. Sin modalidad o con
+ * «No aplica» no hay bloque. El importe es el de catálogo, IVA incluido, y no
+ * se suma al total del presupuesto (hosting-en-presupuesto.md, punto 2.2).
+ */
+function recurringServiceLines(
+  tier: unknown,
+  monthlyPrice: unknown,
+): string[] {
+  if (tier === "none") {
+    return [
+      "Sin hosting de Modira.",
+      "El proyecto no incluye alojamiento ni ejecución gestionada por Modira, por lo que no hay cuota mensual de hosting.",
+    ];
+  }
+
+  const name = typeof tier === "string" ? HOSTING_TIER_NAMES[tier] : undefined;
+
+  if (!name) {
+    return [];
+  }
+
+  return [
+    `${name}: ${money(monthlyPrice)}/mes, IVA incluido.`,
+    "Empieza a cobrarse cuando el proyecto se pone en servicio y se renueva cada mes. No se suma al importe total de este presupuesto.",
+    "Se cobra en una única cuota por empresa, a la modalidad más alta de sus proyectos en servicio. No se cobra mientras el proyecto esté cubierto por un plan de mantenimiento de Modira.",
+    "Puedes darte de baja en cualquier momento desde el área de cliente con «Solicitar baja del servicio»; la baja se aplica al final del periodo ya pagado.",
+  ];
+}
+
+// ============================================================
 // OBTENER PRESUPUESTO
 // ============================================================
 
@@ -2204,6 +2308,10 @@ async function getQuotation(
         "project_scope_snapshot",
         "project_scope_snapshot_sha256",
         "project_scope_pdf_sha256",
+
+        // Modalidad de hosting del presupuesto (241).
+        "hosting_tier",
+        "hosting_monthly_price",
       ].join(", "),
     )
     .eq("id", quotationId)

@@ -2,7 +2,7 @@
  * Contenido central de www.modira.es.
  *
  * Fuente de verdad del texto comercial. Todo lo que aparece aquí está
- * respaldado por la documentación de Modira-Web (docs 01–08, Mantenimientos.txt,
+ * respaldado por la documentación de Modira-Web (docs 01 a 08, Mantenimientos.txt,
  * guía de pagos) o por datos legales ya publicados. Reglas:
  *  - No se inventan clientes, testimonios, cifras de resultados ni sellos.
  *  - Los datos de ejemplo se etiquetan como tales en la interfaz.
@@ -40,13 +40,22 @@ export const CLIENT_PORTAL_URL: string =
 /* Navegación                                                          */
 /* ------------------------------------------------------------------ */
 
-export const NAV = [
-  { href: "/servicios", label: "Servicios" },
-  { href: "/sectores", label: "Sectores" },
+/**
+ * `menu` indica que el elemento abre un panel con sus páginas hijas, leídas de
+ * SERVICES o SECTORS (nunca escritas a mano). Sin JS, el elemento es un enlace
+ * a la página índice.
+ */
+export type NavItem = { href: string; label: string; menu?: "services" | "sectors" };
+
+export const NAV: readonly NavItem[] = [
+  { href: "/servicios", label: "Servicios", menu: "services" },
+  { href: "/sectores", label: "Sectores", menu: "sectors" },
   { href: "/como-trabajamos", label: "Cómo trabajamos" },
   { href: "/precios", label: "Precios" },
-  { href: "/sobre-modira", label: "Sobre MODIRA" },
-] as const;
+];
+
+/** Recursos sueltos que se ofrecen dentro del panel de Servicios. */
+export const RESOURCES = [{ href: "/recursos/calculadora-de-ahorro", label: "Calculadora de ahorro", line: "Calcula cuántas horas y euros te puede ahorrar una tarea." }] as const;
 
 /* ------------------------------------------------------------------ */
 /* Servicios                                                           */
@@ -60,7 +69,10 @@ export type Service = {
   title: string; // <title> ≤ 60
   description: string; // meta ≤ 155
   promise: string; // mensaje clave
+  /** Primer párrafo bajo el h1: qué es, para quién y qué resultado da (40-60 palabras). */
   lead: string;
+  /** Versión corta para las tarjetas de /servicios. */
+  summary: string;
   problems: string[];
   examples: { title: string; text: string }[];
   flow: { layer: "regla" | "ia" | "persona"; text: string }[];
@@ -69,6 +81,8 @@ export type Service = {
   faqs: { q: string; a: string }[];
   sectors: string[]; // slugs
   tier: 1 | 2;
+  /** Último cambio de contenido (sitemap y «Actualizado»). */
+  updated: string;
 };
 
 export const SERVICES: Service[] = [
@@ -81,7 +95,8 @@ export const SERVICES: Service[] = [
     description:
       "Facturas, cobros, documentos e informes que se registran solos. Implantación con precio cerrado y mantenimiento. Pide tu diagnóstico gratuito.",
     promise: "La administración deja de teclear y pasa a revisar.",
-    lead: "Quitamos de tu equipo el trabajo de pasar datos: facturas de proveedores, recordatorios de cobro, documentación e informes. Lo que necesita criterio sigue pasando por una persona.",
+    lead: "Automatizamos el trabajo administrativo de pymes que hoy pasan datos a mano: facturas de proveedores que se leen y registran solas, recordatorios de cobro escalonados, documentos clasificados e informes semanales que llegan al correo. Lo que no cuadra no se registra sin que una persona lo apruebe. Tu programa de contabilidad se queda.",
+    summary: "Quitamos de tu equipo el trabajo de pasar datos: facturas de proveedores, recordatorios de cobro, documentación e informes. Lo que necesita criterio sigue pasando por una persona.",
     problems: [
       "Facturas de proveedores que alguien copia a mano en la contabilidad.",
       "Cobros vencidos que se reclaman tarde o no se reclaman.",
@@ -117,6 +132,7 @@ export const SERVICES: Service[] = [
     ],
     sectors: ["asesorias-y-despachos", "mantenimiento-e-instalaciones"],
     tier: 1,
+    updated: "2026-12-08",
   },
   {
     slug: "automatizacion-comercial-y-atencion",
@@ -125,9 +141,10 @@ export const SERVICES: Service[] = [
     h1: "Automatización comercial y atención al cliente",
     title: "Automatización comercial y de WhatsApp | MODIRA",
     description:
-      "Leads respondidos en minutos, citas agendadas y seguimiento sin olvidos en tu CRM. Automatización comercial con IA y supervisión humana.",
+      "Leads respondidos en minutos, citas agendadas y seguimiento sin olvidos en tu CRM. Automatización comercial y de WhatsApp con IA y supervisión humana.",
     promise: "Ningún cliente sin respuesta, ningún seguimiento olvidado.",
-    lead: "Cada contacto que llega por la web, el correo o WhatsApp recibe respuesta, queda registrado en tu CRM y tiene un siguiente paso programado.",
+    lead: "Automatizamos la parte comercial y la atención de pymes que reciben contactos por la web, el correo o WhatsApp. Cada contacto recibe respuesta en minutos, queda registrado en tu CRM y tiene un siguiente paso programado: cita, seguimiento o aviso. Las respuestas delicadas siguen pasando por una persona.",
+    summary: "Cada contacto que llega por la web, el correo o WhatsApp recibe respuesta, queda registrado en tu CRM y tiene un siguiente paso programado.",
     problems: [
       "Leads que escriben por la web y reciben respuesta al día siguiente.",
       "El mismo WhatsApp contestado veinte veces.",
@@ -162,6 +179,7 @@ export const SERVICES: Service[] = [
     ],
     sectors: ["mantenimiento-e-instalaciones", "asesorias-y-despachos"],
     tier: 1,
+    updated: "2026-12-08",
   },
   {
     slug: "integracion-de-herramientas",
@@ -170,9 +188,10 @@ export const SERVICES: Service[] = [
     h1: "Integración de herramientas empresariales",
     title: "Integración de CRM, ERP y facturación | MODIRA",
     description:
-      "Conectamos tu web, CRM, ERP, facturación y hojas de cálculo para que un dato se escriba una sola vez. Precio cerrado y mantenimiento.",
+      "Conectamos tu web, CRM, ERP, facturación y hojas de cálculo para que un dato se escriba una sola vez. Implantación con precio cerrado y mantenimiento mensual.",
     promise: "Un dato se escribe una vez.",
-    lead: "Cuando tus programas no se hablan, tu equipo hace de puente copiando datos. Los conectamos para que la información viaje sola y llegue completa.",
+    lead: "Conectamos la web, el CRM, el ERP, la facturación y las hojas de cálculo de pymes cuyo equipo hace de puente copiando datos entre programas. Así un dato se escribe una sola vez y llega completo a donde hace falta. Trabajamos con tus herramientas actuales, sin sustituirlas, con precio cerrado.",
+    summary: "Cuando tus programas no se hablan, tu equipo hace de puente copiando datos. Los conectamos para que la información viaje sola y llegue completa.",
     problems: [
       "El mismo cliente escrito en tres programas distintos.",
       "Un Excel que hace de sistema central porque nada más lo hace.",
@@ -206,17 +225,19 @@ export const SERVICES: Service[] = [
     ],
     sectors: ["mantenimiento-e-instalaciones", "asesorias-y-despachos"],
     tier: 1,
+    updated: "2026-12-08",
   },
   {
     slug: "modira-care",
     area: "Modira Care",
     name: "Mantenimiento y mejora continua · Modira Care",
     h1: "Mantenimiento de automatizaciones: Modira Care",
-    title: "Mantenimiento de automatizaciones · Modira Care",
+    title: "Mantenimiento de automatizaciones: Modira Care | MODIRA",
     description:
-      "Soporte, mantenimiento y evolución de tus automatizaciones desde 149 €/mes IVA incluido. Planes Essential, Growth, Business y Custom.",
+      "Soporte, mantenimiento y evolución de tus automatizaciones desde 149 €/mes con IVA incluido. Planes Essential, Growth, Business y Custom de renovación mensual.",
     promise: "Tu automatización no termina cuando se pone en producción.",
-    lead: "Las herramientas cambian, las APIs se actualizan y los procesos evolucionan. Modira Care mantiene, supervisa y mejora las soluciones incluidas en tu contrato para que sigan funcionando.",
+    lead: "Modira Care es el mantenimiento mensual de las automatizaciones que implantamos. Las herramientas cambian y las APIs se actualizan: supervisamos, corregimos y mejoramos los flujos incluidos en tu contrato para que sigan funcionando. Hay cuatro planes con IVA incluido: Essential 149 €, Growth 299 €, Business 499 € al mes y Custom.",
+    summary: "Las herramientas cambian, las APIs se actualizan y los procesos evolucionan. Modira Care mantiene, supervisa y mejora las soluciones incluidas en tu contrato para que sigan funcionando.",
     problems: [
       "Automatizaciones que dejan de funcionar cuando cambia una herramienta.",
       "Nadie revisa si los flujos siguen haciendo lo que deben.",
@@ -250,6 +271,7 @@ export const SERVICES: Service[] = [
     ],
     sectors: ["mantenimiento-e-instalaciones", "asesorias-y-despachos"],
     tier: 1,
+    updated: "2026-12-08",
   },
   {
     slug: "agentes-de-ia",
@@ -258,9 +280,10 @@ export const SERVICES: Service[] = [
     h1: "Agentes de IA para empresas, con supervisión",
     title: "Agentes de IA para empresas con supervisión | MODIRA",
     description:
-      "Asistentes de IA con tareas concretas: leer documentos, atender consultas y resumir llamadas. Siempre con supervisión humana y registro.",
+      "Asistentes de IA con tareas concretas: leer documentos, atender consultas frecuentes y resumir llamadas. Siempre con supervisión humana y registro de todo.",
     promise: "Asistentes con tareas concretas, no robots que lo hacen todo.",
-    lead: "Un agente de IA es un asistente que hace una tarea concreta: leer un documento, responder una consulta frecuente o resumir una conversación. Lo integramos dentro de un proceso, con límites claros y una persona al mando de lo importante.",
+    lead: "Un agente de IA es un asistente que hace una tarea concreta: leer un documento, responder una consulta frecuente o resumir una conversación. Lo integramos en un proceso de tu empresa, con límites claros, registro de lo que hace y una persona al mando de lo importante, para quitar trabajo repetitivo a personas cualificadas.",
+    summary: "Un agente de IA es un asistente que hace una tarea concreta: leer un documento, responder una consulta frecuente o resumir una conversación. Lo integramos dentro de un proceso, con límites claros y una persona al mando de lo importante.",
     problems: [
       "Tareas que exigen leer y entender: contratos, correos, formularios.",
       "Consultas repetidas que ocupan a personas cualificadas.",
@@ -292,6 +315,7 @@ export const SERVICES: Service[] = [
     ],
     sectors: ["asesorias-y-despachos", "mantenimiento-e-instalaciones"],
     tier: 2,
+    updated: "2026-12-08",
   },
   {
     slug: "desarrollo-a-medida",
@@ -300,9 +324,10 @@ export const SERVICES: Service[] = [
     h1: "Desarrollo a medida: CRM, portales y webs conectadas",
     title: "CRM, portales y desarrollo a medida | MODIRA",
     description:
-      "Cuando conectar herramientas no basta: CRM, áreas de cliente, aplicaciones internas y webs conectadas al sistema comercial. Precio cerrado.",
+      "Cuando conectar herramientas no basta: CRM, áreas de cliente, aplicaciones internas y webs conectadas a tu sistema comercial. Con precio cerrado por hitos.",
     promise: "Cuando no existe la herramienta, la construimos.",
-    lead: "A veces el proceso no cabe en ningún programa estándar. Construimos la pieza que falta: un CRM a la medida de tu forma de trabajar, un área privada para tus clientes, un panel interno o una web que registra cada contacto.",
+    lead: "Cuando el proceso no cabe en ningún programa estándar, construimos la pieza que falta: un CRM a la medida de tu forma de trabajar, un área privada para tus clientes, un panel interno o una web que registra cada contacto. Es para cuando conectar herramientas no basta, con precio cerrado por hitos.",
+    summary: "A veces el proceso no cabe en ningún programa estándar. Construimos la pieza que falta: un CRM a la medida de tu forma de trabajar, un área privada para tus clientes, un panel interno o una web que registra cada contacto.",
     problems: [
       "Un CRM que nadie usa porque no encaja con cómo trabajáis.",
       "Clientes que piden por correo lo que podrían consultar solos.",
@@ -335,6 +360,7 @@ export const SERVICES: Service[] = [
     ],
     sectors: ["mantenimiento-e-instalaciones", "asesorias-y-despachos"],
     tier: 2,
+    updated: "2026-12-08",
   },
 ];
 
@@ -351,7 +377,10 @@ export type Sector = {
   title: string;
   description: string;
   pain: string;
+  /** Primer párrafo bajo el h1: qué es, para quién y qué resultado da (40-60 palabras). */
   lead: string;
+  /** Versión corta para las tarjetas de /sectores. */
+  summary: string;
   day: string[];
   flow: string[];
   automations: { title: string; text: string }[];
@@ -359,6 +388,8 @@ export type Sector = {
   packageText: string;
   services: string[];
   faqs: { q: string; a: string }[];
+  /** Último cambio de contenido (sitemap y «Actualizado»). */
+  updated: string;
 };
 
 export const SECTORS: Sector[] = [
@@ -370,7 +401,8 @@ export const SECTORS: Sector[] = [
     description:
       "Del aviso a la factura sin papeles: recepción de avisos, órdenes de trabajo, partes digitales y facturación conectados. Diagnóstico gratuito.",
     pain: "Avisos que se pierden, partes en papel, facturas que llegan tarde.",
-    lead: "Climatización, fontanería, electricidad, ascensores, limpieza, PCI: el trabajo está en la calle, pero la administración se queda en la oficina esperando papeles. Conectamos el circuito completo para que cada aviso termine en factura sin teclear dos veces.",
+    lead: "Para empresas de climatización, fontanería, electricidad, ascensores, limpieza o PCI con técnicos en la calle y la administración esperando papeles. Conectamos el circuito completo: aviso, orden de trabajo, parte digital desde el móvil, factura y revisión programada. Así cada aviso termina en factura sin teclear dos veces y sin cambiar tu programa.",
+    summary: "Climatización, fontanería, electricidad, ascensores, limpieza, PCI: el trabajo está en la calle, pero la administración se queda en la oficina esperando papeles. Conectamos el circuito completo para que cada aviso termine en factura sin teclear dos veces.",
     day: [
       "Avisos que llegan por teléfono y WhatsApp y se apuntan donde se puede.",
       "Partes de trabajo en papel que vuelven a la oficina días después.",
@@ -393,6 +425,7 @@ export const SECTORS: Sector[] = [
       { q: "¿Mis técnicos tienen que aprender un programa nuevo?", a: "Lo mínimo. Siempre que podemos, el técnico sigue usando el móvil como hasta ahora (WhatsApp, formulario sencillo) y lo demás ocurre detrás." },
       { q: "¿Sirve si ya tengo un programa de gestión?", a: "Sí. Conectamos con él en lugar de sustituirlo, si tiene forma de integrarse." },
     ],
+    updated: "2026-12-08",
   },
   {
     slug: "asesorias-y-despachos",
@@ -402,7 +435,8 @@ export const SECTORS: Sector[] = [
     description:
       "Documentación sin perseguir a nadie: recordatorios, recepción y clasificación de documentos con IA y portal de cliente. Diagnóstico gratuito.",
     pain: "Documentación sin perseguir a nadie.",
-    lead: "Asesorías, gestorías, despachos, ingenierías y consultoras dedican horas a pedir documentos, clasificarlos y responder lo mismo a cada cliente. Automatizamos esa parte para que el equipo dedique su tiempo al trabajo técnico.",
+    lead: "Para asesorías, gestorías, despachos, ingenierías y consultoras que dedican horas a pedir documentos, clasificarlos y responder lo mismo a cada cliente. Automatizamos los recordatorios, la recepción y la clasificación de documentos con IA y un portal de cliente, para que el equipo dedique su tiempo al trabajo técnico.",
+    summary: "Asesorías, gestorías, despachos, ingenierías y consultoras dedican horas a pedir documentos, clasificarlos y responder lo mismo a cada cliente. Automatizamos esa parte para que el equipo dedique su tiempo al trabajo técnico.",
     day: [
       "Correos para pedir el mismo documento tres veces.",
       "Documentos que llegan por cinco canales distintos y hay que ordenar.",
@@ -424,6 +458,7 @@ export const SECTORS: Sector[] = [
       { q: "¿Qué pasa con la confidencialidad de los documentos?", a: "Definimos por escrito qué datos se tratan, dónde y con qué proveedor. La IA solo procesa lo necesario y una persona revisa lo importante." },
       { q: "¿Funciona con mi programa de gestión de despacho?", a: "Lo revisamos en el diagnóstico. Si tiene forma de conectarse, trabajamos sobre él." },
     ],
+    updated: "2026-12-08",
   },
 ];
 
@@ -467,18 +502,20 @@ export const CARE_PLANS = [
 ] as const;
 
 /** Tabla comparativa de Mantenimientos.txt §12. */
-export const CARE_MATRIX: { label: string; values: [string, string, string] }[] = [
-  { label: "Soporte técnico, incidencias y errores", values: ["✓", "✓", "✓"] },
-  { label: "Consultas técnicas y ajustes menores", values: ["✓", "✓", "✓"] },
-  { label: "Adaptación a cambios de herramientas", values: ["✓", "✓", "✓"] },
+/** "yes" / "no" se pintan como icono con texto para lectores de pantalla; otro texto se muestra tal cual. */
+export type CareCell = "yes" | "no" | (string & {});
+export const CARE_MATRIX: { label: string; values: [CareCell, CareCell, CareCell] }[] = [
+  { label: "Soporte técnico, incidencias y errores", values: ["yes", "yes", "yes"] },
+  { label: "Consultas técnicas y ajustes menores", values: ["yes", "yes", "yes"] },
+  { label: "Adaptación a cambios de herramientas", values: ["yes", "yes", "yes"] },
   { label: "Revisión", values: ["Mensual", "Quincenal", "Continua"] },
-  { label: "Soporte prioritario", values: ["—", "✓", "✓"] },
-  { label: "Optimización y ajustes de lógica", values: ["—", "✓", "✓"] },
-  { label: "Mejoras funcionales", values: ["—", "✓", "✓"] },
-  { label: "Asesoramiento técnico", values: ["—", "✓", "✓"] },
-  { label: "Monitorización avanzada", values: ["—", "—", "✓"] },
-  { label: "Incidencias críticas prioritarias", values: ["—", "—", "✓"] },
-  { label: "Reunión periódica", values: ["—", "—", "✓"] },
+  { label: "Soporte prioritario", values: ["no", "yes", "yes"] },
+  { label: "Optimización y ajustes de lógica", values: ["no", "yes", "yes"] },
+  { label: "Mejoras funcionales", values: ["no", "yes", "yes"] },
+  { label: "Asesoramiento técnico", values: ["no", "yes", "yes"] },
+  { label: "Monitorización avanzada", values: ["no", "no", "yes"] },
+  { label: "Incidencias críticas prioritarias", values: ["no", "no", "yes"] },
+  { label: "Reunión periódica", values: ["no", "no", "yes"] },
 ];
 
 export const SCOPES = [
@@ -540,12 +577,45 @@ export const SECTOR_OPTIONS = [
   "Otro",
 ] as const;
 
-/** Rutas legales. Los textos vigentes viven en Supabase (legal_documents) salvo el aviso legal. */
+/**
+ * Documentos legales. TODOS los textos viven en Supabase (legal_documents):
+ * la página /legal/<slug> pinta la versión vigente de `type` en el build y la
+ * vuelve a leer en el navegador, así que publicar una versión nueva desde el
+ * SQL editor (publish_legal_document_version) actualiza la web al momento.
+ */
+export type LegalDocEntry = {
+  key: string;
+  slug: string;
+  type: string;
+  label: string;
+  description: string;
+};
+
+export const LEGAL_DOCS: readonly LegalDocEntry[] = [
+  { key: "aviso", slug: "aviso-legal", type: "legal_notice", label: "Aviso legal", description: "Datos identificativos del titular de www.modira.es (nombre, NIF, domicilio y correo de contacto) y condiciones de acceso y de uso del sitio web de MODIRA." },
+  { key: "privacidad", slug: "privacidad", type: "privacy_information", label: "Información de privacidad", description: "Qué datos personales trata MODIRA, para qué, con qué base jurídica, durante cuánto tiempo, con qué proveedores y cómo puedes ejercer tus derechos." },
+  { key: "cookies", slug: "cookies", type: "cookie_policy", label: "Política de cookies", description: "Cookies y almacenamiento que usa www.modira.es, para qué sirven, cuánto duran y cómo aceptarlas, rechazarlas o retirar el consentimiento en cualquier momento." },
+  { key: "terminos", slug: "terminos", type: "terms_of_use", label: "Términos de uso", description: "Condiciones de uso del sitio web y del Área de Cliente de MODIRA: registro, cuenta de usuario, uso permitido de la plataforma y responsabilidades de cada parte." },
+  { key: "contratacion", slug: "condiciones-contratacion", type: "contract_terms", label: "Condiciones de contratación de proyectos", description: "Cómo se contratan los proyectos de MODIRA: presupuesto, aceptación y firma, pagos por hitos, entrega, garantía de 90 días y propiedad de lo desarrollado." },
+  { key: "mantenimiento", slug: "mantenimiento", type: "maintenance_contract_terms", label: "Condiciones de mantenimiento Modira Care", description: "Condiciones generales de Modira Care: qué incluye el mantenimiento, horas mensuales, renovación mensual, preaviso de 7 días, cambios de plan e impagos." },
+  { key: "mantenimientoPlanes", slug: "mantenimiento-planes", type: "maintenance_specific_conditions", label: "Condiciones particulares de los planes Modira Care", description: "Precios con IVA incluido, horas mensuales, nivel técnico y prestaciones de cada plan Modira Care: Essential, Growth, Business y Custom, con sus diferencias." },
+  { key: "encargo", slug: "encargo-tratamiento", type: "data_processing_agreement", label: "Encargo del tratamiento de datos", description: "Acuerdo de encargo del tratamiento (artículo 28 del RGPD) entre MODIRA y sus clientes: objeto del encargo, subencargados y medidas de seguridad aplicadas." },
+  { key: "auditoria", slug: "condiciones-auditoria", type: "audit_terms", label: "Condiciones del diagnóstico gratuito", description: "Qué incluye el diagnóstico gratuito de MODIRA, qué no garantiza, cuánto dura y cómo se tratan los datos que envías en el formulario de solicitud de diagnóstico." },
+  { key: "ia", slug: "uso-de-ia", type: "ai_usage", label: "Uso de inteligencia artificial", description: "Qué es Modira AI, el asistente de la web: qué datos trata, qué proveedor de IA usa, cuánto se conservan las conversaciones y qué no hace ni decide el asistente." },
+  { key: "privacidadPersonal", slug: "privacidad-personal", type: "worker_privacy_information", label: "Privacidad del personal de MODIRA", description: "Qué datos trata MODIRA de las personas que trabajan para ella, con qué base jurídica, durante cuánto tiempo, con qué proveedores y cómo ejercer los derechos." },
+] as const;
+
+/** Rutas legales por clave (para enlaces). */
 export const LEGAL = {
   aviso: "/legal/aviso-legal",
   privacidad: "/legal/privacidad",
   cookies: "/legal/cookies",
   terminos: "/legal/terminos",
+  contratacion: "/legal/condiciones-contratacion",
+  mantenimiento: "/legal/mantenimiento",
+  mantenimientoPlanes: "/legal/mantenimiento-planes",
+  encargo: "/legal/encargo-tratamiento",
   auditoria: "/legal/condiciones-auditoria",
   ia: "/legal/uso-de-ia",
+  privacidadPersonal: "/legal/privacidad-personal",
 } as const;

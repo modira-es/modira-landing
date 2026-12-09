@@ -9,7 +9,6 @@ import { CARE_PLANS, SITE } from "../data/site";
 export const ORG_ID = `${SITE.url}/#organization`;
 export const SITE_ID = `${SITE.url}/#website`;
 
-export type Crumb = { name: string; path: string };
 export type Faq = { q: string; a: string };
 
 export const abs = (path: string) => (path === "/" ? `${SITE.url}/` : `${SITE.url}${path}`);
@@ -26,7 +25,6 @@ export function organization() {
     description: SITE.description,
     slogan: SITE.claim,
     email: SITE.email,
-    founder: { "@type": "Person", name: SITE.legalName },
     address: {
       "@type": "PostalAddress",
       streetAddress: SITE.address.street,
@@ -70,7 +68,7 @@ export function website() {
   };
 }
 
-export function webPage(opts: { path: string; title: string; description: string; type?: string; crumbs?: Crumb[] }) {
+export function webPage(opts: { path: string; title: string; description: string; type?: string }) {
   return {
     "@type": opts.type ?? "WebPage",
     "@id": `${abs(opts.path)}#webpage`,
@@ -80,15 +78,6 @@ export function webPage(opts: { path: string; title: string; description: string
     inLanguage: "es-ES",
     isPartOf: { "@id": SITE_ID },
     about: { "@id": ORG_ID },
-    ...(opts.crumbs ? { breadcrumb: { "@id": `${abs(opts.path)}#breadcrumb` } } : {}),
-  };
-}
-
-export function breadcrumb(path: string, crumbs: Crumb[]) {
-  return {
-    "@type": "BreadcrumbList",
-    "@id": `${abs(path)}#breadcrumb`,
-    itemListElement: crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: abs(c.path) })),
   };
 }
 
@@ -100,7 +89,7 @@ export function faqPage(path: string, faqs: Faq[]) {
   };
 }
 
-export function service(opts: { path: string; name: string; description: string; serviceType: string; audience?: string }) {
+export function service(opts: { path: string; name: string; description: string; serviceType: string; audience?: string; catalogId?: string }) {
   return {
     "@type": "Service",
     "@id": `${abs(opts.path)}#service`,
@@ -111,14 +100,18 @@ export function service(opts: { path: string; name: string; description: string;
     provider: { "@id": ORG_ID },
     areaServed: { "@type": "Country", name: "España" },
     audience: { "@type": "BusinessAudience", audienceType: opts.audience ?? "Pymes" },
+    // Solo si la página muestra precios: enlaza al catálogo con las mismas cifras.
+    ...(opts.catalogId ? { hasOfferCatalog: { "@id": opts.catalogId } } : {}),
   };
 }
 
 /** Catálogo de Modira Care con precios reales (IVA incluido). */
+export const CARE_CATALOG_ID = `${SITE.url}/precios#modira-care`;
+
 export function careCatalog() {
   return {
     "@type": "OfferCatalog",
-    "@id": `${SITE.url}/precios#modira-care`,
+    "@id": CARE_CATALOG_ID,
     name: "Modira Care · planes de mantenimiento",
     itemListElement: CARE_PLANS.map((p) => ({
       "@type": "Offer",

@@ -653,7 +653,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     if (!project) {
       return jsonResponse({ success: false, error: "El proyecto no existe o no tienes permiso para consultarlo." }, 404, headers);
     }
-    if (["Entregado", "Completado"].includes(String(project.estado))) {
+    if (["Entregado", "Aprobación pendiente", "Aprobado", "En servicio", "Completado"].includes(String(project.estado))) {
       return jsonResponse({ success: false, error: "No se puede publicar el alcance de un proyecto finalizado." }, 409, headers);
     }
 
