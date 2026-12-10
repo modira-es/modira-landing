@@ -1,4 +1,4 @@
--- Pruebas de la migración 235: confirmación y bloqueo de la asignación de
+-- Pruebas de la migración 235 (ajustadas a la 260, decisión D1: en una confirmada solo Dirección cambia algo): confirmación y bloqueo de la asignación de
 -- automatizaciones, solicitudes de cambio, visibilidad y complejidad.
 -- Se ejecutan SIEMPRE dentro de una transacción con ROLLBACK:
 --   node security-audit/tests/dryrun.mjs modira-client <migración 235 o empty.sql> <este archivo>
@@ -123,8 +123,21 @@ DO $$ DECLARE v_a uuid; v_ok boolean; BEGIN
         INSERT INTO r(name, ok, detail) VALUES ('trabajador no pasa a interna una confirmada', SQLSTATE = '42501', left(SQLERRM, 90));
     END;
 
+    -- 260 (D1): confirmada, el trabajador tampoco cambia el proyecto del mismo cliente.
+    BEGIN
+        PERFORM classify_automation((SELECT v FROM ids WHERE k = 'a_tag'), 'client', (SELECT v FROM ids WHERE k = 'company_a'), (SELECT v FROM ids WHERE k = 'project_a'));
+        INSERT INTO r(name, ok, detail) VALUES ('trabajador no cambia el proyecto de una confirmada (260)', false, 'permitido');
+    EXCEPTION WHEN OTHERS THEN
+        INSERT INTO r(name, ok, detail) VALUES ('trabajador no cambia el proyecto de una confirmada (260)', SQLSTATE = '42501', left(SQLERRM, 90));
+    END;
+    RESET ROLE;
+    PERFORM pg_temp.claims('u_direction');
+    SET LOCAL ROLE authenticated;
     PERFORM classify_automation((SELECT v FROM ids WHERE k = 'a_tag'), 'client', (SELECT v FROM ids WHERE k = 'company_a'), (SELECT v FROM ids WHERE k = 'project_a'));
-    INSERT INTO r(name, ok, detail) SELECT 'trabajador cambia el proyecto dentro del mismo cliente y conserva la confirmación',
+    RESET ROLE;
+    PERFORM pg_temp.claims('u_developer');
+    SET LOCAL ROLE authenticated;
+    INSERT INTO r(name, ok, detail) SELECT 'Dirección cambia el proyecto dentro del mismo cliente y conserva la confirmación',
         project_id = (SELECT v FROM ids WHERE k = 'project_a') AND client_assignment_confirmed_by = (SELECT v FROM ids WHERE k = 'w_developer')
         AND classification_source = 'tag', NULL
         FROM automations WHERE id = (SELECT v FROM ids WHERE k = 'a_tag');
@@ -169,9 +182,14 @@ DO $$ DECLARE v_a uuid; v_ok boolean; BEGIN
     EXCEPTION WHEN OTHERS THEN
         INSERT INTO r(name, ok, detail) VALUES ('guarda: con privilegio UPDATE tampoco cambia la complejidad', SQLERRM LIKE '%solo se cambian con sus RPC%', left(SQLERRM, 90));
     END;
-    UPDATE automations SET purpose = 'Prueba de campo libre' WHERE id = (SELECT v FROM ids WHERE k = 'a_tag');
-    INSERT INTO r(name, ok, detail) SELECT 'guarda: los demás campos no se ven afectados', purpose = 'Prueba de campo libre', NULL
-        FROM automations WHERE id = (SELECT v FROM ids WHERE k = 'a_tag');
+    -- 260 (D1): en una confirmada, tampoco los demás campos (salvo Dirección).
+    BEGIN
+        UPDATE automations SET purpose = 'Prueba de campo libre' WHERE id = (SELECT v FROM ids WHERE k = 'a_tag');
+        INSERT INTO r(name, ok, detail) VALUES ('guarda 260: el trabajador no cambia la ficha de una confirmada', false, 'permitido');
+    EXCEPTION WHEN OTHERS THEN
+        INSERT INTO r(name, ok, detail) VALUES ('guarda 260: el trabajador no cambia la ficha de una confirmada',
+            SQLERRM LIKE '%solo Dirección puede cambiar sus datos%', left(SQLERRM, 90));
+    END;
     RESET ROLE;
     REVOKE UPDATE ON public.automations FROM authenticated;
 END $$;
@@ -179,7 +197,7 @@ END $$;
 -- ---------------------------------------------------------------------------
 -- Solicitudes de cambio
 -- ---------------------------------------------------------------------------
-DO $$ DECLARE v_req public.automation_assignment_change_requests; v_n int; BEGIN
+DO $$ DECLARE v_req public.automation_assignment_change_requests; v_req2 public.automation_assignment_change_requests; v_n int; BEGIN
     PERFORM pg_temp.claims('u_developer');
     SET LOCAL ROLE authenticated;
     BEGIN
@@ -206,13 +224,11 @@ DO $$ DECLARE v_req public.automation_assignment_change_requests; v_n int; BEGIN
     EXCEPTION WHEN OTHERS THEN
         INSERT INTO r(name, ok, detail) VALUES ('un trabajador sin Dirección no aprueba', SQLSTATE = '42501', left(SQLERRM, 90));
     END;
-    BEGIN
-        PERFORM request_automation_assignment_change((SELECT v FROM ids WHERE k = 'a_unc'), 'client', (SELECT v FROM ids WHERE k = 'company_a'), (SELECT v FROM ids WHERE k = 'project_a'),
-                                                     'Solo cambia el proyecto del mismo cliente');
-        INSERT INTO r(name, ok, detail) VALUES ('mismo cliente: no hace falta solicitud', false, 'permitido');
-    EXCEPTION WHEN OTHERS THEN
-        INSERT INTO r(name, ok, detail) VALUES ('mismo cliente: no hace falta solicitud', true, left(SQLERRM, 90));
-    END;
+    -- 260 (D1): el cambio de proyecto dentro del mismo cliente también se pide a Dirección.
+    v_req2 := request_automation_assignment_change((SELECT v FROM ids WHERE k = 'a_unc'), 'client', (SELECT v FROM ids WHERE k = 'company_a'), (SELECT v FROM ids WHERE k = 'project_a'),
+                                                   'Solo cambia el proyecto del mismo cliente');
+    INSERT INTO r(name, ok, detail) VALUES ('mismo cliente, otro proyecto: se pide a Dirección (260)', v_req2.status = 'pending', NULL);
+    PERFORM cancel_automation_assignment_change(v_req2.id);
     v_n := jsonb_array_length(list_automation_assignment_change_requests('pending'));
     INSERT INTO r(name, ok, detail) VALUES ('list_automation_assignment_change_requests devuelve la pendiente', v_n >= 1, v_n::text);
     RESET ROLE;
@@ -316,6 +332,15 @@ DO $$ DECLARE v_res jsonb; v_res2 jsonb; BEGIN
 
     PERFORM pg_temp.claims('u_developer');
     SET LOCAL ROLE authenticated;
+    BEGIN
+        PERFORM set_automation_client_settings((SELECT v FROM ids WHERE k = 'a_tag'), false, DATE '2026-11-15', false);
+        INSERT INTO r(name, ok, detail) VALUES ('trabajador no cambia la visibilidad de una confirmada (260)', false, 'permitido');
+    EXCEPTION WHEN OTHERS THEN
+        INSERT INTO r(name, ok, detail) VALUES ('trabajador no cambia la visibilidad de una confirmada (260)', SQLSTATE = '42501', left(SQLERRM, 90));
+    END;
+    RESET ROLE;
+    PERFORM pg_temp.claims('u_direction');
+    SET LOCAL ROLE authenticated;
     PERFORM set_automation_client_settings((SELECT v FROM ids WHERE k = 'a_tag'), false, DATE '2026-11-15', false);
     RESET ROLE;
     PERFORM pg_temp.claims('u_client_a', 'aal1');
@@ -324,7 +349,7 @@ DO $$ DECLARE v_res jsonb; v_res2 jsonb; BEGIN
     RESET ROLE;
     INSERT INTO r(name, ok, detail) VALUES ('client_visible = false la oculta al cliente',
         NOT EXISTS (SELECT 1 FROM jsonb_array_elements(v_res2 -> 'automations') x WHERE (x ->> 'id')::uuid = (SELECT v FROM ids WHERE k = 'a_tag')), NULL);
-    INSERT INTO r(name, ok, detail) SELECT 'installed_on editable por el trabajador', installed_on = DATE '2026-11-15', NULL
+    INSERT INTO r(name, ok, detail) SELECT 'installed_on editable por Dirección', installed_on = DATE '2026-11-15', NULL
         FROM automations WHERE id = (SELECT v FROM ids WHERE k = 'a_tag');
 END $$;
 
@@ -334,15 +359,24 @@ END $$;
 DO $$ DECLARE v_res jsonb; v_estado text; BEGIN
     PERFORM pg_temp.claims('u_developer');
     SET LOCAL ROLE authenticated;
+    BEGIN
+        PERFORM set_automation_complexity((SELECT v FROM ids WHERE k = 'a_aux'), 'professional', NULL);
+        INSERT INTO r(name, ok, detail) VALUES ('trabajador no fija la complejidad de una confirmada (260)', false, 'permitido');
+    EXCEPTION WHEN OTHERS THEN
+        INSERT INTO r(name, ok, detail) VALUES ('trabajador no fija la complejidad de una confirmada (260)', SQLSTATE = '42501', left(SQLERRM, 90));
+    END;
+    RESET ROLE;
+    PERFORM pg_temp.claims('u_direction');
+    SET LOCAL ROLE authenticated;
     v_res := set_automation_complexity((SELECT v FROM ids WHERE k = 'a_aux'), 'professional', NULL);
-    INSERT INTO r(name, ok, detail) VALUES ('trabajador fija la complejidad sin pasar por Dirección', (v_res ->> 'changed')::boolean, NULL);
+    INSERT INTO r(name, ok, detail) VALUES ('Dirección fija la complejidad de una confirmada', (v_res ->> 'changed')::boolean, NULL);
     v_res := preview_automation_complexity_change((SELECT v FROM ids WHERE k = 'a_aux'), 'advanced');
     INSERT INTO r(name, ok, detail) VALUES ('preview_automation_complexity_change es solo lectura',
         v_res ->> 'proposed_complexity' = 'advanced' AND v_res ->> 'current_complexity' = 'professional', NULL);
     RESET ROLE;
     INSERT INTO r(name, ok, detail) SELECT 'el cambio queda en el historial',
         count(*) = 1 AND bool_and(to_complexity = 'professional' AND from_complexity IS NULL
-                                  AND changed_by = (SELECT v FROM ids WHERE k = 'w_developer')), count(*)::text
+                                  AND changed_by = (SELECT v FROM ids WHERE k = 'w_direction')), count(*)::text
         FROM automation_complexity_changes WHERE automation_id = (SELECT v FROM ids WHERE k = 'a_aux');
 
     -- Proyecto entregado: motivo obligatorio
@@ -351,7 +385,7 @@ DO $$ DECLARE v_res jsonb; v_estado text; BEGIN
     SET LOCAL ROLE authenticated;
     PERFORM classify_automation((SELECT v FROM ids WHERE k = 'a_aux'), 'client', (SELECT v FROM ids WHERE k = 'company_a'), (SELECT v FROM ids WHERE k = 'project_a'));
     RESET ROLE;
-    PERFORM pg_temp.claims('u_developer');
+    PERFORM pg_temp.claims('u_direction');
     SET LOCAL ROLE authenticated;
     IF v_estado NOT IN ('Pendiente', 'Activo', 'Pausado') THEN
         BEGIN

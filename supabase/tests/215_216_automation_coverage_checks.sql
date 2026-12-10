@@ -396,7 +396,8 @@ BEGIN
 
     -- Cancelar el mantenimiento congela su historial; desvincular quita la automatización de la garantía activa.
     UPDATE service_coverages SET status = 'cancelled' WHERE id = v_maint;
-    PERFORM set_config('request.jwt.claims', json_build_object('sub',(SELECT v FROM ids WHERE k='u_developer'),'role','authenticated','aal','aal2')::text, true);
+    -- 260 (D1): confirmada, solo Dirección cambia el proyecto.
+    PERFORM set_config('request.jwt.claims', json_build_object('sub',(SELECT v FROM ids WHERE k='u_direction'),'role','authenticated','aal','aal2')::text, true);
     SET LOCAL ROLE authenticated;
     PERFORM classify_automation(v_wf2, 'client', v_company_a, NULL);
     RESET ROLE;
@@ -408,7 +409,7 @@ BEGIN
         EXISTS (SELECT 1 FROM work_time_entries WHERE coverage_id = v_maint AND automation_id = v_wf2 AND voided_at IS NULL), NULL);
 
     -- Reasignar a otro cliente: las derivadas no bloquean (las manuales sí, probado en 215/216).
-    PERFORM set_config('request.jwt.claims', json_build_object('sub',(SELECT v FROM ids WHERE k='u_developer'),'role','authenticated','aal','aal2')::text, true);
+    PERFORM set_config('request.jwt.claims', json_build_object('sub',(SELECT v FROM ids WHERE k='u_direction'),'role','authenticated','aal','aal2')::text, true);
     SET LOCAL ROLE authenticated;
     PERFORM classify_automation(v_wf2, 'client', v_company_a, v_project_a);
     BEGIN PERFORM classify_automation(v_wf2, 'client', (SELECT v FROM ids WHERE k='company_b'), v_project_a);
