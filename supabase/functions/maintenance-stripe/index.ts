@@ -4516,20 +4516,36 @@ async function handleInvoicePaid(invoice: Stripe.Invoice) {
   );
 }
 
-async function handleSubscriptionUpdated(subscription: Stripe.Subscription) {
-  const existing = await getContractBySubscription(subscription.id);
-  if (!existing) return;
+async function handleSubscriptionUpdated(eventSubscription: Stripe.Subscription) {
+  // F3: si una acción del portal (baja, cambio de plan) escribe el contrato mientras se
+  // procesa el evento, la escritura condicionada falla y se vuelve a leer todo (BD y Stripe).
+  for (let attempt = 1; attempt <= 4; attempt += 1) {
+    if (await applySubscriptionState(eventSubscription)) return;
+    console.warn("[maintenance-stripe] contrato modificado durante el webhook; se reintenta", {
+      subscription: eventSubscription.id,
+      attempt,
+    });
+  }
+  throw new Error(`No se pudo aplicar el estado de ${eventSubscription.id}: el contrato cambió en cada intento`);
+}
 
-  // Los eventos pueden llegar desordenados: un «updated» anterior a la baja no debe
-  // reactivar un contrato que ya terminó. Ante la duda manda el estado actual en Stripe.
+/** Aplica el estado actual de la suscripción. Devuelve false si el contrato cambió entre la lectura y la escritura. */
+async function applySubscriptionState(eventSubscription: Stripe.Subscription): Promise<boolean> {
+  const existing = await getContractBySubscription(eventSubscription.id);
+  if (!existing) return true;
+
+  // F3: los eventos pueden llegar tarde y desordenados (Stripe no garantiza el orden). Un
+  // «updated» con el estado de antes de la baja o del cambio de plan pisaba el estado actual
+  // (cancel_at_period_end, pending_plan_id...). Por eso no se usa el contenido del evento: se
+  // consulta siempre la suscripción actual en Stripe y se aplica ese estado, que es el mismo
+  // llegue el evento cuando llegue (también con eventos del mismo segundo).
+  const subscription = await stripe.subscriptions.retrieve(eventSubscription.id);
+  // Un contrato ya terminado no se toca: su fin lo fijó customer.subscription.deleted.
   if (
     existing.estado === "cancelado" &&
-    subscription.status !== "canceled" &&
-    subscription.status !== "incomplete_expired"
+    (subscription.status === "canceled" || subscription.status === "incomplete_expired")
   ) {
-    const fresh = await stripe.subscriptions.retrieve(subscription.id);
-    if (fresh.status === "canceled" || fresh.status === "incomplete_expired") return;
-    subscription = fresh;
+    return true;
   }
 
   const item = subscription.items.data[0];
@@ -4564,6 +4580,7 @@ async function handleSubscriptionUpdated(subscription: Stripe.Subscription) {
     }
   }
 
+  let clearPendingPlanId: string | null = null;
   const updates: Record<string, unknown> = {
     stripe_customer_id: typeof subscription.customer === "string"
       ? subscription.customer
@@ -4594,13 +4611,18 @@ async function handleSubscriptionUpdated(subscription: Stripe.Subscription) {
     // Un «updated» con el precio de siempre (p. ej. al crear la programación del
     // cambio) no borra el cambio pendiente: solo cuando ya se cobra el plan nuevo o
     // cuando no queda programación que lo vaya a aplicar.
-    if (pendingPlanChangeResolved({
-      pendingPlanId: existing.pending_plan_id as string | null,
-      currentPlanId: currentPlan.id as string,
-      hasLiveSchedule: Boolean(subscription.schedule),
-    })) {
-      updates.pending_plan_id = null;
-      updates.pending_change_effective_at = null;
+    // El cambio pendiente vive en la BD (no se deduce de Stripe): solo se borra el que se leyó
+    // aquí, con una escritura condicionada (más abajo). Si no había ninguno, no se toca: una
+    // petición de cambio de plan simultánea pudo guardarlo después de la lectura (F3).
+    if (
+      existing.pending_plan_id &&
+      pendingPlanChangeResolved({
+        pendingPlanId: existing.pending_plan_id as string | null,
+        currentPlanId: currentPlan.id as string,
+        hasLiveSchedule: Boolean(subscription.schedule),
+      })
+    ) {
+      clearPendingPlanId = existing.pending_plan_id as string;
     }
     updates.plan_snapshot = {
       code: currentPlan.code,
@@ -4626,12 +4648,27 @@ async function handleSubscriptionUpdated(subscription: Stripe.Subscription) {
     updates.fecha_fin = endedOnFor(subscription);
   }
 
-  const { error } = await supabase
+  let write = supabase
     .from("maintenance_contracts")
     .update(updates)
     .eq("stripe_subscription_id", subscription.id);
+  write = existing.updated_at === null || existing.updated_at === undefined
+    ? write.is("updated_at", null)
+    : write.eq("updated_at", existing.updated_at);
+  const { data: written, error } = await write.select("id");
 
   if (error) throw error;
+  if (!written?.length) return false;
+
+  if (clearPendingPlanId) {
+    const { error: pendingError } = await supabase
+      .from("maintenance_contracts")
+      .update({ pending_plan_id: null, pending_change_effective_at: null })
+      .eq("stripe_subscription_id", subscription.id)
+      .eq("pending_plan_id", clearPendingPlanId);
+    if (pendingError) throw pendingError;
+  }
+  return true;
 }
 
 async function handleSubscriptionDeleted(subscription: Stripe.Subscription) {
