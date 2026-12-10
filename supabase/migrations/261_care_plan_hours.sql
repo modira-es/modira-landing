@@ -54,6 +54,7 @@ DECLARE
     v_status text;
     v_ends date;
     v_hours numeric;
+    v_from date;
     v_period text;
     v_new boolean;
 BEGIN
@@ -123,8 +124,13 @@ BEGIN
                                    'project_id', jsonb_build_array(v_cov.project_id, v_project)));
         END IF;
 
-        -- 261: bolsa de horas. Cambia con el plan (al inicio del periodo de facturación en que
-        -- ya se cobra el plan nuevo); los periodos anteriores conservan sus horas.
+        -- 261: bolsa de horas. Cambia con el plan al inicio del periodo de facturación en que
+        -- ya se cobra el plan nuevo; los periodos anteriores conservan sus horas. La frontera es el
+        -- inicio del periodo de facturación actual o, si hay un cambio programado, su fecha de
+        -- efecto: al renovar, Stripe puede mostrar un instante el precio nuevo con el periodo
+        -- anterior, y ese periodo se pagó con el plan antiguo.
+        v_from := GREATEST(COALESCE(v_mc.current_period_start, CURRENT_DATE),
+                           COALESCE(v_mc.pending_change_effective_at, v_mc.current_period_start, CURRENT_DATE));
         IF v_hours IS NOT NULL AND (v_cov.allowance_model IS DISTINCT FROM 'hours_per_period'
                                     OR v_cov.allowance_hours IS DISTINCT FROM v_hours
                                     OR v_cov.rollover_unused IS DISTINCT FROM false) THEN
@@ -136,15 +142,18 @@ BEGIN
             UPDATE public.service_coverage_periods SET allowance_model = 'hours_per_period', allowance_hours = v_hours,
                    carried_over_hours = 0
             WHERE coverage_id = v_cov.id AND allowance_model IS DISTINCT FROM 'hours_per_period';
-            -- Periodos del periodo de facturación actual en adelante: horas del plan nuevo.
-            UPDATE public.service_coverage_periods SET allowance_hours = v_hours
-            WHERE coverage_id = v_cov.id AND allowance_model = 'hours_per_period'
-              AND allowance_hours IS DISTINCT FROM v_hours
-              AND period_start >= COALESCE(v_mc.current_period_start, CURRENT_DATE);
             PERFORM public.service_coverage_log_event(v_cov.id, 'allowance_synced',
                 'Bolsa de horas del plan: ' || trim(to_char(v_hours, 'FM999990.##')) || ' h al mes', NULL,
                 jsonb_build_object('hours_monthly', jsonb_build_array(v_cov.allowance_hours, v_hours),
-                                   'from_period', COALESCE(v_mc.current_period_start, CURRENT_DATE)));
+                                   'from_period', v_from));
+        END IF;
+        -- Periodos desde la frontera: horas del plan que se cobra en ellos. También al renovar
+        -- (cambia current_period_start), por si el periodo nuevo ya existía con las horas de antes.
+        IF v_hours IS NOT NULL THEN
+            UPDATE public.service_coverage_periods SET allowance_hours = v_hours
+            WHERE coverage_id = v_cov.id AND allowance_model = 'hours_per_period'
+              AND allowance_hours IS DISTINCT FROM v_hours
+              AND period_start >= v_from;
         END IF;
     END IF;
 
@@ -186,10 +195,74 @@ $function$;
 
 REVOKE ALL ON FUNCTION public.sync_service_coverage_from_contract(uuid) FROM PUBLIC, anon, authenticated;
 
+-- 2b. Generar periodos es seguro con llamadas simultáneas (cron diario, webhooks, sincronización).
+CREATE OR REPLACE FUNCTION public.ensure_service_coverage_periods(p_coverage_id uuid)
+ RETURNS integer
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+    v_cov public.service_coverages;
+    v_step interval;
+    v_start date;
+    v_end date;
+    v_limit date;
+    v_count integer := 0;
+    v_prev public.service_coverage_periods;
+    v_carry numeric(8,2);
+    v_used_minutes bigint;
+BEGIN
+    SELECT * INTO v_cov FROM public.service_coverages WHERE id = p_coverage_id;
+    IF NOT FOUND THEN RETURN 0; END IF;
+
+    IF v_cov.allowance_period = 'coverage_term' THEN
+        IF v_cov.ends_on IS NULL THEN RETURN 0; END IF;
+        INSERT INTO public.service_coverage_periods (coverage_id, period_start, period_end, allowance_model, allowance_hours, allowance_interventions)
+        VALUES (v_cov.id, v_cov.starts_on, v_cov.ends_on, v_cov.allowance_model, v_cov.allowance_hours, v_cov.allowance_interventions)
+        ON CONFLICT (coverage_id, period_start) DO NOTHING;
+        GET DIAGNOSTICS v_count = ROW_COUNT;
+        -- Si cambiaron las fechas de la vigencia, el periodo único las sigue.
+        UPDATE public.service_coverage_periods SET period_end = v_cov.ends_on
+        WHERE coverage_id = v_cov.id AND period_start = v_cov.starts_on AND period_end <> v_cov.ends_on;
+        RETURN v_count;
+    END IF;
+
+    v_step := public.service_coverage_period_step(v_cov.allowance_period);
+    v_limit := LEAST(CURRENT_DATE, COALESCE(v_cov.ends_on, CURRENT_DATE));
+    v_start := v_cov.starts_on;
+    FOR i IN 1..240 LOOP
+        EXIT WHEN v_start > v_limit;
+        v_end := LEAST((v_start + v_step)::date - 1, COALESCE(v_cov.ends_on, (v_start + v_step)::date - 1));
+        IF NOT EXISTS (SELECT 1 FROM public.service_coverage_periods WHERE coverage_id = v_cov.id AND period_start = v_start) THEN
+            v_carry := 0;
+            IF v_cov.rollover_unused AND v_cov.allowance_model = 'hours_per_period' THEN
+                SELECT * INTO v_prev FROM public.service_coverage_periods
+                WHERE coverage_id = v_cov.id AND period_start < v_start ORDER BY period_start DESC LIMIT 1;
+                IF FOUND AND v_prev.allowance_hours IS NOT NULL THEN
+                    SELECT COALESCE(sum(minutes), 0) INTO v_used_minutes FROM public.work_time_entries
+                    WHERE coverage_id = v_cov.id AND voided_at IS NULL AND counts_toward_allowance
+                      AND work_date BETWEEN v_prev.period_start AND v_prev.period_end;
+                    v_carry := GREATEST(0, v_prev.allowance_hours + v_prev.carried_over_hours - v_used_minutes / 60.0);
+                END IF;
+            END IF;
+            INSERT INTO public.service_coverage_periods (coverage_id, period_start, period_end, allowance_model,
+                allowance_hours, allowance_interventions, carried_over_hours)
+            VALUES (v_cov.id, v_start, v_end, v_cov.allowance_model, v_cov.allowance_hours, v_cov.allowance_interventions, v_carry)
+            ON CONFLICT (coverage_id, period_start) DO NOTHING;  -- 261: el cron y un webhook pueden generarlo a la vez
+            IF FOUND THEN v_count := v_count + 1; END IF;
+        END IF;
+        v_start := (v_start + v_step)::date;
+    END LOOP;
+    RETURN v_count;
+END;
+$function$;
+REVOKE ALL ON FUNCTION public.ensure_service_coverage_periods(uuid) FROM PUBLIC, anon, authenticated;
+
 -- 3. El cambio de plan (plan_id) también sincroniza la cobertura.
 DROP TRIGGER IF EXISTS maintenance_contracts_sync_coverage ON public.maintenance_contracts;
 CREATE TRIGGER maintenance_contracts_sync_coverage
-    AFTER INSERT OR UPDATE OF estado, fecha_inicio, fecha_fin, cancel_at_period_end, cancel_effective_at,
+    AFTER INSERT OR UPDATE OF estado, fecha_inicio, fecha_fin, cancel_at_period_end, cancel_effective_at, current_period_start,
                               company_id, nombre_plan, scope_snapshot, plan_id
     ON public.maintenance_contracts
     FOR EACH ROW EXECUTE FUNCTION public.trg_sync_service_coverage_from_contract();
