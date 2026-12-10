@@ -34,6 +34,7 @@ DECLARE
     v_current public.quotation_official_versions;
     v_version public.quotation_official_versions;
     v_minor integer;
+    v_had_document boolean;
     v_from text;
 BEGIN
     IF NOT (public.current_worker_is_direction()
@@ -54,6 +55,8 @@ BEGIN
                                   'changed', false);
     END IF;
     v_from := v_q.hosting_tier;
+    -- Antes del UPDATE: guard_quotation_hosting_columns vacía document_path al cambiar la modalidad.
+    v_had_document := v_q.document_path IS NOT NULL;
     v_price := CASE WHEN v_tier IN ('basic', 'professional', 'advanced', 'none') THEN public.hosting_tier_catalog_price(v_tier) END;
     PERFORM set_config('modira.quotation_hosting', 'on', true);
     UPDATE public.quotations
@@ -104,7 +107,7 @@ BEGIN
             jsonb_build_object('from', v_from, 'to', v_tier, 'price', v_price, 'version_id', v_version.id));
     RETURN jsonb_build_object(
         'quotation_id', v_q.id, 'hosting_tier', v_tier, 'hosting_monthly_price', v_price, 'changed', true,
-        'document_invalidated', v_q.document_path IS NOT NULL OR v_version.id IS NOT NULL,
+        'document_invalidated', v_had_document OR v_version.id IS NOT NULL,
         'version_id', v_version.id,
         'version_label', v_version.version_label,
         'project_hosting_tier', v_project_tier,
