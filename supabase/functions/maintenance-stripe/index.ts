@@ -544,6 +544,13 @@ async function findOrCreateStripeCustomer(
     return search.data[0];
   }
 
+  // 265: tras un cambio de empresa, el cliente de Stripe sigue siendo el de la empresa
+  // sustituida. Se reutiliza (y se pasa a la empresa nueva) en vez de crear otro.
+  const inherited = await findSuccessionStripeCustomer(companyId);
+  if (inherited) {
+    return await moveStripeCustomerToCompany(inherited, companyId, company);
+  }
+
   const name = companyDisplayName(company, "Cliente Modira");
   const taxId = companyTaxId(company);
 
@@ -558,6 +565,174 @@ async function findOrCreateStripeCustomer(
   });
 
   return customer;
+}
+
+// ---------------------------------------------------------------------------
+// 265 · Cambio de empresa (262b). Los contratos pasan a la empresa nueva, pero el
+// cliente de Stripe y sus suscripciones guardan modira_company_id de la antigua.
+// ---------------------------------------------------------------------------
+
+/** Empresa vigente que sustituye a otra (ella misma si no está sustituida). */
+async function currentSuccessorCompanyId(companyId: string): Promise<string> {
+  const { data, error } = await supabase.rpc("company_current_successor", { p_company_id: companyId });
+  if (error) {
+    console.error("[maintenance-stripe] company_current_successor failed", error);
+    throw new HttpError(500, "No se pudo comprobar la empresa vigente");
+  }
+  return typeof data === "string" && data ? data : companyId;
+}
+
+/** La empresa y todas las que sustituye. */
+async function companyLineage(companyId: string): Promise<string[]> {
+  const { data, error } = await supabase.rpc("company_lineage", { p_company_id: companyId });
+  if (error) {
+    console.error("[maintenance-stripe] company_lineage failed", error);
+    throw new HttpError(500, "No se pudo comprobar el historial de la empresa");
+  }
+  return Array.isArray(data) && data.length ? data.map(String) : [companyId];
+}
+
+/** Cliente de Stripe ya usado por la empresa (contratos traspasados, hosting) o por las que sustituye. */
+async function findSuccessionStripeCustomer(companyId: string): Promise<Stripe.Customer | null> {
+  const lineage = await companyLineage(companyId);
+  if (lineage.length <= 1) return null;
+  const known = new Set<string>();
+  const { data: contracts } = await supabase
+    .from("maintenance_contracts")
+    .select("stripe_customer_id")
+    .in("company_id", lineage)
+    .not("stripe_customer_id", "is", null)
+    .order("created_at", { ascending: false })
+    .limit(10);
+  for (const row of contracts ?? []) if (row.stripe_customer_id) known.add(String(row.stripe_customer_id));
+  const { data: billing } = await supabase
+    .from("company_hosting_billing")
+    .select("stripe_customer_id")
+    .in("company_id", lineage)
+    .not("stripe_customer_id", "is", null);
+  for (const row of billing ?? []) if (row.stripe_customer_id) known.add(String(row.stripe_customer_id));
+  for (const id of known) {
+    const customer = await stripe.customers.retrieve(id);
+    if (!("deleted" in customer && customer.deleted)) {
+      await assertCustomerInThisEnv(stripe, customer as Stripe.Customer);
+      return customer as Stripe.Customer;
+    }
+  }
+  const query = lineage.filter((id) => id !== companyId).slice(0, 9)
+    .map((id) => `metadata['modira_company_id']:'${id}'`).join(" OR ");
+  if (!query) return null;
+  const search = await stripe.customers.search({ query, limit: 1 });
+  if (search.data.length > 0) {
+    await assertCustomerInThisEnv(stripe, search.data[0]);
+    return search.data[0];
+  }
+  return null;
+}
+
+async function moveStripeCustomerToCompany(
+  customer: Stripe.Customer,
+  companyId: string,
+  company?: Record<string, unknown> | null,
+): Promise<Stripe.Customer> {
+  const previous = customer.metadata?.modira_company_id;
+  if (previous === companyId) return customer;
+  const taxId = company ? companyTaxId(company) : null;
+  return await stripe.customers.update(customer.id, {
+    ...(company ? { name: companyDisplayName(company, customer.name || "Cliente Modira") } : {}),
+    metadata: {
+      modira_company_id: companyId,
+      ...(taxId ? { modira_tax_id: taxId } : {}),
+      ...(previous ? { modira_previous_company_id: previous } : {}),
+    },
+  });
+}
+
+async function moveStripeSubscriptionToCompany(
+  subscription: Stripe.Subscription,
+  companyId: string,
+): Promise<Stripe.Subscription> {
+  const previous = subscription.metadata?.modira_company_id;
+  if (previous === companyId) return subscription;
+  return await stripe.subscriptions.update(subscription.id, {
+    metadata: {
+      modira_company_id: companyId,
+      ...(previous ? { modira_previous_company_id: previous } : {}),
+    },
+  });
+}
+
+/**
+ * Pasa a la empresa nueva el modira_company_id del cliente de Stripe y de las
+ * suscripciones de sus contratos vigentes. Idempotente. Lo pide el CRM al aprobar
+ * un cambio de empresa; también se corrige solo en reconcile_subscription y Checkout.
+ */
+async function syncCompanySuccessionInStripe(companyId: string) {
+  const lineage = await companyLineage(companyId);
+  const previous = new Set(lineage.filter((id) => id !== companyId));
+  const result = { company_id: companyId, subscriptions: 0, customers: 0 };
+  if (previous.size === 0) return result;
+  const company = await getCompany(companyId);
+
+  const { data: contracts, error } = await supabase
+    .from("maintenance_contracts")
+    .select("id, stripe_subscription_id, stripe_customer_id")
+    .eq("company_id", companyId)
+    .in("estado", ["activo", "pausado"]);
+  if (error) throw new HttpError(500, "No se pudieron cargar los contratos de la empresa");
+
+  const customers = new Set<string>();
+  for (const contract of contracts ?? []) {
+    if (contract.stripe_customer_id) customers.add(String(contract.stripe_customer_id));
+    if (!contract.stripe_subscription_id) continue;
+    const subscription = await stripe.subscriptions.retrieve(String(contract.stripe_subscription_id));
+    if (typeof subscription.customer === "string") customers.add(subscription.customer);
+    const owner = subscription.metadata?.modira_company_id;
+    if (owner && previous.has(owner)) {
+      await moveStripeSubscriptionToCompany(subscription, companyId);
+      result.subscriptions++;
+    }
+  }
+  const { data: billing } = await supabase
+    .from("company_hosting_billing")
+    .select("stripe_customer_id")
+    .eq("company_id", companyId)
+    .maybeSingle();
+  if (billing?.stripe_customer_id) customers.add(String(billing.stripe_customer_id));
+  const query = [...previous].slice(0, 10).map((id) => `metadata['modira_company_id']:'${id}'`).join(" OR ");
+  const found = await stripe.customers.search({ query, limit: 10 });
+  for (const c of found.data) customers.add(c.id);
+
+  for (const id of customers) {
+    const customer = await stripe.customers.retrieve(id);
+    if ("deleted" in customer && customer.deleted) continue;
+    const owner = (customer as Stripe.Customer).metadata?.modira_company_id;
+    if (owner && previous.has(owner)) {
+      await assertCustomerInThisEnv(stripe, customer as Stripe.Customer);
+      await moveStripeCustomerToCompany(customer as Stripe.Customer, companyId, company);
+      result.customers++;
+    }
+  }
+  return result;
+}
+
+/** Empresa de una suscripción: la de su contrato; si aún no hay contrato, la vigente del metadato. */
+async function subscriptionCompanyId(subscription: Stripe.Subscription): Promise<string | null> {
+  const contract = await getContractBySubscription(subscription.id);
+  if (contract?.company_id) return String(contract.company_id);
+  const fromMetadata = subscription.metadata?.modira_company_id;
+  return fromMetadata ? await currentSuccessorCompanyId(fromMetadata) : null;
+}
+
+async function syncCompanySuccession(req: Request, body: Record<string, unknown>) {
+  const { worker } = await requireActiveWorker(req);
+  await requireWorkerPermission(req, "companies.update");
+  const companyId = String(body.company_id || "").trim();
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(companyId)) {
+    throw new HttpError(400, "company_id no válido");
+  }
+  const result = await syncCompanySuccessionInStripe(companyId);
+  console.info("[maintenance-stripe] company succession synced", { ...result, worker_id: worker.id });
+  return json({ ok: true, ...result });
 }
 
 /**
@@ -1777,12 +1952,12 @@ async function createOrGetContractFromSubscription(
   cancelIfIntegrityFails = true,
 ) {
   const metadata = subscription.metadata || {};
-  const companyId = metadata.modira_company_id;
+  const metadataCompanyId = metadata.modira_company_id;
   const userId = metadata.modira_user_id;
   const planId = metadata.modira_plan_id;
   const projectId = metadata.modira_project_id;
 
-  if (!companyId || !userId || !planId) {
+  if (!metadataCompanyId || !userId || !planId) {
     throw new Error("La suscripción Stripe no contiene los metadatos obligatorios de Modira");
   }
 
@@ -1794,6 +1969,10 @@ async function createOrGetContractFromSubscription(
   if (existing) {
     return existing;
   }
+
+  // 265: si la empresa del Checkout se sustituyó antes de crear el contrato, el contrato
+  // es de la empresa vigente (a la que pasaron sus proyectos).
+  const companyId = await currentSuccessorCompanyId(metadataCompanyId);
 
   await getProjectForCompany(projectId, companyId);
 
@@ -2119,8 +2298,8 @@ async function validateInvoiceFiscalState(
 ) {
   if (!subscription) return true;
 
-  const metadata = subscription.metadata || {};
-  const companyId = metadata.modira_company_id;
+  // 265: la empresa es la del contrato (vigente tras un cambio de empresa), no el metadato.
+  const companyId = await subscriptionCompanyId(subscription);
   if (!companyId) return true;
 
   const company = await getCompany(companyId);
@@ -2210,11 +2389,15 @@ async function reconcileSubscription(
     throw new HttpError(400, "subscription_id no válido");
   }
 
-  const subscription = await stripe.subscriptions.retrieve(subscriptionId);
+  let subscription: Stripe.Subscription = await stripe.subscriptions.retrieve(subscriptionId);
   const metadataCompanyId = subscription.metadata?.modira_company_id;
 
   if (metadataCompanyId !== companyId) {
-    throw new HttpError(403, "La suscripción no pertenece a la empresa actual");
+    // 265: una suscripción de la empresa sustituida pertenece a la que la sustituye.
+    if (!metadataCompanyId || (await currentSuccessorCompanyId(metadataCompanyId)) !== companyId) {
+      throw new HttpError(403, "La suscripción no pertenece a la empresa actual");
+    }
+    subscription = await moveStripeSubscriptionToCompany(subscription, companyId);
   }
 
   const contract = await createOrGetContractFromSubscription(subscription, true);
@@ -4487,7 +4670,7 @@ async function handleInvoicePaid(invoice: Stripe.Invoice) {
   // A successful payment clears a Modira payment-failure block. It does
   // not override a fiscal-data pause: that pause remains until the company
   // fiscal data is valid and the explicit resume action is executed.
-  const companyId = subscription.metadata?.modira_company_id;
+  const companyId = await subscriptionCompanyId(subscription);
   if (!companyId) return;
 
   const company = await getCompany(companyId);
@@ -4516,20 +4699,36 @@ async function handleInvoicePaid(invoice: Stripe.Invoice) {
   );
 }
 
-async function handleSubscriptionUpdated(subscription: Stripe.Subscription) {
-  const existing = await getContractBySubscription(subscription.id);
-  if (!existing) return;
+async function handleSubscriptionUpdated(eventSubscription: Stripe.Subscription) {
+  // F3: si una acción del portal (baja, cambio de plan) escribe el contrato mientras se
+  // procesa el evento, la escritura condicionada falla y se vuelve a leer todo (BD y Stripe).
+  for (let attempt = 1; attempt <= 4; attempt += 1) {
+    if (await applySubscriptionState(eventSubscription)) return;
+    console.warn("[maintenance-stripe] contrato modificado durante el webhook; se reintenta", {
+      subscription: eventSubscription.id,
+      attempt,
+    });
+  }
+  throw new Error(`No se pudo aplicar el estado de ${eventSubscription.id}: el contrato cambió en cada intento`);
+}
 
-  // Los eventos pueden llegar desordenados: un «updated» anterior a la baja no debe
-  // reactivar un contrato que ya terminó. Ante la duda manda el estado actual en Stripe.
+/** Aplica el estado actual de la suscripción. Devuelve false si el contrato cambió entre la lectura y la escritura. */
+async function applySubscriptionState(eventSubscription: Stripe.Subscription): Promise<boolean> {
+  const existing = await getContractBySubscription(eventSubscription.id);
+  if (!existing) return true;
+
+  // F3: los eventos pueden llegar tarde y desordenados (Stripe no garantiza el orden). Un
+  // «updated» con el estado de antes de la baja o del cambio de plan pisaba el estado actual
+  // (cancel_at_period_end, pending_plan_id...). Por eso no se usa el contenido del evento: se
+  // consulta siempre la suscripción actual en Stripe y se aplica ese estado, que es el mismo
+  // llegue el evento cuando llegue (también con eventos del mismo segundo).
+  const subscription = await stripe.subscriptions.retrieve(eventSubscription.id);
+  // Un contrato ya terminado no se toca: su fin lo fijó customer.subscription.deleted.
   if (
     existing.estado === "cancelado" &&
-    subscription.status !== "canceled" &&
-    subscription.status !== "incomplete_expired"
+    (subscription.status === "canceled" || subscription.status === "incomplete_expired")
   ) {
-    const fresh = await stripe.subscriptions.retrieve(subscription.id);
-    if (fresh.status === "canceled" || fresh.status === "incomplete_expired") return;
-    subscription = fresh;
+    return true;
   }
 
   const item = subscription.items.data[0];
@@ -4564,6 +4763,7 @@ async function handleSubscriptionUpdated(subscription: Stripe.Subscription) {
     }
   }
 
+  let clearPendingPlanId: string | null = null;
   const updates: Record<string, unknown> = {
     stripe_customer_id: typeof subscription.customer === "string"
       ? subscription.customer
@@ -4594,13 +4794,18 @@ async function handleSubscriptionUpdated(subscription: Stripe.Subscription) {
     // Un «updated» con el precio de siempre (p. ej. al crear la programación del
     // cambio) no borra el cambio pendiente: solo cuando ya se cobra el plan nuevo o
     // cuando no queda programación que lo vaya a aplicar.
-    if (pendingPlanChangeResolved({
-      pendingPlanId: existing.pending_plan_id as string | null,
-      currentPlanId: currentPlan.id as string,
-      hasLiveSchedule: Boolean(subscription.schedule),
-    })) {
-      updates.pending_plan_id = null;
-      updates.pending_change_effective_at = null;
+    // El cambio pendiente vive en la BD (no se deduce de Stripe): solo se borra el que se leyó
+    // aquí, con una escritura condicionada (más abajo). Si no había ninguno, no se toca: una
+    // petición de cambio de plan simultánea pudo guardarlo después de la lectura (F3).
+    if (
+      existing.pending_plan_id &&
+      pendingPlanChangeResolved({
+        pendingPlanId: existing.pending_plan_id as string | null,
+        currentPlanId: currentPlan.id as string,
+        hasLiveSchedule: Boolean(subscription.schedule),
+      })
+    ) {
+      clearPendingPlanId = existing.pending_plan_id as string;
     }
     updates.plan_snapshot = {
       code: currentPlan.code,
@@ -4626,12 +4831,27 @@ async function handleSubscriptionUpdated(subscription: Stripe.Subscription) {
     updates.fecha_fin = endedOnFor(subscription);
   }
 
-  const { error } = await supabase
+  let write = supabase
     .from("maintenance_contracts")
     .update(updates)
     .eq("stripe_subscription_id", subscription.id);
+  write = existing.updated_at === null || existing.updated_at === undefined
+    ? write.is("updated_at", null)
+    : write.eq("updated_at", existing.updated_at);
+  const { data: written, error } = await write.select("id");
 
   if (error) throw error;
+  if (!written?.length) return false;
+
+  if (clearPendingPlanId) {
+    const { error: pendingError } = await supabase
+      .from("maintenance_contracts")
+      .update({ pending_plan_id: null, pending_change_effective_at: null })
+      .eq("stripe_subscription_id", subscription.id)
+      .eq("pending_plan_id", clearPendingPlanId);
+    if (pendingError) throw pendingError;
+  }
+  return true;
 }
 
 async function handleSubscriptionDeleted(subscription: Stripe.Subscription) {
@@ -5437,6 +5657,8 @@ async function dispatchAuthenticated(req: Request, body: Record<string, unknown>
       return await resumeBillingAfterFiscalUpdate(req, body);
     case "reconcile_subscription":
       return await reconcileSubscription(req, body);
+    case "sync_company_succession":
+      return await syncCompanySuccession(req, body);
     case "hash_maintenance_invoice_document":
       return await hashMaintenanceInvoiceDocument(req, body);
     case "create_maintenance_invoice_rectification":

@@ -184,6 +184,8 @@ Las comunicaciones del contrato se hacen por escrito a través del Área de Clie
 
 ## 23. Cesión
 El cliente no puede ceder el contrato sin el consentimiento de MODIRA. MODIRA puede cederlo a una sociedad que continúe su actividad, avisando al cliente.
+Un cambio de razón social o de NIF del cliente también necesita ese consentimiento: el cliente lo pide desde el Área de Cliente y MODIRA lo aprueba o lo rechaza. Si lo aprueba, los proyectos, el hosting y los demás servicios en vigor pasan a la empresa nueva sin interrumpirse, y las facturas siguientes se emiten a su nombre. Los presupuestos pendientes se vuelven a emitir con sus datos. Las facturas ya emitidas y los presupuestos ya aceptados no cambian.
+La empresa nueva acepta a su nombre, en su siguiente acceso al Área de Cliente, estas condiciones y el Acuerdo de encargo del tratamiento vigentes. Hasta entonces los servicios continúan con normalidad, con las condiciones aceptadas antes del cambio.
 
 ## 24. Nulidad parcial y no renuncia
 Si una cláusula se declara nula, el resto sigue vigente y la cláusula se sustituirá por otra válida lo más parecida posible. No ejercer un derecho en un momento dado no supone renunciar a él.
@@ -195,10 +197,11 @@ Cada presupuesto aceptado queda vinculado a la versión de estas condiciones vig
 El contrato se rige por la legislación española. Las partes se someten a los juzgados y tribunales de Madrid capital, salvo que una norma imperativa establezca otro fuero. Antes, intentarán resolver la discrepancia de forma amistosa durante 30 días.
 
 ## 27. Versión
-Versión 3.2. En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 3.1 de 9 de diciembre de 2026. Precisa, sin cambiar precios ni derechos, cómo funciona ya el hosting:
+Versión 3.3. En vigor desde el 11 de diciembre de 2026. Sustituye a la versión 3.2 de 9 de diciembre de 2026. Explica, sin cambiar precios ni derechos, qué pasa cuando MODIRA aprueba un cambio de razón social o de NIF del cliente (apartado 23). Se aplica ya a todos los presupuestos y al hosting en vigor, porque describe un trámite que solo empieza a petición del cliente.
+La versión 3.2, de 9 de diciembre de 2026, había sustituido a la 3.1 precisando, sin cambiar precios ni derechos, cómo funciona el hosting:
 - quién fija y quién puede cambiar la modalidad de un proyecto y con qué límite (apartado 14.5);
 - cuándo se recalcula la cuota única de la empresa y que el nuevo importe se aplica en la siguiente renovación, sin prorrateo; qué pasa si la modalidad de un proyecto supera el hosting incluido en su plan de Care (apartado 14.3).
-Los presupuestos aceptados con versiones anteriores siguen rigiéndose por ellas; el hosting de esos proyectos se rige por esta versión a partir del 8 de enero de 2027, 30 días después de su publicación, como ya se comunicó con la versión 3.1.
+Los presupuestos aceptados con versiones anteriores a la 3.2 siguen rigiéndose por ellas; el hosting de esos proyectos se rige por la versión vigente a partir del 8 de enero de 2027, 30 días después de la publicación de la 3.2, como ya se comunicó con la versión 3.1.
 La versión 3.1, de 9 de diciembre de 2026, había sustituido a la 3.0 con estos cambios:
 - describe el hosting como servicio de ejecución, supervisión y mantenimiento técnico de las automatizaciones en servidores de MODIRA en la Unión Europea, sin acceso del cliente a la plataforma de automatización (apartados 1, 14.1 y 16);
 - explica la modalidad «Sin hosting»: instalación en la infraestructura del cliente, que MODIRA no ejecuta ni supervisa (apartados 9, 12, 13 y 14.1);
