@@ -15,6 +15,7 @@ Forman el contrato, por este orden de prevalencia:
 - Se contrata desde el Área de Cliente por la persona autorizada de la empresa.
 - Cada contrato se asocia a uno o varios proyectos de la empresa. Un proyecto solo puede tener un contrato de mantenimiento activo.
 - Los datos fiscales de la empresa deben estar completos antes de pagar.
+- Si la empresa cambia de razón social o de NIF y MODIRA aprueba el cambio, el contrato pasa a la empresa nueva sin interrumpirse: se mantienen el plan, el periodo en curso y sus horas, y las renovaciones siguientes se facturan a su nombre. La empresa nueva acepta a su nombre, en su siguiente acceso al Área de Cliente, estas condiciones, las condiciones particulares y el Acuerdo de encargo del tratamiento vigentes. Hasta entonces el servicio sigue igual, con las condiciones aceptadas antes del cambio.
 
 ## 3. Cómo se contrata
 - El cliente elige el plan (o recibe una propuesta Custom) y el proyecto que quiere cubrir.
@@ -110,7 +111,8 @@ MODIRA puede modificar estas condiciones avisando con al menos 30 días naturale
 El contrato se rige por la legislación española. Las partes se someten a los juzgados y tribunales de Madrid capital, salvo que una norma imperativa establezca otro fuero, después de intentar durante 30 días una solución amistosa.
 
 ## 20. Versión
-Versión 3.3. En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 3.2 de 9 de diciembre de 2026. Precisa, sin cambiar precios ni derechos, cómo funciona ya el cambio de plan (apartado 13): vale para subir y para bajar, el plan actual sigue hasta la renovación, una petición que no se ha podido tramitar no cuenta para el límite de 7 días y la baja anula un cambio pendiente. Para los contratos anteriores rige desde su siguiente renovación posterior al 8 de enero de 2027, salvo en lo que favorece al cliente, que se aplica ya.
+Versión 3.4. En vigor desde el 11 de diciembre de 2026. Sustituye a la versión 3.3 de 9 de diciembre de 2026. Explica, sin cambiar precios ni derechos, qué pasa con el contrato cuando MODIRA aprueba un cambio de razón social o de NIF de la empresa (apartado 2). Se aplica ya a todos los contratos, porque describe un trámite que solo empieza a petición del cliente.
+La versión 3.3, de 9 de diciembre de 2026, había sustituido a la 3.2 precisando, sin cambiar precios ni derechos, cómo funciona el cambio de plan (apartado 13): vale para subir y para bajar, el plan actual sigue hasta la renovación, una petición que no se ha podido tramitar no cuenta para el límite de 7 días y la baja anula un cambio pendiente. Para los contratos anteriores rige desde su siguiente renovación posterior al 8 de enero de 2027, salvo en lo que favorece al cliente, que se aplica ya.
 La versión 3.2, de 9 de diciembre de 2026, había sustituido a la 3.1 con este cambio:
 - la baja ya no exige un preaviso de 7 días: se pide en cualquier momento y tiene efecto al final del periodo ya pagado, sin cobrar ninguna renovación más, igual que la baja del hosting; se explica qué pasa si la renovación ya se ha facturado (apartados 3 y 14).
 El resto del texto no cambia respecto de la 3.1, que el 9 de diciembre de 2026 había sustituido a la 3.0 con estos cambios: qué es el hosting incluido y cómo se presta el mantenimiento cuando las automatizaciones se ejecutan en la infraestructura del cliente (apartado 8); las cuentas y los consumos de servicios de terceros son del cliente (apartados 5 y 9); las horas no usadas no se acumulan en ningún plan, tampoco en Custom (apartado 6); el carácter B2B (apartado 2).
