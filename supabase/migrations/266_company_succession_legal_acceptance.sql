@@ -166,7 +166,7 @@ BEGIN
         END IF;
         IF v_doc.content_hash IS DISTINCT FROM p_expected_hashes ->> v_req.document_type THEN
             RAISE EXCEPTION 'El documento «%» ha cambiado mientras lo leías. Actualiza la página y revisa la versión vigente.',
-                v_doc.title USING ERRCODE = '40001';
+                v_doc.title;  -- Sin 40001: PostgREST reintenta ese código y la llamada no termina.
         END IF;
         INSERT INTO public.legal_acceptances (user_id, company_id, document_id, action_type, accepted_at, ip, user_agent,
                                               context, source, document_hash, metadata)
@@ -189,5 +189,26 @@ END;
 $$;
 REVOKE ALL ON FUNCTION public.accept_company_succession_legal(jsonb) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.accept_company_succession_legal(jsonb) TO authenticated;
+
+-- Una huella que ya no es la vigente tiene que devolver su mensaje («Actualiza la página y revisa la
+-- versión vigente»), no quedarse sin respuesta: con SQLSTATE 40001 PostgREST reintenta la llamada
+-- hasta agotar el tiempo («The upstream server is timing out»). Se quita ese código (queda P0001)
+-- en las tres funciones de la 230 que lo usaban, sin tocar nada más de su definición.
+DO $$
+DECLARE
+    v_name text;
+    v_def text;
+BEGIN
+    FOREACH v_name IN ARRAY ARRAY['guard_legal_acceptance_document', 'record_company_dpa_acceptance', 'record_contract_legal_acceptance'] LOOP
+        SELECT pg_get_functiondef(p.oid) INTO v_def FROM pg_proc p
+        WHERE p.pronamespace = 'public'::regnamespace AND p.proname = v_name;
+        IF v_def IS NULL THEN
+            RAISE EXCEPTION '266: falta la función %', v_name;
+        END IF;
+        IF strpos(v_def, ' USING ERRCODE = ''40001''') > 0 THEN
+            EXECUTE replace(v_def, ' USING ERRCODE = ''40001''', '');
+        END IF;
+    END LOOP;
+END $$;
 
 COMMIT;
