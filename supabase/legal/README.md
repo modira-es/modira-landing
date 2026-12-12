@@ -1,6 +1,6 @@
 # Documentos legales de MODIRA
 
-La fuente de verdad es la tabla `public.legal_documents` de Supabase. Estos `.md` son la copia de trabajo de las versiones vigentes. La migración `251_legal_corpus_v3.sql` publicó la 3.0 de los once documentos y la `252_legal_corpus_v31.sql` la 3.1 de siete (aviso legal, privacidad, términos de uso, contratación de proyectos y hosting, condiciones generales y particulares de Modira Care y DPA); cookies, diagnóstico, uso de IA y privacidad del personal siguen en 3.0. Las versiones anteriores quedan cerradas en la tabla como evidencia.
+La fuente de verdad es la tabla `public.legal_documents` de Supabase. Estos `.md` son la copia de trabajo de las versiones vigentes. La migración `251_legal_corpus_v3.sql` publicó la 3.0 de los once documentos y la `252_legal_corpus_v31.sql` la 3.1 de siete (aviso legal, privacidad, términos de uso, contratación de proyectos y hosting, condiciones generales y particulares de Modira Care y DPA); cookies, uso de IA y privacidad del personal siguen en 3.0. Después, la 258 y la 267 publicaron otras versiones, la 281 la privacidad 3.3 y la `282b_legal_audit_terms_32.sql` las condiciones del diagnóstico 3.2 (diagnóstico por escrito, respuesta en menos de 24 horas). Las versiones anteriores quedan cerradas en la tabla como evidencia.
 
 Cada bloque de 251 y 252 comprueba que el texto coincide con la huella SHA-256 de su `.md` con saltos LF (`.gitattributes` fija LF en estos archivos y en las migraciones). Si cambias un `.md`, publica una versión nueva: no edites una migración aplicada.
 

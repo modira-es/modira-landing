@@ -2,16 +2,16 @@
 
 ## 1. Qué es el diagnóstico
 El diagnóstico gratuito (también llamado auditoría inicial) es un análisis inicial que MODIRA (Adrián Modino Merino, NIF 06641212P, info@modira.es) ofrece a empresas y profesionales para identificar qué procesos podrían automatizarse. Consiste en:
-- la revisión por una persona de MODIRA de la información que envías en el formulario;
-- una llamada o videollamada de unos 30 minutos para entender tu caso;
-- una valoración honesta de los procesos con más potencial, con una estimación orientativa del ahorro y, si procede, de la solución posible.
+- el análisis por una persona de MODIRA de la información que envías en el formulario;
+- una respuesta por escrito que MODIRA te envía al correo indicado en menos de 24 horas desde que recibe la solicitud, también en fin de semana o festivo, con una valoración honesta de los procesos con más potencial, cómo podrían automatizarse, una estimación orientativa del ahorro y, si procede, la solución posible.
+El diagnóstico se hace por escrito y no requiere fijar ninguna cita. Si después quieres comentar la respuesta, puedes pedirlo contestando a ese correo.
 
 ## 2. Quién puede solicitarlo
 Está dirigido a empresas, profesionales y autónomos para su actividad. Quien lo solicita en nombre de una empresa declara estar autorizado para facilitar la información que envía. MODIRA puede no atender solicitudes que no correspondan a una actividad empresarial, que estén incompletas, que sean duplicadas o que tengan un fin distinto (por ejemplo, venta de servicios a MODIRA).
 
 ## 3. Cómo se solicita
 Rellenas el formulario con tu nombre, correo, empresa, tamaño de la plantilla y una descripción del proceso. El sector es opcional y no se guarda con la solicitud. Para enviarlo debes confirmar que has leído la Información de privacidad y aceptar estas condiciones. MODIRA guarda como evidencia la versión y la huella SHA-256 de ambos documentos, la fecha, la dirección IP y el navegador.
-Una persona de MODIRA revisa la solicitud y te escribe al correo indicado para acordar la llamada. El formulario tiene límites de uso para evitar abusos.
+Una persona de MODIRA analiza la solicitud y te envía la respuesta al correo indicado en el plazo del apartado 1. Si falta información para valorarla, o si MODIRA no puede atenderla por disponibilidad (apartado 4), te lo dirá en ese mismo plazo. El formulario tiene límites de uso para evitar abusos.
 
 ## 4. Gratuidad y ausencia de compromiso
 - El diagnóstico es gratuito y no te obliga a contratar nada.
@@ -19,7 +19,7 @@ Una persona de MODIRA revisa la solicitud y te escribe al correo indicado para a
 - MODIRA puede ofrecer un número limitado de diagnósticos según su disponibilidad.
 
 ## 5. Alcance y resultado
-El diagnóstico se basa en la información que facilitas y en una conversación breve. Por eso:
+El diagnóstico se basa solo en la información que facilitas en el formulario y, si la amplías, por correo. Por eso:
 - sus conclusiones y estimaciones de ahorro de tiempo o de costes son orientativas;
 - no garantiza que un proceso pueda automatizarse, ni un resultado, ahorro o número de automatizaciones;
 - no es un presupuesto ni una oferta vinculante: si quieres seguir, MODIRA preparará el alcance y el presupuesto por el procedimiento de las Condiciones generales de contratación de proyectos y hosting;
@@ -43,5 +43,6 @@ MODIRA hace el diagnóstico con diligencia profesional. Al ser gratuito y orient
 Estas condiciones se rigen por la legislación española. Las controversias se someterán a los juzgados y tribunales de Madrid capital, salvo que una norma imperativa establezca otro fuero.
 
 ## 11. Versión
-Versión 3.1. En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 3.0 de 9 de diciembre de 2026: precisa que el sector no se guarda (apartado 3) y los plazos de conservación de la ficha de contacto y de la evidencia de aceptación (apartado 8). El resto no cambia.
+Versión 3.2. En vigor desde el 12 de diciembre de 2026 y aplicable a las solicitudes enviadas desde esa fecha. Sustituye a la versión 3.1 de 9 de diciembre de 2026: el diagnóstico pasa a hacerse por escrito, con la respuesta por correo en menos de 24 horas y sin cita (apartados 1, 3 y 5). El resto no cambia.
+La versión 3.1, de 9 de diciembre de 2026, había sustituido a la 3.0 para precisar que el sector no se guarda (apartado 3) y los plazos de conservación de la ficha de contacto y de la evidencia de aceptación (apartado 8).
 La versión 3.0, de 9 de diciembre de 2026, había sustituido a la 2.0 de 4 de diciembre de 2026 para actualizar el nombre de las Condiciones generales de contratación de proyectos y hosting.
