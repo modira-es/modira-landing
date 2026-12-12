@@ -3,8 +3,8 @@ import Base from "../../layouts/Base.astro";
 import HeroVisual from "../../components/HeroVisual.astro";
 import PageHero from "../../components/PageHero.astro";
 import CtaFinal from "../../components/CtaFinal.astro";
-import { SERVICES } from "../../data/site";
-import { graph, webPage } from "../../lib/seo";
+import { AUTOMATION_SERVICES, CARE_PLANS, CARE_SERVICE, HOSTING_TIERS, WARRANTY_DAYS, eur } from "../../data/site";
+import { CARE_CATALOG_ID, careCatalog, graph, service as serviceLd, webPage } from "../../lib/seo";
 
 const title = "Servicios de automatización con o sin IA para pymes | MODIRA";
 const description =
@@ -12,18 +12,41 @@ const description =
 const list = {
   "@type": "ItemList",
   "@id": "https://www.modira.es/servicios#lista",
-  itemListElement: SERVICES.map((s, i) => ({ "@type": "ListItem", position: i + 1, name: s.name, url: `https://www.modira.es/servicios/${s.slug}` })),
+  name: "Servicios de automatización",
+  itemListElement: AUTOMATION_SERVICES.map((s, i) => ({ "@type": "ListItem", position: i + 1, name: s.name, url: `https://www.modira.es/servicios/${s.slug}` })),
 };
-const jsonLd = graph(webPage({ path: "/servicios", title, description, type: "CollectionPage" }), list);
-const main = SERVICES.filter((s) => s.tier === 1);
-const more = SERVICES.filter((s) => s.tier === 2);
+// Modira Care va aparte de la lista: es el mantenimiento de lo que se implanta (decisión del titular).
+const carePath = `/servicios/${CARE_SERVICE.slug}`;
+const jsonLd = graph(
+  webPage({ path: "/servicios", title, description, type: "CollectionPage" }),
+  list,
+  serviceLd({ path: carePath, name: CARE_SERVICE.name, description: CARE_SERVICE.description, serviceType: "Mantenimiento de automatizaciones", catalogId: CARE_CATALOG_ID }),
+  careCatalog(),
+);
+const main = AUTOMATION_SERVICES.filter((s) => s.tier === 1);
+const more = AUTOMATION_SERVICES.filter((s) => s.tier === 2);
+const tierOf = (plan: string) => HOSTING_TIERS.find((t) => t.includedIn === plan)?.name ?? "";
+const careFacts = [
+  {
+    title: "Mantenimiento cada mes",
+    text: `Horas reservadas para incidencias, ajustes y adaptar las integraciones cuando cambia una herramienta: ${CARE_PLANS.map((p) => `${p.hours} h en ${p.name}`).join(", ")}. Las horas no se acumulan.`,
+  },
+  {
+    title: "Hosting incluido",
+    text: `Si ejecutamos tus automatizaciones en nuestros servidores de la Unión Europea, no pagas hosting aparte: ${CARE_PLANS.map((p) => `${p.name} hasta ${tierOf(p.name)}`).join(", ")}.`,
+  },
+  {
+    title: "Después de la garantía",
+    text: `Durante los ${WARRANTY_DAYS} días de garantía, que empiezan con la puesta en servicio, los errores de nuestra implantación se corrigen sin gastar horas. Lo demás, y lo que venga después, lo cubre Modira Care.`,
+  },
+];
 ---
 
 <Base title={title} description={description} jsonLd={jsonLd}>
   <PageHero updatedPath="/servicios"
     eyebrow="Servicios"
     title="Automatizamos el trabajo repetitivo. Y lo mantenemos."
-    lead="Seis servicios, un mismo método: diagnóstico gratuito, precio cerrado, implantación por hitos y mantenimiento cada mes. Elige por el problema que quieres quitarte de encima."
+    lead="Cinco servicios, un mismo método: diagnóstico gratuito, precio cerrado e implantación por hitos. Después, Modira Care lo mantiene cada mes. Elige por el problema que quieres quitarte de encima."
     primary={{ href: "/diagnostico", label: "Pedir diagnóstico gratuito" }}
     secondary={{ href: "/precios", label: "Ver precios", id: "precios" }}
   >
@@ -31,7 +54,7 @@ const more = SERVICES.filter((s) => s.tier === 2);
       slot="visual"
       label="Ilustración: áreas de servicio de MODIRA"
       tag="Servicios"
-      rows={SERVICES.filter((s) => s.tier === 1).map((s) => ({ dot: "on" as const, text: s.area, meta: s.slug === "modira-care" ? "Cada mes" : "Implantación" }))}
+      rows={[...main.map((s) => ({ dot: "on" as const, text: s.area, meta: "Implantación" })), { dot: "on" as const, text: CARE_SERVICE.area, meta: "Cada mes" }]}
       foot={{ k: "Implantación", v: "Precio cerrado" }}
       foot2={{ k: "Mantenimiento", v: "Modira Care" }}
       chips={[{ dot: "on", text: "IA donde aporta" }, { dot: "wait", text: "Personas donde importa" }]}
@@ -42,7 +65,7 @@ const more = SERVICES.filter((s) => s.tier === 2);
     <div class="wrap section-body">
       <div class="section-head" data-reveal>
         <span class="mono eyebrow">Lo que más nos piden</span>
-        <h2 class="disp h2" id="principales">Cuatro servicios para el día a día de una pyme</h2>
+        <h2 class="disp h2" id="principales">Tres servicios para el día a día de una pyme</h2>
       </div>
       <ol class="svc-list" role="list">
         {
@@ -86,6 +109,35 @@ const more = SERVICES.filter((s) => s.tier === 2);
     </div>
   </section>
 
+  <section class="section" aria-labelledby="modira-care">
+    <div class="wrap section-body">
+      <div class="care card" data-reveal>
+        <div class="care-head">
+          <span class="mono eyebrow">Después de la implantación</span>
+          <h2 class="disp h2" id="modira-care">Modira Care: el mantenimiento de lo que implantamos</h2>
+          <p class="lead">No es un servicio más: acompaña a cualquiera de los cinco cuando el proyecto entra en servicio. {CARE_SERVICE.promise}</p>
+          <p class="care-price">
+            {CARE_PLANS.map((p) => `${p.name} ${eur(p.price)}`).join(" · ")} al mes, IVA incluido, y Custom a medida. Sin permanencia.
+          </p>
+          <div class="care-actions">
+            <a class="btn btn-p" href={carePath} data-track="service_click" data-track-service={CARE_SERVICE.slug} data-track-location="servicios">Ver Modira Care</a>
+            <a class="btn btn-g" href="/precios#planes" data-track="cta_click" data-track-cta-id="precios" data-track-cta-location="servicios_care">Ver planes y precios</a>
+          </div>
+        </div>
+        <ul class="care-facts" role="list">
+          {
+            careFacts.map((f) => (
+              <li>
+                <h3 class="h4">{f.title}</h3>
+                <p class="muted">{f.text}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
   <CtaFinal location="servicios" />
 </Base>
 
@@ -100,4 +152,14 @@ const more = SERVICES.filter((s) => s.tier === 2);
   @media (max-width: 560px) { .row { grid-template-columns: 1fr; } .go { display: none; } }
   .tile { padding: clamp(24px, 3vw, 32px); display: flex; flex-direction: column; gap: 14px; }
   .tile .link-arrow { margin-top: auto; }
+  .care { padding: clamp(24px, 4vw, 48px); display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(24px, 4vw, 48px); }
+  @media (min-width: 900px) { .care { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } }
+  .care-head { display: flex; flex-direction: column; gap: 14px; min-inline-size: 0; }
+  .care-head .lead, .care-head .h2 { margin: 0; }
+  .care-price { margin: 0; font-weight: 600; }
+  .care-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px; }
+  .care-facts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 20px; min-inline-size: 0; }
+  .care-facts li { display: flex; flex-direction: column; gap: 6px; padding-top: 20px; border-top: 1px solid rgba(var(--lnA), 0.1); }
+  .care-facts li:first-child { padding-top: 0; border-top: 0; }
+  .care-facts h3, .care-facts p { margin: 0; }
 </style>

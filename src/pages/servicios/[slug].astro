@@ -22,6 +22,8 @@ const jsonLd = graph(
 );
 const related = SERVICES.filter((o) => o.slug !== s.slug && o.tier === 1).slice(0, 3);
 const sectors = s.sectors.map(sectorBySlug).filter(Boolean);
+/** «Agentes de IA…» → «agentes de IA…»; respeta siglas y nombres propios («CRM», «Modira Care»). */
+const faqName = /^[A-ZÁÉÍÓÚ][a-záéíóúñ]/.test(s.name) ? s.name.charAt(0).toLowerCase() + s.name.slice(1) : s.name;
 const hostingFrom = eur(Math.min(...HOSTING_TIERS.filter((t) => t.price > 0).map((t) => t.price)));
 ---
 
@@ -79,7 +81,7 @@ const hostingFrom = eur(Math.min(...HOSTING_TIERS.filter((t) => t.price > 0).map
             ))}
           </div>
           <p class="care-host"><span class="dot on" aria-hidden="true"></span><span>Todos los planes incluyen el <a href="/precios#hosting">hosting de tus automatizaciones</a>, sin cuota aparte, y conviven con la garantía de 90 días: mientras dura, los errores de nuestra implantación no gastan horas.</span></p>
-          <p class="muted note">Las horas no consumidas no se acumulan al mes siguiente. Las nuevas automatizaciones o cambios de alcance se presupuestan aparte. ¿Necesitas más? Plan Custom a medida.</p>
+          <p class="muted note">Las horas no consumidas no se acumulan al mes siguiente. Sin permanencia: la baja se pide desde el Área de Cliente y se aplica al final del periodo pagado. Las nuevas automatizaciones o cambios de alcance se presupuestan aparte. ¿Necesitas más? Plan Custom a medida.</p>
         </div>
       </section>
     ) : (
@@ -157,7 +159,7 @@ const hostingFrom = eur(Math.min(...HOSTING_TIERS.filter((t) => t.price > 0).map
     )
   }
 
-  <FaqList faqs={s.faqs} title={`Preguntas sobre ${s.name.toLowerCase()}`} />
+  <FaqList faqs={s.faqs} title={`Preguntas sobre ${faqName}`} />
 
   <section class="section section--band" aria-labelledby="relacionados">
     <div class="wrap section-body">
