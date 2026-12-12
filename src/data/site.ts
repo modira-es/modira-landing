@@ -674,6 +674,23 @@ export const SECTOR_OPTIONS = [
 ] as const;
 
 /**
+ * Herramientas del formulario de diagnóstico (opcional, migración 283a). Las claves son una lista
+ * cerrada que valida submit_audit_request; el CRM las muestra con las mismas etiquetas. «Otras»
+ * abre un campo de texto (herramientas_otras, máx. 200).
+ */
+export const TOOL_OPTIONS = [
+  { key: "excel_sheets", label: "Excel / Google Sheets" },
+  { key: "gmail_outlook", label: "Gmail / Outlook" },
+  { key: "whatsapp", label: "WhatsApp" },
+  { key: "holded", label: "Holded" },
+  { key: "sage_a3", label: "Sage / A3" },
+  { key: "odoo", label: "Odoo" },
+  { key: "hubspot_pipedrive", label: "HubSpot / Pipedrive" },
+  { key: "shopify_woocommerce", label: "Shopify / WooCommerce" },
+  { key: "drive_dropbox", label: "Google Drive / Dropbox" },
+] as const;
+
+/**
  * Documentos legales. TODOS los textos viven en Supabase (legal_documents):
  * la página /legal/<slug> pinta la versión vigente de `type` en el build y la
  * vuelve a leer en el navegador, así que publicar una versión nueva desde el

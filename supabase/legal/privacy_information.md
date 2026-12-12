@@ -60,7 +60,7 @@ MODIRA no relaciona tu navegación con tu solicitud de diagnóstico. Si rechazas
 Puedes consultar el detalle de cada cookie y su duración en la Política de cookies.
 
 ### 4.4 Diagnóstico gratuito
-Cuando lo solicitas tratamos tu nombre, correo electrónico, empresa, tamaño de la plantilla y la descripción del proceso que quieres mejorar. El sector es opcional y no se guarda con la solicitud: si aceptaste la analítica, solo se usa como dato de medición. También registramos que leíste esta información y que aceptaste las Condiciones del diagnóstico gratuito: la versión y huella de cada documento, la fecha, la dirección IP y el navegador.
+Cuando lo solicitas tratamos tu nombre, correo electrónico, empresa, tamaño de la plantilla y la descripción de los procesos o tareas que quieres automatizar. El sector y las herramientas que usáis en la empresa son opcionales: si los indicas, se guardan con la solicitud para preparar la respuesta. Si aceptaste la analítica, el sector se usa además como dato de medición; las herramientas, no. También registramos que leíste esta información y que aceptaste las Condiciones del diagnóstico gratuito: la versión y huella de cada documento, la fecha, la dirección IP y el navegador.
 Los usamos para estudiar tu caso, contactarte y, si procede, preparar una propuesta. Una persona de MODIRA revisa cada solicitud. Solicitar el diagnóstico no te suscribe a comunicaciones comerciales.
 Los campos marcados como obligatorios son necesarios para atender la solicitud: sin ellos no podemos hacer el diagnóstico.
 
@@ -183,7 +183,8 @@ Los servicios de MODIRA se dirigen a empresas y profesionales. Para crear una cu
 MODIRA actualizará esta información cuando cambien los tratamientos, los proveedores o la normativa. La versión vigente está siempre publicada en esta página con su número de versión, fecha de entrada en vigor y huella SHA-256, y las anteriores se conservan. Si el cambio es relevante, te avisaremos por correo o en el Área de Cliente. Si un nuevo tratamiento necesita tu consentimiento, te lo pediremos antes de empezarlo; mientras no lo des, no se aplica.
 
 ## 15. Versión
-Versión 3.3. En vigor desde su publicación en esta página. Sustituye a la versión 3.2 de 9 de diciembre de 2026. Añade dos tratamientos nuevos, que empiezan solo cuando esta versión está en vigor:
+Versión 3.4. En vigor desde su publicación en esta página. Sustituye a la versión 3.3 de 12 de diciembre de 2026. En el diagnóstico gratuito, el formulario pregunta, de forma opcional, por las herramientas que usáis, y el sector y las herramientas, si los indicas, se guardan con la solicitud (apartado 4.4). El resto no cambia.
+La versión 3.3, de 12 de diciembre de 2026, había sustituido a la 3.2 de 9 de diciembre de 2026. Añadía dos tratamientos nuevos, que empezaban solo cuando esa versión estaba en vigor:
 - el registro de la apertura de presupuestos en el Área de Cliente, para el seguimiento de la oferta (apartados 3, 4.7 y 11);
 - la valoración voluntaria de la atención al cerrar una solicitud de soporte, y la posibilidad de que el personal abra una solicitud en nombre de tu empresa (apartados 3, 4.15 y 11).
 La versión 3.2, de 9 de diciembre de 2026, había sustituido a la 3.1. Ajustaba el texto a lo que hacen los sistemas, sin tratamientos nuevos:
