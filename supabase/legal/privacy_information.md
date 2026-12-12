@@ -30,9 +30,11 @@ Cuando MODIRA trata datos personales por cuenta de una empresa cliente (por ejem
 | Modira AI | Responder a tus preguntas y mejorar el servicio | Interés legítimo (art. 6.1.f RGPD) en atender consultas y mejorar los servicios | 90 días |
 | Cuenta del Área de Cliente | Darte acceso seguro y gestionar tu cuenta | Ejecución del contrato (art. 6.1.b RGPD) | Mientras la cuenta esté activa. Al cerrarla se suprime o se anonimiza (apartado 11) |
 | Proyectos, presupuestos y firma | Preparar, aceptar y ejecutar los proyectos contratados | Ejecución del contrato y medidas precontractuales (art. 6.1.b RGPD) | Durante la relación y 6 años después (art. 30 Código de Comercio) |
+| Apertura de presupuestos | Saber si has abierto el presupuesto que pediste, para hacer el seguimiento de la oferta | Interés legítimo en el seguimiento de una oferta solicitada por una empresa (art. 6.1.f RGPD) | 12 meses desde la última apertura. Al cerrar la cuenta se borra |
 | Mantenimiento Modira Care | Prestar el servicio, registrar horas e incidencias | Ejecución del contrato (art. 6.1.b RGPD) | Durante el contrato y 6 años después |
 | Facturación y pagos | Cobrar, emitir facturas y cumplir obligaciones fiscales | Contrato y obligación legal (art. 6.1.b y 6.1.c RGPD) | 6 años desde el cierre del ejercicio (art. 30 Código de Comercio; art. 66 Ley General Tributaria) |
 | Soporte | Resolver incidencias y consultas | Ejecución del contrato (art. 6.1.b RGPD) | Durante la relación. Al cerrar la cuenta se suprime el contenido de las solicitudes |
+| Valoración del soporte | Conocer tu opinión sobre la atención recibida y mejorar el servicio (voluntaria) | Interés legítimo en mejorar el servicio (art. 6.1.f RGPD) | Durante la relación. Al cerrar la cuenta se borra el comentario y la nota deja de estar vinculada a ti |
 | Evidencias de aceptación | Acreditar qué documento aceptaste, cuándo y desde dónde | Obligación legal (arts. 7.1 RGPD y 27-28 LSSI-CE) e interés legítimo en la defensa de reclamaciones | Mientras exista la cuenta y, después, hasta 6 años desde cada aceptación; las del diagnóstico, 6 años desde la solicitud. Después se eliminan de forma automática |
 | Seguridad y registros de actividad | Proteger cuentas, evitar fraudes y abusos, trazabilidad | Interés legítimo y obligación de seguridad (arts. 6.1.f y 32 RGPD) | Límites de uso: horas o días. Registros de actividad y de cambios de seguridad: 12 meses |
 | Gestión comercial (CRM) | Seguimiento de contactos profesionales interesados en los servicios | Interés legítimo en la relación comercial con empresas (art. 6.1.f RGPD) | 24 meses desde el último contacto si no se contrata |
@@ -77,6 +79,7 @@ Si actúas en nombre de una empresa, otras personas autorizadas de esa misma emp
 ### 4.7 Proyectos, presupuestos y firma
 Para preparar y ejecutar proyectos tratamos la información que compartes sobre tus procesos, los documentos que subes, el alcance aprobado, los presupuestos, los mensajes y el estado de las tareas. MODIRA valida cada archivo subido (tipo real, tamaño y contenido activo en los PDF) y, cuando el análisis antivirus está activo, lo analiza antes de ponerlo a disposición. Los archivos rechazados se eliminan.
 Cuando aceptas un presupuesto, registramos la lectura del documento oficial, tu firma manuscrita digital (la imagen de la firma que dibujas), el PDF firmado y sus huellas SHA-256, la fecha, la dirección IP y el navegador. Así queda constancia de qué versión exacta aceptaste.
+Cuando abres en el Área de Cliente un presupuesto o su PDF, registramos qué usuario lo abrió, qué versión, la fecha de la primera y de la última apertura y cuántas veces. Solo lo ve el personal de MODIRA que gestiona presupuestos, para saber si la oferta te ha llegado y hacer el seguimiento. No registramos la IP ni el navegador para este fin. Se conserva 12 meses desde la última apertura y se borra al cerrar la cuenta. Puedes oponerte escribiendo a info@modira.es: desde que recibimos tu oposición borramos ese registro y dejamos de hacerlo.
 
 ### 4.8 Mantenimiento Modira Care
 Tratamos el plan contratado, los proyectos y automatizaciones cubiertos, las incidencias, las tareas y el tiempo dedicado. En el Área de Cliente ves el resumen de horas, tareas visibles y estado de tus automatizaciones. Las notas internas y los nombres de las personas que trabajan en cada tarea no se muestran.
@@ -99,6 +102,10 @@ MODIRA no envía boletines ni campañas comerciales por correo. Si empieza a hac
 
 ### 4.14 Copias de seguridad
 MODIRA hace copias de seguridad cifradas de la base de datos, que se guardan en un almacenamiento en la nube de Google (Google Drive) con acceso restringido. Se conservan las 7 copias más recientes y cada copia nueva sustituye a la más antigua. Un dato eliminado puede permanecer en las copias hasta que se sobrescriben, sin usarse para ningún otro fin.
+
+### 4.15 Soporte y valoración de la atención
+Para resolver tus solicitudes de soporte tratamos su contenido, los mensajes y los archivos que adjuntas, y qué persona de MODIRA la atiende y el tiempo dedicado. El personal de MODIRA también puede abrir una solicitud en nombre de tu empresa, por ejemplo cuando lo pides por teléfono; la verás en el Área de Cliente.
+Al cerrarse una solicitud puedes valorar la atención de 1 a 5 y dejar un comentario. Es voluntario y se hace una sola vez por solicitud. Lo ven las personas de MODIRA que gestionan el soporte y la dirección. Al cerrar la cuenta se borra el comentario y la nota se conserva sin vincularla a ti.
 
 ## 5. Datos que no necesitamos
 MODIRA no necesita categorías especiales de datos (salud, origen étnico, opiniones políticas, religión, afiliación sindical, datos genéticos o biométricos, vida u orientación sexual) ni datos de menores. Evita incluirlos en los campos de texto libre, en Modira AI, en los tickets o en los documentos que subas, salvo que formen parte de un servicio pactado y regulado en el Acuerdo de encargo del tratamiento.
@@ -152,7 +159,8 @@ Si tu cuenta no tiene facturas emitidas, se elimina por completo junto con sus d
 Si tiene facturas emitidas, la ley obliga a conservarlas y la cuenta se suprime por anonimización:
 - se borran tus conversaciones con Modira AI, tus notificaciones, tus solicitudes de diagnóstico y tu ficha de contacto comercial;
 - tu nombre, correo y teléfono se sustituyen por valores anónimos en tu cuenta y en la ficha de cliente, y se retiran del registro de cambios de seguridad;
-- se borra el contenido de tus solicitudes de soporte y los registros de actividad dejan de estar vinculados a ti;
+- se borra el contenido de tus solicitudes de soporte y el comentario de tus valoraciones, y los registros de actividad dejan de estar vinculados a ti;
+- se borra el registro de los presupuestos que abriste;
 - se revocan tus sesiones, tu contraseña y tu verificación en dos pasos, y el acceso queda bloqueado de forma permanente.
 Se conservan bloqueadas, sin uso ordinario, las facturas con los datos fiscales que figuran en ellas y las evidencias de aceptación y firma de los contratos, hasta que terminen los plazos del apartado 3. MODIRA guarda constancia de la supresión sin conservar tus datos identificativos.
 
@@ -175,7 +183,10 @@ Los servicios de MODIRA se dirigen a empresas y profesionales. Para crear una cu
 MODIRA actualizará esta información cuando cambien los tratamientos, los proveedores o la normativa. La versión vigente está siempre publicada en esta página con su número de versión, fecha de entrada en vigor y huella SHA-256, y las anteriores se conservan. Si el cambio es relevante, te avisaremos por correo o en el Área de Cliente. Si un nuevo tratamiento necesita tu consentimiento, te lo pediremos antes de empezarlo; mientras no lo des, no se aplica.
 
 ## 15. Versión
-Versión 3.2. En vigor desde el 9 de diciembre de 2026. Sustituye a la versión 3.1 de 9 de diciembre de 2026. Ajusta el texto a lo que hacen los sistemas, sin tratamientos nuevos:
+Versión 3.3. En vigor desde su publicación en esta página. Sustituye a la versión 3.2 de 9 de diciembre de 2026. Añade dos tratamientos nuevos, que empiezan solo cuando esta versión está en vigor:
+- el registro de la apertura de presupuestos en el Área de Cliente, para el seguimiento de la oferta (apartados 3, 4.7 y 11);
+- la valoración voluntaria de la atención al cerrar una solicitud de soporte, y la posibilidad de que el personal abra una solicitud en nombre de tu empresa (apartados 3, 4.15 y 11).
+La versión 3.2, de 9 de diciembre de 2026, había sustituido a la 3.1. Ajustaba el texto a lo que hacen los sistemas, sin tratamientos nuevos:
 - métricas propias: solo eventos de uso, no páginas vistas, y MODIRA no relaciona la navegación con el diagnóstico (apartado 4.3);
 - cómo se limitan los abusos con la IP en cada formulario (apartado 4.1) y que el sector del diagnóstico no se guarda (apartado 4.4);
 - la ficha de contacto profesional también se crea al registrarse en el Área de Cliente (apartado 4.12);
