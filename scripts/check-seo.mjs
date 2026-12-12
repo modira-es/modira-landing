@@ -3,7 +3,8 @@
  * - JSON-LD: parsea, un único @graph, tipos permitidos, cada referencia {"@id"} resuelve
  *   en la página o en la organización/sitio, FAQPage solo con preguntas visibles,
  *   precios de las ofertas presentes en el texto de la página, sin Review/Rating.
- * - Metadatos: título ≤ 60, descripción 140-160 (indexables), un único h1, canonical www.
+ * - Metadatos: título ≤ 60, descripción 140-160 (indexables), títulos y descripciones únicos
+ *   entre las páginas indexables, un único h1, canonical www.
  */
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -17,6 +18,7 @@ const decode = (s) => s.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/
 
 const errors = [];
 let pages = 0;
+const seen = { title: new Map(), desc: new Map() };
 for (const file of walk("dist")) {
   const html = readFileSync(file, "utf8");
   const page = file.split(String.fromCharCode(92)).join("/").replace(/^dist/, "");
@@ -27,6 +29,12 @@ for (const file of walk("dist")) {
   const desc = decode(html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? "");
   if (!title.endsWith("| MODIRA") || title.length > 60) err(`título «${title}» (${title.length})`);
   if (!noindex && (desc.length < 140 || desc.length > 160)) err(`descripción de ${desc.length} caracteres`);
+  if (!noindex) {
+    for (const [k, v] of [["title", title], ["desc", desc]]) {
+      if (seen[k].has(v)) err(`${k === "title" ? "título" : "descripción"} repetido con ${seen[k].get(v)}`);
+      else seen[k].set(v, page);
+    }
+  }
   if ((html.match(/<h1\b/g) ?? []).length !== 1) err("no tiene exactamente un h1");
   const canonical = html.match(/<link rel="canonical" href="([^"]*)"/)?.[1];
   if (!noindex && !canonical?.startsWith("https://www.modira.es")) err(`canonical ${canonical}`);
