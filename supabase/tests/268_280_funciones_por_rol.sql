@@ -483,13 +483,7 @@ BEGIN
     SELECT count(*) INTO v_n FROM list_company_iva_change_requests('pending', 100) WHERE reason = 'Exento (prueba 280)';
     RESET ROLE;
     PERFORM pg_temp.ok('275 Contabilidad lee las solicitudes de IVA de empresa', v_n = 1);
-    PERFORM pg_temp.claims('u_accounting');
-    SET LOCAL ROLE authenticated;
-    BEGIN
-        PERFORM resolve_company_iva_change_request((SELECT id FROM company_iva_change_requests WHERE reason = 'Exento (prueba 280)'), 'approve', NULL);
-        RESET ROLE; PERFORM pg_temp.ok('275 Contabilidad sigue sin aprobar (no cambia quién aprueba)', false, 'permitido');
-    EXCEPTION WHEN OTHERS THEN RESET ROLE; PERFORM pg_temp.ok('275 Contabilidad sigue sin aprobar (no cambia quién aprueba)', true, SQLERRM);
-    END;
+    -- Quién aprueba: desde la 282, solo Contabilidad y Dirección (ver 282_iva_contabilidad.sql).
     FOREACH v_k IN ARRAY ARRAY['u_support', 'u_developer', 'u_client_a'] LOOP
         PERFORM pg_temp.claims(v_k);
         SET LOCAL ROLE authenticated;
