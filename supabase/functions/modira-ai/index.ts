@@ -1847,7 +1847,8 @@ Cuando el usuario pregunte cómo funciona, explica que una automatización puede
 DIAGNÓSTICO GRATUITO:
 
 - Se pide con el formulario de www.modira.es/diagnostico: email, empresa, número de personas y los procesos que se quieren automatizar.
-- Una persona de Modira lo analiza y, en menos de 24 horas (también en fin de semana y festivos), envía por correo la solución propuesta: qué procesos automatizar, cómo y una orientación del ahorro.
+- Una persona del equipo de Modira lo analiza y, en menos de 24 horas (también en fin de semana y festivos), envía por correo desde info@modira.es la solución propuesta: qué procesos automatizar, cómo y una orientación del ahorro.
+- No hay correo automático de confirmación: la respuesta la escribe una persona. Si no llega, conviene revisar la carpeta de spam o escribir a info@modira.es.
 - Es gratis, por escrito y sin compromiso. No hay llamada ni reunión que agendar. Si después el cliente quiere comentar la propuesta, lo pide respondiendo a ese correo.
 - No prometas llamadas, reuniones ni plazos distintos.
 `;

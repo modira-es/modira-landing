@@ -19,7 +19,7 @@ DECLARE
 ## 1. Qué es el diagnóstico
 El diagnóstico gratuito (también llamado auditoría inicial) es un análisis inicial que MODIRA (Adrián Modino Merino, NIF 06641212P, info@modira.es) ofrece a empresas y profesionales para identificar qué procesos podrían automatizarse. Consiste en:
 - el análisis por una persona de MODIRA de la información que envías en el formulario;
-- una respuesta por escrito que MODIRA te envía al correo indicado en menos de 24 horas desde que recibe la solicitud, también en fin de semana o festivo, con una valoración honesta de los procesos con más potencial, cómo podrían automatizarse, una estimación orientativa del ahorro y, si procede, la solución posible.
+- una respuesta por escrito, preparada por una persona de MODIRA, que te envía desde info@modira.es al correo indicado en menos de 24 horas desde que recibe la solicitud, también en fin de semana o festivo, con una valoración honesta de los procesos con más potencial, cómo podrían automatizarse, una estimación orientativa del ahorro y, si procede, la solución posible.
 El diagnóstico se hace por escrito y no requiere fijar ninguna cita. Si después quieres comentar la respuesta, puedes pedirlo contestando a ese correo.
 
 ## 2. Quién puede solicitarlo
@@ -27,7 +27,7 @@ Está dirigido a empresas, profesionales y autónomos para su actividad. Quien l
 
 ## 3. Cómo se solicita
 Rellenas el formulario con tu nombre, correo, empresa, tamaño de la plantilla y una descripción del proceso. El sector es opcional y no se guarda con la solicitud. Para enviarlo debes confirmar que has leído la Información de privacidad y aceptar estas condiciones. MODIRA guarda como evidencia la versión y la huella SHA-256 de ambos documentos, la fecha, la dirección IP y el navegador.
-Una persona de MODIRA analiza la solicitud y te envía la respuesta al correo indicado en el plazo del apartado 1. Si falta información para valorarla, o si MODIRA no puede atenderla por disponibilidad (apartado 4), te lo dirá en ese mismo plazo. El formulario tiene límites de uso para evitar abusos.
+Una persona de MODIRA analiza la solicitud y te envía la respuesta al correo indicado en el plazo del apartado 1. Si falta información para valorarla, o si MODIRA no puede atenderla por disponibilidad (apartado 4), te lo dirá en ese mismo plazo. Si no ves la respuesta, revisa la carpeta de correo no deseado o escribe a info@modira.es. El formulario tiene límites de uso para evitar abusos.
 
 ## 4. Gratuidad y ausencia de compromiso
 - El diagnóstico es gratuito y no te obliga a contratar nada.
@@ -64,7 +64,7 @@ La versión 3.1, de 9 de diciembre de 2026, había sustituido a la 3.0 para prec
 La versión 3.0, de 9 de diciembre de 2026, había sustituido a la 2.0 de 4 de diciembre de 2026 para actualizar el nombre de las Condiciones generales de contratación de proyectos y hosting.
 $legal$;
 BEGIN
-  IF encode(extensions.digest(convert_to(v_contenido, 'UTF8'), 'sha256'), 'hex') <> '571d3ede60ae78895b37b597ff383e5148464d366c6493b50a82a808697087c9' THEN
+  IF encode(extensions.digest(convert_to(v_contenido, 'UTF8'), 'sha256'), 'hex') <> 'ce052355bb72345fb5cbc8db5091db59ecc7a1a1a759bcf9db2c3421121273ff' THEN
     RAISE EXCEPTION '282b: el texto de audit_terms no coincide con supabase/legal/audit_terms.md';
   END IF;
   PERFORM public.publish_legal_document_version('audit_terms', '3.2', 'Condiciones del diagnóstico gratuito', v_contenido);
