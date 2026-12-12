@@ -240,7 +240,7 @@ export const SERVICES: Service[] = [
       { title: "Escalabilidad", how: "El volumen puede crecer sin que crezca el trabajo de pasar datos." },
     ],
     faqs: [
-      { q: "¿Qué herramientas usáis para conectar?", a: "Plataformas estándar como n8n, Make o Zapier, y APIs directas cuando hace falta. Elegimos según tu caso y todo queda documentado." },
+      { q: "¿Qué herramientas usáis para conectar?", a: "Construimos con n8n, que ejecutamos en nuestros servidores de la UE, y con APIs directas cuando hace falta. Si ya usas Make o Zapier, podemos trabajar con tu cuenta: es tuya y la pagas tú, como el resto de servicios de terceros. Todo queda documentado." },
       { q: "¿Y si un programa no tiene API?", a: "Buscamos otra vía (exportaciones, correo, conectores). Si no hay ninguna fiable, te lo decimos antes de presupuestar." },
       { q: "¿De quién son las integraciones?", a: "Tuyas, una vez pagado el proyecto: flujos, código y documentación. Las cuentas en las herramientas que conectan (tu CRM, tu correo o tu ERP) también son tuyas: van a tu nombre y las pagas tú." },
     ],

@@ -43,8 +43,6 @@ export function organization() {
       "Agentes de inteligencia artificial",
       "Mantenimiento de automatizaciones",
       "n8n",
-      "Make",
-      "Zapier",
     ],
     ...(SITE.sameAs.length ? { sameAs: [...SITE.sameAs] } : {}),
     ...(SITE.phone ? { telephone: SITE.phone } : {}),
