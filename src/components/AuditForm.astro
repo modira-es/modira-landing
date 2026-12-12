@@ -2,9 +2,13 @@
 /**
  * Solicitud de diagnóstico (auditoría) gratuito.
  *
- * Backend existente, reutilizado sin cambios:
+ * Backend:
  *   RPC public.submit_audit_request(p_nombre, p_email, p_empresa, p_empleados,
- *       p_proceso, p_privacy_acknowledged, p_audit_terms_accepted) → uuid
+ *       p_proceso, p_privacy_acknowledged, p_audit_terms_accepted,
+ *       [p_herramientas, p_herramientas_otras]) → uuid
+ *   - las herramientas (283a) son opcionales y con valor por defecto: solo se
+ *     envían si la persona marca alguna, así que el envío sin herramientas es el
+ *     mismo de siempre;
  *   - valida longitudes y formato de email;
  *   - exige las dos casillas;
  *   - registra en legal_acceptances la versión y el hash vigentes de
@@ -14,7 +18,7 @@
  *     en marketing_leads + marketing_lead_sources (CRM de Modira Employee).
  * Antispam en cliente: campo trampa + tiempo mínimo de cumplimentación.
  */
-import { EMPLOYEE_RANGES, LEGAL, SECTOR_OPTIONS, SITE } from "../data/site";
+import { EMPLOYEE_RANGES, LEGAL, SECTOR_OPTIONS, SITE, TOOL_OPTIONS } from "../data/site";
 
 interface Props {
   location: string; // para analítica
@@ -22,6 +26,7 @@ interface Props {
   id?: string;
 }
 const { location, compact = false, id = "diagnostico-form" } = Astro.props;
+const otrasId = `${id}-herramientas_otras`;
 ---
 
 <form class="card af" id={id} data-audit-form data-location={location} novalidate>
@@ -69,11 +74,45 @@ const { location, compact = false, id = "diagnostico-form" } = Astro.props;
   }
 
   <div class="field">
-    <label for={`${id}-proceso`}>¿Qué tarea te gustaría quitarle a tu equipo? <span class="req" aria-hidden="true">*</span></label>
+    <label for={`${id}-proceso`}>¿Qué procesos o tareas te gustaría automatizar? <span class="req" aria-hidden="true">*</span></label>
     <textarea class="input" id={`${id}-proceso`} name="proceso" rows={compact ? 3 : 4} required minlength="20" maxlength="3800" aria-describedby={`${id}-proceso-hint ${id}-proceso-err`}></textarea>
-    <span class="hint" id={`${id}-proceso-hint`}>Cuéntalo con tus palabras. Por ejemplo: «Pasamos a mano las facturas de proveedores a la contabilidad». Evita datos personales de terceros.</span>
+    <span class="hint" id={`${id}-proceso-hint`}>Cuéntalo con tus palabras, uno o varios. Por ejemplo: «Pasamos a mano las facturas de proveedores a la contabilidad». Evita datos personales de terceros.</span>
     <span class="field-error" id={`${id}-proceso-err`}></span>
   </div>
+
+  {
+    (() => {
+      const tools = (
+        <fieldset class="af-tools" aria-describedby={`${id}-tools-hint`}>
+          <legend class="label">¿Qué herramientas usáis? <span class="opt">(opcional)</span></legend>
+          <span class="hint" id={`${id}-tools-hint`}>Marca las que uséis a diario: nos ayuda a proponer cómo conectarlas.</span>
+          <div class="af-tools-grid">
+            {TOOL_OPTIONS.map((t) => (
+              <label class="check af-tool">
+                <input type="checkbox" name="herramientas" value={t.key} />
+                <span>{t.label}</span>
+              </label>
+            ))}
+            <label class="check af-tool">
+              <input type="checkbox" name="herramientas" value="otras" data-af-otras aria-controls={`${otrasId}-wrap`} />
+              <span>Otras</span>
+            </label>
+          </div>
+          <div class="field af-otras" id={`${otrasId}-wrap`} hidden>
+            <label for={otrasId}>¿Qué otras herramientas usáis?</label>
+            <input class="input" id={otrasId} name="herramientas_otras" type="text" maxlength="200" autocomplete="off" aria-describedby={`${otrasId}-err`} />
+            <span class="field-error" id={`${otrasId}-err`}></span>
+          </div>
+        </fieldset>
+      );
+      return compact ? (
+        <details class="af-tools-more">
+          <summary>Añadir las herramientas que usáis <span class="opt">(opcional)</span> <span class="plus" aria-hidden="true">+</span></summary>
+          {tools}
+        </details>
+      ) : tools;
+    })()
+  }
 
   <!-- Campo trampa: invisible para personas, atractivo para bots. -->
   <div class="hp" aria-hidden="true">
@@ -136,6 +175,21 @@ const { location, compact = false, id = "diagnostico-form" } = Astro.props;
   .info-basica dt { color: var(--fg3); }
   .info-basica dd { margin: 0; color: var(--fg2b); }
   @media (max-width: 480px) { .info-basica dl { grid-template-columns: 1fr; } .info-basica dd { margin-bottom: 6px; } }
+  .af-tools { border: 0; margin: 0; padding: 0; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--s2); }
+  .af-tools legend { padding: 0; margin-bottom: var(--s2); font-size: 14px; font-weight: 600; }
+  .af-tools .hint { font-size: 13px; color: var(--fg3); }
+  .af-tools-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); gap: 10px 16px; margin-top: 4px; }
+  .af-tool { font-size: 14.5px; min-block-size: 24px; overflow-wrap: anywhere; }
+  .af-otras { margin-top: 6px; }
+  .af-otras[hidden] { display: none; }
+  .af-tools-more { border: 1px solid rgba(var(--lnA), 0.14); border-radius: var(--r-md); padding: 4px 14px; }
+  .af-tools-more[open] { padding-bottom: 14px; }
+  .af-tools-more summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; min-height: 40px; font-size: 14px; font-weight: 600; }
+  .af-tools-more summary::-webkit-details-marker { display: none; }
+  .af-tools-more summary .plus { margin-left: auto; color: var(--acc-t); font-size: 16px; transition: transform var(--dur-2) var(--ease-out); }
+  .af-tools-more[open] summary .plus { transform: rotate(45deg); }
+  .af-tools-more .af-tools { margin-top: 6px; }
+  .af-tools-more .af-tools legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .af-note { display: flex; align-items: center; gap: 10px; font-size: 12px; text-transform: none; }
 </style>
 
@@ -168,12 +222,23 @@ const { location, compact = false, id = "diagnostico-form" } = Astro.props;
 
     watchFormAbandon(form, "audit_request", () => done);
 
+    // «Otras» muestra su campo de texto; al desmarcarla se oculta y se vacía.
+    const otrasBox = form.querySelector<HTMLInputElement>("[data-af-otras]");
+    const otrasWrap = otrasBox ? form.querySelector<HTMLElement>(`#${otrasBox.getAttribute("aria-controls")}`) : null;
+    otrasBox?.addEventListener("change", () => {
+      if (!otrasWrap) return;
+      otrasWrap.hidden = !otrasBox.checked;
+      const input = el<HTMLInputElement>("herramientas_otras");
+      if (!otrasBox.checked && input) { input.value = ""; setError("herramientas_otras", ""); }
+    });
+
     const rules: Record<string, (v: string, input: HTMLInputElement) => string> = {
       nombre: (v) => (!v.trim() ? "Escribe tu nombre." : ""),
       email: (v) => (!v.trim() ? "Escribe tu email para poder responderte." : !EMAIL.test(v.trim()) ? "Revisa el email: parece incompleto (ejemplo: nombre@empresa.es)." : ""),
       empresa: (v) => (!v.trim() ? "Escribe el nombre de tu empresa." : ""),
       empleados: (v) => (!v ? "Elige cuántas personas trabajan en tu empresa." : ""),
-      proceso: (v) => (v.trim().length < 20 ? "Cuéntanos un poco más (mínimo 20 caracteres): qué tarea es y cuánto tiempo os lleva." : ""),
+      proceso: (v) => (v.trim().length < 20 ? "Cuéntanos un poco más (mínimo 20 caracteres): qué procesos o tareas son y cuánto tiempo os llevan." : ""),
+      herramientas_otras: (v) => (otrasBox?.checked && !v.trim() ? "Escribe qué otras herramientas usáis o desmarca «Otras»." : ""),
       privacy: (_v, i) => (!i.checked ? "Necesitamos que confirmes que has leído la Información de Privacidad." : ""),
       terms: (_v, i) => (!i.checked ? "Necesitamos que aceptes las Condiciones de la Auditoría Gratuita." : ""),
     };
@@ -248,6 +313,15 @@ const { location, compact = false, id = "diagnostico-form" } = Astro.props;
       extras.push(`Origen: web (${location})`);
       texto = `${texto}\n\n— ${extras.join(" · ")}`.slice(0, 4000);
 
+      // Herramientas (opcionales): solo se envían si hay alguna marcada.
+      const herramientas = [...form.querySelectorAll<HTMLInputElement>('input[name="herramientas"]:checked')]
+        .map((i) => i.value)
+        .filter((v) => v !== "otras");
+      const herramientasOtras = otrasBox?.checked ? val("herramientas_otras").slice(0, 200) : "";
+      const toolParams: Record<string, unknown> = {};
+      if (herramientas.length) toolParams.p_herramientas = herramientas;
+      if (herramientasOtras) toolParams.p_herramientas_otras = herramientasOtras;
+
       setBusy(true);
       try {
         const id = await rpc<string>("submit_audit_request", {
@@ -258,6 +332,7 @@ const { location, compact = false, id = "diagnostico-form" } = Astro.props;
           p_proceso: texto,
           p_privacy_acknowledged: el<HTMLInputElement>("privacy")!.checked,
           p_audit_terms_accepted: el<HTMLInputElement>("terms")!.checked,
+          ...toolParams,
         });
         done = true;
         try { sessionStorage.setItem("modira_audit_submitted", typeof id === "string" ? id : "1"); } catch { /* noop */ }

@@ -10,7 +10,7 @@ const description =
 const FAQS = [
   { q: "¿De verdad es gratis?", a: "Sí. El diagnóstico no tiene coste ni compromiso. Si después quieres implantar algo, te enviamos una propuesta con precio cerrado y decides tú." },
   { q: "¿Qué pasa después de enviar el formulario?", a: "Una persona del equipo de MODIRA la analiza y, en menos de 24 horas, también en fin de semana o festivo, te escribe desde info@modira.es con la solución que te proponemos: qué procesos automatizar, cómo y una estimación orientativa del ahorro. No es un correo automático: si no lo ves, revisa la carpeta de correo no deseado. No hay que fijar ninguna cita. Si después quieres comentarla, responde a ese correo." },
-  { q: "¿Qué tengo que preparar?", a: "Nada especial. En el formulario, cuéntanos qué tareas se repiten más y qué programas usáis: cuanto más concreto, más útil será la propuesta." },
+  { q: "¿Qué tengo que preparar?", a: "Nada especial. En el formulario, cuéntanos qué procesos o tareas se repiten más y marca las herramientas que usáis (es opcional): cuanto más concreto, más útil será la propuesta." },
   { q: "¿Qué hacéis con mis datos?", a: "Los usamos solo para gestionar tu solicitud y responderte. Se conservan 12 meses. Pedir el diagnóstico no te suscribe a comunicaciones comerciales." },
 ];
 const jsonLd = graph(webPage({ path: "/diagnostico", title, description, type: "ContactPage" }), faqPage("/diagnostico", FAQS));
