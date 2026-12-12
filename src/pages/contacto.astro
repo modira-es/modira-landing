@@ -7,7 +7,7 @@ import { CLIENT_PORTAL_URL, SITE, telHref } from "../data/site";
 import { graph, webPage } from "../lib/seo";
 
 const title = "Contacto: diagnóstico, correo y Modira AI | MODIRA";
-const description = "Habla con MODIRA: reserva el diagnóstico gratuito de 30 minutos, escríbenos a info@modira.es, pregunta a Modira AI o entra en tu área de clientes.";
+const description = "Contacta con MODIRA: pide el diagnóstico gratuito y recibe por correo una propuesta en menos de 24 horas, escríbenos a info@modira.es o pregunta a Modira AI.";
 const jsonLd = graph(webPage({ path: "/contacto", title, description, type: "ContactPage" }));
 ---
 
@@ -18,7 +18,7 @@ const jsonLd = graph(webPage({ path: "/contacto", title, description, type: "Con
       label="Ilustración: canales de contacto de MODIRA"
       tag="Contacto"
       rows={[
-        { dot: "on", text: "Diagnóstico gratuito", meta: "30 min" },
+        { dot: "on", text: "Diagnóstico gratuito", meta: "En 24 h" },
         { dot: "on", text: "info@modira.es", meta: "Correo" },
         { dot: "on", text: "Modira AI", meta: "Al momento" },
         { dot: "sched", text: "Área de clientes", meta: "Clientes" },
@@ -33,8 +33,8 @@ const jsonLd = graph(webPage({ path: "/contacto", title, description, type: "Con
       <a class="card card--accent ch" href="/diagnostico" data-reveal data-track="cta_click" data-track-cta-id="diagnostico" data-track-cta-location="contacto">
         <span class="mono accent"><span aria-hidden="true">● </span>Recomendado</span>
         <h2 class="disp h3">Diagnóstico gratuito</h2>
-        <p class="muted">Para empresas que quieren automatizar algo. 30 minutos, sin compromiso.</p>
-        <span class="link-arrow">Reservar diagnóstico <span class="arr" aria-hidden="true">→</span></span>
+        <p class="muted">Para empresas que quieren automatizar algo. Propuesta por correo en menos de 24 h, sin compromiso.</p>
+        <span class="link-arrow">Pedir diagnóstico <span class="arr" aria-hidden="true">→</span></span>
       </a>
       <a class="card ch" href={`mailto:${SITE.email}`} data-reveal style="--d:60ms">
         <span class="mono eyebrow">Correo</span>

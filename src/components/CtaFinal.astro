@@ -10,7 +10,7 @@ interface Props {
 }
 const {
   title = "¿Qué tarea quitarías mañana a tu equipo?",
-  lead = "Te llevarás los 3 procesos que más tiempo te quitan, una estimación de ahorro y una opinión honesta sobre si merece la pena automatizarlos.",
+  lead = "En menos de 24 horas te enviamos por correo los 3 procesos que más tiempo te quitan, cómo automatizarlos y una opinión honesta sobre si merece la pena.",
   location,
   withForm = true,
   alt = { href: "/recursos/calculadora-de-ahorro", label: "Antes, calcular mi ahorro" },
@@ -20,11 +20,11 @@ const {
 <section class="section hero-bg cta-final" id="diagnostico" data-hide-sticky aria-labelledby="cta-final-title">
   <div class:list={["wrap", withForm ? "cf-grid" : "cf-solo"]}>
     <div class="stack" style="gap:20px" data-reveal>
-      <span class="mono accent"><span aria-hidden="true">● </span>Diagnóstico gratuito · 30 min</span>
+      <span class="mono accent"><span aria-hidden="true">● </span>Diagnóstico gratuito · En menos de 24 h</span>
       <h2 class="disp cf-title" id="cta-final-title">{title}</h2>
       <p class="lead">{lead}</p>
       <ul class="promises" role="list">
-        <li><span class="dot on" aria-hidden="true"></span>Sin compromiso y sin coste.</li>
+        <li><span class="dot on" aria-hidden="true"></span>Gratis, sin compromiso y por escrito.</li>
         <li><span class="dot on" aria-hidden="true"></span>Si no merece la pena automatizarlo, te lo decimos.</li>
         <li><span class="dot on" aria-hidden="true"></span>Si encaja, propuesta de una página con precio cerrado.</li>
       </ul>
@@ -35,7 +35,7 @@ const {
           </p>
         ) : (
           <div class="btn-row">
-            <a class="btn btn-p" href="/diagnostico" data-track="cta_click" data-track-cta-id="diagnostico" data-track-cta-location={location}>Reservar diagnóstico gratuito</a>
+            <a class="btn btn-p" href="/diagnostico" data-track="cta_click" data-track-cta-id="diagnostico" data-track-cta-location={location}>Pedir diagnóstico gratuito</a>
             <a class="btn btn-g" href={alt.href} data-track="cta_click" data-track-cta-id="alternativa" data-track-cta-location={location}>{alt.label}</a>
           </div>
         )

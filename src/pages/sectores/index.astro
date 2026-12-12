@@ -8,7 +8,7 @@ import { graph, webPage } from "../../lib/seo";
 
 const title = "Automatización por sectores para pymes | MODIRA";
 const description =
-  "Automatizaciones para empresas de mantenimiento e instalaciones y para asesorías, despachos e ingenierías. Pide tu diagnóstico gratuito de 30 minutos.";
+  "Automatizaciones para empresas de mantenimiento e instalaciones y para asesorías, despachos e ingenierías. Diagnóstico gratuito por escrito en menos de 24 h.";
 const jsonLd = graph(webPage({ path: "/sectores", title, description, type: "CollectionPage" }));
 ---
 
@@ -17,7 +17,7 @@ const jsonLd = graph(webPage({ path: "/sectores", title, description, type: "Col
     eyebrow="Sectores"
     title="Conocemos cómo trabaja tu sector"
     lead="Empezamos por dos sectores donde el trabajo repetitivo se come más horas. Si el tuyo no está, el diagnóstico gratuito sirve igual."
-    primary={{ href: "/diagnostico", label: "Reservar diagnóstico gratuito" }}
+    primary={{ href: "/diagnostico", label: "Pedir diagnóstico gratuito" }}
   >
     <HeroVisual
       slot="visual"
@@ -25,7 +25,7 @@ const jsonLd = graph(webPage({ path: "/sectores", title, description, type: "Col
       tag="Sectores"
       rows={[
         ...SECTORS.map((s) => ({ dot: "on" as const, text: s.name, meta: "Paquete" })),
-        { dot: "sched" as const, text: "Tu sector", meta: "Hablemos" },
+        { dot: "sched" as const, text: "Tu sector", meta: "Cuéntanoslo" },
       ]}
       foot={{ k: "Empieza por", v: "Diagnóstico gratis" }}
       chips={[{ dot: "on", text: "Del aviso a la factura" }, { dot: "on", text: "Documentación sin perseguir" }]}
@@ -63,7 +63,7 @@ const jsonLd = graph(webPage({ path: "/sectores", title, description, type: "Col
           <h2 class="disp h3">Clínicas privadas, distribución B2B, industria, construcción…</h2>
           <p class="muted">Trabajamos con pymes de servicios de muchos sectores. Cuéntanos el tuyo y te decimos con honestidad si podemos ayudarte.</p>
         </div>
-        <a class="btn btn-p" href="/diagnostico" data-track="cta_click" data-track-cta-id="otro_sector" data-track-cta-location="sectores">Reservar diagnóstico gratuito</a>
+        <a class="btn btn-p" href="/diagnostico" data-track="cta_click" data-track-cta-id="otro_sector" data-track-cta-location="sectores">Pedir diagnóstico gratuito</a>
       </div>
     </div>
   </section>

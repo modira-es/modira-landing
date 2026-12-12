@@ -96,7 +96,7 @@ const { location, compact = false, id = "diagnostico-form" } = Astro.props;
 
   <button class="btn btn-p af-submit" type="submit" data-af-submit>
     <span class="spinner" aria-hidden="true"></span>
-    <span data-af-label>Reservar diagnóstico gratuito</span>
+    <span data-af-label>Pedir diagnóstico gratuito</span>
   </button>
 
   <details class="info-basica">
@@ -211,7 +211,7 @@ const { location, compact = false, id = "diagnostico-form" } = Astro.props;
     const setBusy = (busy: boolean) => {
       sending = busy;
       submitBtn.setAttribute("aria-busy", String(busy));
-      label.textContent = busy ? "Enviando solicitud…" : "Reservar diagnóstico gratuito";
+      label.textContent = busy ? "Enviando solicitud…" : "Pedir diagnóstico gratuito";
     };
 
     form.addEventListener("submit", async (e) => {

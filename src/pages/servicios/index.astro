@@ -6,7 +6,7 @@ import CtaFinal from "../../components/CtaFinal.astro";
 import { SERVICES } from "../../data/site";
 import { graph, webPage } from "../../lib/seo";
 
-const title = "Servicios de automatización con IA para pymes | MODIRA";
+const title = "Servicios de automatización con o sin IA para pymes | MODIRA";
 const description =
   "Automatización administrativa, comercial y de atención, integración de herramientas, agentes de IA, desarrollo a medida y mantenimiento con Modira Care.";
 const list = {
@@ -24,7 +24,7 @@ const more = SERVICES.filter((s) => s.tier === 2);
     eyebrow="Servicios"
     title="Automatizamos el trabajo repetitivo. Y lo mantenemos."
     lead="Seis servicios, un mismo método: diagnóstico gratuito, precio cerrado, implantación por hitos y mantenimiento cada mes. Elige por el problema que quieres quitarte de encima."
-    primary={{ href: "/diagnostico", label: "Reservar diagnóstico gratuito" }}
+    primary={{ href: "/diagnostico", label: "Pedir diagnóstico gratuito" }}
     secondary={{ href: "/precios", label: "Ver precios", id: "precios" }}
   >
     <HeroVisual

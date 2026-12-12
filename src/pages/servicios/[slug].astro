@@ -30,7 +30,7 @@ const hostingFrom = eur(Math.min(...HOSTING_TIERS.filter((t) => t.price > 0).map
     eyebrow={s.area}
     title={s.h1}
     lead={s.lead}
-    primary={{ href: `/diagnostico?servicio=${s.slug}`, label: "Reservar diagnóstico gratuito" }}
+    primary={{ href: `/diagnostico?servicio=${s.slug}`, label: "Pedir diagnóstico gratuito" }}
     secondary={isCare ? { href: "/precios#planes", label: "Ver planes", id: "planes" } : { href: "/recursos/calculadora-de-ahorro", label: "Calcular mi ahorro", id: "calculadora" }}
   >
     <p class="promise"><span class="dot on" aria-hidden="true"></span>{s.promise}</p>
