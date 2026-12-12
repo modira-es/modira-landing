@@ -10,11 +10,11 @@ import { faqPage, graph, webPage } from "../lib/seo";
 
 const title = "Cómo trabajamos: del diagnóstico a la implantación | MODIRA";
 const description =
-  "Diagnóstico gratuito de 30 minutos, propuesta de una página con precio cerrado, implantación por hitos y mantenimiento mensual con Modira Care.";
+  "Diagnóstico gratuito por escrito en menos de 24 h, propuesta de una página con precio cerrado, implantación por hitos y mantenimiento mensual con Modira Care.";
 const STEPS = [
   {
-    n: "01", name: "Diagnóstico", tag: "Gratis · 30 min",
-    text: "Una conversación para entender cómo trabaja tu empresa. Repasamos las tareas que más tiempo os quitan y las herramientas que ya usáis.",
+    n: "01", name: "Diagnóstico", tag: "Gratis · En menos de 24 h",
+    text: "Nos cuentas cómo trabaja tu empresa, qué tareas os quitan más tiempo y qué herramientas usáis. En menos de 24 horas te enviamos por correo la solución que te proponemos.",
     out: ["Los 3 procesos con más margen de mejora", "Una estimación de ahorro", "Una opinión honesta: si no merece la pena, te lo decimos"],
   },
   {
@@ -34,7 +34,7 @@ const STEPS = [
   },
 ];
 const FAQS = [
-  { q: "¿Cuánto dura el diagnóstico y qué tengo que preparar?", a: "30 minutos. No hace falta preparar nada: basta con que nos cuentes qué tareas os quitan más tiempo y qué programas usáis." },
+  { q: "¿Cómo funciona el diagnóstico y cuándo recibo la respuesta?", a: "Rellenas el formulario con tu empresa y los procesos que quieres automatizar. Una persona de MODIRA lo analiza y, en menos de 24 horas, te envía por correo qué automatizar, cómo hacerlo y una orientación del ahorro. No hay que preparar nada ni fijar una cita. Si después quieres comentarlo, responde a ese correo." },
   { q: "¿Tengo que cambiar mis programas?", a: "No. Trabajamos sobre las herramientas que ya usas, salvo que no tengan ninguna forma de conectarse. Si es así, te lo decimos en el diagnóstico." },
   { q: "¿Cómo se paga la implantación?", a: "Con un precio cerrado y un plan de pagos por hitos, vinculado al avance real del proyecto. Lo verás por escrito en la propuesta antes de empezar." },
   { q: "¿De quién es lo que construís?", a: "Tuyo: flujos, código y documentación. Las cuentas de terceros que use (una API de IA o WhatsApp Business, por ejemplo) también son tuyas: van a tu nombre y las pagas tú." },
@@ -45,16 +45,16 @@ const jsonLd = graph(webPage({ path: "/como-trabajamos", title, description }), 
 <Base title={title} description={description} jsonLd={jsonLd}>
   <PageHero
     eyebrow="Método"
-    title="De la primera llamada a resultados medidos"
+    title="De tu solicitud a resultados medidos"
     lead="Cuatro pasos. Sabes qué vas a recibir, cuánto cuesta y cómo vamos a medirlo antes de firmar nada."
-    primary={{ href: "/diagnostico", label: "Reservar diagnóstico gratuito" }}
+    primary={{ href: "/diagnostico", label: "Pedir diagnóstico gratuito" }}
   >
     <HeroVisual
       slot="visual"
       label="Ilustración: los cuatro pasos del método de MODIRA, del diagnóstico al mantenimiento"
       tag="Método"
       rows={[
-        { dot: "on", text: "Diagnóstico", meta: "30 min" },
+        { dot: "on", text: "Diagnóstico", meta: "En 24 h" },
         { dot: "on", text: "Propuesta de una página", meta: "Precio cerrado" },
         { dot: "wait", text: "Implantación", meta: "Por hitos" },
         { dot: "sched", text: "Modira Care", meta: "Cada mes" },

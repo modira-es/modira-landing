@@ -37,7 +37,7 @@ export const SITE = {
   sameAs: [] as readonly string[],
   claim: "Automatización que se nota. Y que se mantiene.",
   description:
-    "MODIRA implanta y mantiene automatizaciones con IA que conectan las herramientas de una pyme y quitan el trabajo repetitivo administrativo y comercial. Diagnóstico gratuito, precio cerrado y mantenimiento con Modira Care.",
+    "MODIRA implanta y mantiene automatizaciones, con o sin IA, que conectan las herramientas de una pyme y quitan el trabajo repetitivo administrativo y comercial. Usa IA solo donde aporta (leer documentos, entender mensajes, asistentes); el resto son automatizaciones clásicas entre herramientas. Diagnóstico gratuito por escrito en menos de 24 horas, precio cerrado y mantenimiento con Modira Care.",
 } as const;
 
 /** "+34 600 000 000" → "tel:+34600000000". */
@@ -161,7 +161,7 @@ export const SERVICES: Service[] = [
     h1: "Automatización comercial y atención al cliente",
     title: "Automatización comercial y de WhatsApp | MODIRA",
     description:
-      "Leads respondidos en minutos, citas agendadas y seguimiento sin olvidos en tu CRM. Automatización comercial y de WhatsApp con IA y supervisión humana.",
+      "Leads respondidos en minutos, citas agendadas y seguimiento sin olvidos en tu CRM. Automatización comercial y de WhatsApp, con IA solo donde aporta.",
     promise: "Ningún cliente sin respuesta, ningún seguimiento olvidado.",
     lead: "Automatizamos la parte comercial y la atención de pymes que reciben contactos por la web, el correo o WhatsApp. Cada contacto recibe respuesta en minutos, queda registrado en tu CRM y tiene un siguiente paso programado: cita, seguimiento o aviso. Las respuestas delicadas siguen pasando por una persona.",
     summary: "Cada contacto que llega por la web, el correo o WhatsApp recibe respuesta, queda registrado en tu CRM y tiene un siguiente paso programado.",
@@ -696,7 +696,7 @@ export const LEGAL_DOCS: readonly LegalDocEntry[] = [
   { key: "mantenimiento", slug: "mantenimiento", type: "maintenance_contract_terms", label: "Condiciones de mantenimiento Modira Care", description: "Condiciones generales de Modira Care: qué incluye el mantenimiento, horas mensuales, renovación mensual, baja sin preaviso, cambios de plan e impagos." },
   { key: "mantenimientoPlanes", slug: "mantenimiento-planes", type: "maintenance_specific_conditions", label: "Condiciones particulares de los planes Modira Care", description: "Precios con IVA incluido, horas mensuales, nivel técnico y prestaciones de cada plan Modira Care: Essential, Growth, Business y Custom, con sus diferencias." },
   { key: "encargo", slug: "encargo-tratamiento", type: "data_processing_agreement", label: "Encargo del tratamiento de datos", description: "Acuerdo de encargo del tratamiento (artículo 28 del RGPD) entre MODIRA y sus clientes: objeto del encargo, subencargados y medidas de seguridad aplicadas." },
-  { key: "auditoria", slug: "condiciones-auditoria", type: "audit_terms", label: "Condiciones del diagnóstico gratuito", description: "Qué incluye el diagnóstico gratuito de MODIRA, qué no garantiza, cuánto dura y cómo se tratan los datos que envías en el formulario de solicitud de diagnóstico." },
+  { key: "auditoria", slug: "condiciones-auditoria", type: "audit_terms", label: "Condiciones del diagnóstico gratuito", description: "Qué incluye el diagnóstico gratuito de MODIRA, qué no garantiza, cuándo recibes la respuesta y cómo se tratan los datos que envías en el formulario." },
   { key: "ia", slug: "uso-de-ia", type: "ai_usage", label: "Uso de inteligencia artificial", description: "Qué es Modira AI, el asistente de la web: qué datos trata, qué proveedor de IA usa, cuánto se conservan las conversaciones y qué no hace ni decide el asistente." },
   { key: "privacidadPersonal", slug: "privacidad-personal", type: "worker_privacy_information", label: "Privacidad del personal de MODIRA", description: "Qué datos trata MODIRA de las personas que trabajan para ella, con qué base jurídica, durante cuánto tiempo, con qué proveedores y cómo ejercer los derechos." },
 ] as const;

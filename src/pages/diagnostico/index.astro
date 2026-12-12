@@ -6,11 +6,11 @@ import { faqPage, graph, webPage } from "../../lib/seo";
 
 const title = "Diagnóstico gratuito de automatización | MODIRA";
 const description =
-  "30 minutos para detectar los 3 procesos que más tiempo te quitan, con una estimación de ahorro y una opinión honesta. Gratis y sin compromiso alguno.";
+  "Cuéntanos tu empresa y tus procesos: en menos de 24 horas te enviamos por correo qué automatizar, cómo hacerlo y una opinión honesta. Gratis y sin compromiso.";
 const FAQS = [
   { q: "¿De verdad es gratis?", a: "Sí. El diagnóstico no tiene coste ni compromiso. Si después quieres implantar algo, te enviamos una propuesta con precio cerrado y decides tú." },
-  { q: "¿Qué pasa después de enviar el formulario?", a: "Revisamos tu solicitud y te escribimos al email que nos indiques para acordar la llamada de 30 minutos." },
-  { q: "¿Qué tengo que preparar?", a: "Nada especial. Piensa en las tareas que más se repiten en tu empresa y en qué programas usáis." },
+  { q: "¿Qué pasa después de enviar el formulario?", a: "Una persona de MODIRA la analiza y, en menos de 24 horas, también en fin de semana o festivo, te envía por correo la solución que te proponemos: qué procesos automatizar, cómo y una estimación orientativa del ahorro. No hay que fijar ninguna cita. Si después quieres comentarla, responde a ese correo." },
+  { q: "¿Qué tengo que preparar?", a: "Nada especial. En el formulario, cuéntanos qué tareas se repiten más y qué programas usáis: cuanto más concreto, más útil será la propuesta." },
   { q: "¿Qué hacéis con mis datos?", a: "Los usamos solo para gestionar tu solicitud y responderte. Se conservan 12 meses. Pedir el diagnóstico no te suscribe a comunicaciones comerciales." },
 ];
 const jsonLd = graph(webPage({ path: "/diagnostico", title, description, type: "ContactPage" }), faqPage("/diagnostico", FAQS));
@@ -20,9 +20,9 @@ const jsonLd = graph(webPage({ path: "/diagnostico", title, description, type: "
   <section class="hero-bg dg" data-hide-sticky aria-labelledby="dg-title">
     <div class="wrap dg-grid">
       <div class="dg-copy">
-        <div class="status-pill"><span class="dot on" aria-hidden="true"></span><span class="mono" style="color:var(--fg2b)">Gratis · 30 minutos · Sin compromiso</span></div>
+        <div class="status-pill"><span class="dot on" aria-hidden="true"></span><span class="mono" style="color:var(--fg2b)">Gratis · Por escrito · En menos de 24 h · Sin compromiso</span></div>
         <h1 class="disp h1-sm" id="dg-title">Descubre qué tareas puedes quitarle a tu equipo</h1>
-        <p class="lead">Una conversación de 30 minutos con una persona de MODIRA, no con un comercial de guion.</p>
+        <p class="lead">Una persona de MODIRA estudia tu caso y te responde por escrito en menos de 24 horas. Sin guion comercial.</p>
 
         <div class="card get" data-tilt>
           <span class="mono eyebrow">Te llevarás</span>
@@ -34,9 +34,9 @@ const jsonLd = graph(webPage({ path: "/diagnostico", title, description, type: "
         </div>
 
         <ol class="next" role="list" aria-label="Qué pasa después">
-          <li><span class="dot on" aria-hidden="true"></span><span><strong>Hoy.</strong> Envías el formulario (2 minutos).</span></li>
-          <li><span class="dot wait" aria-hidden="true"></span><span><strong>Después.</strong> Una persona lo revisa y te escribe para fijar la llamada.</span></li>
-          <li><span class="dot sched" aria-hidden="true"></span><span><strong>En la llamada.</strong> 30 minutos para entender tu caso.</span></li>
+          <li><span class="dot on" aria-hidden="true"></span><span><strong>Hoy.</strong> Nos cuentas tu empresa y tus procesos (2 minutos).</span></li>
+          <li><span class="dot wait" aria-hidden="true"></span><span><strong>Después.</strong> Una persona de MODIRA lo analiza.</span></li>
+          <li><span class="dot sched" aria-hidden="true"></span><span><strong>En menos de 24 h.</strong> Recibes por correo la solución que te proponemos.</span></li>
         </ol>
       </div>
       <div class="dg-form">

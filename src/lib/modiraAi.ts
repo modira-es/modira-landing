@@ -107,7 +107,7 @@ export async function ask(history: ChatMessage[]): Promise<AskResult> {
       };
     }
     if (e.status === 0) {
-      return { ok: false, status: 0, message: e.message === "timeout" ? "La respuesta está tardando demasiado. Inténtalo de nuevo en un momento." : "No hemos podido conectar con Modira AI. Inténtalo de nuevo en un momento. Si sigue fallando, [reserva el diagnóstico](/diagnostico) o escríbenos a info@modira.es." };
+      return { ok: false, status: 0, message: e.message === "timeout" ? "La respuesta está tardando demasiado. Inténtalo de nuevo en un momento." : "No hemos podido conectar con Modira AI. Inténtalo de nuevo en un momento. Si sigue fallando, [pide el diagnóstico](/diagnostico) o escríbenos a info@modira.es." };
     }
     // 503/403: configuración u origen no permitido; 5xx: fallo del proveedor de IA (p. ej.
     // OpenAI sin saldo). Mensaje digno con una salida humana, nunca el error técnico.

@@ -8,9 +8,9 @@ import CtaFinal from "../components/CtaFinal.astro";
 import { CARE_PLANS, HOME_FAQS, SECTORS, SERVICES } from "../data/site";
 import { faqPage, graph, webPage } from "../lib/seo";
 
-const title = "Automatización de procesos con IA para pymes | MODIRA";
+const title = "Automatización de procesos para pymes, con o sin IA | MODIRA";
 const description =
-  "Implantamos y mantenemos automatizaciones con IA que conectan tu web, WhatsApp, CRM y facturación. Precio cerrado y diagnóstico gratuito de 30 minutos.";
+  "Implantamos y mantenemos automatizaciones, con o sin IA, que conectan tu web, WhatsApp, CRM y facturación. Precio cerrado y diagnóstico gratis en menos de 24 h.";
 const jsonLd = graph(webPage({ path: "/", title, description }), faqPage("/", HOME_FAQS));
 const tier1 = SERVICES.filter((s) => s.tier === 1);
 const invoiceFlow = SERVICES[0].flow;
@@ -34,12 +34,12 @@ const PROBLEMS: [string, string][] = [
           <span class="mono" style="color:var(--fg2b)">Automatización para pymes · Implantación y mantenimiento</span>
         </div>
         <h1 class="disp h1" id="hero-title">Tu empresa funciona sola en lo repetitivo. <span class="dim">Tú decides en lo importante.</span></h1>
-        <p class="lead">Implantamos automatizaciones con IA que conectan tu web, WhatsApp, CRM y facturación. Las mantenemos cada mes y sigues en tu portal el estado de tu servicio.</p>
+        <p class="lead">Implantamos automatizaciones que conectan tu web, WhatsApp, CRM y facturación, con IA solo donde aporta. Las mantenemos cada mes y sigues en tu portal el estado de tu servicio.</p>
         <div class="btn-row">
-          <a class="btn btn-p" href="/diagnostico" data-magnetic data-track="cta_click" data-track-cta-id="diagnostico" data-track-cta-location="hero">Reservar diagnóstico gratuito</a>
+          <a class="btn btn-p" href="/diagnostico" data-magnetic data-track="cta_click" data-track-cta-id="diagnostico" data-track-cta-location="hero">Pedir diagnóstico gratuito</a>
           <a class="btn btn-g" href="/recursos/calculadora-de-ahorro" data-track="cta_click" data-track-cta-id="calculadora" data-track-cta-location="hero">Calcular mi ahorro</a>
         </div>
-        <p class="mono-plain">30 minutos · Sin compromiso · Si no merece la pena automatizarlo, te lo decimos.</p>
+        <p class="mono-plain">Por escrito en menos de 24 h · Sin compromiso · Si no merece la pena automatizarlo, te lo decimos.</p>
       </div>
       <div class="hero-visual">
         <CareCard />
@@ -162,14 +162,14 @@ const PROBLEMS: [string, string][] = [
       <div class="section-head section-head--row" data-reveal>
         <div>
           <span class="mono eyebrow">Método</span>
-          <h2 class="disp h2" id="metodo-title">De la primera llamada a resultados medidos</h2>
+          <h2 class="disp h2" id="metodo-title">De tu solicitud a resultados medidos</h2>
         </div>
         <a class="link-arrow" href="/como-trabajamos">Ver cómo trabajamos <span class="arr" aria-hidden="true">→</span></a>
       </div>
       <div class="method-host" data-method-host>
       <div class="mtrack" data-method aria-hidden="true"><div class="mfill"></div></div>
       <ol class="method" role="list">
-        <li data-reveal><span class="num step-n accent" data-mstep="0">01</span><span class="h4">Diagnóstico</span><span class="mono eyebrow">Gratis · 30 min</span><span class="muted">Elegimos los 3 procesos que más tiempo te quitan.</span></li>
+        <li data-reveal><span class="num step-n accent" data-mstep="0">01</span><span class="h4">Diagnóstico</span><span class="mono eyebrow">Gratis · En menos de 24 h</span><span class="muted">Te enviamos por correo los 3 procesos que más tiempo te quitan y cómo automatizarlos.</span></li>
         <li data-reveal style="--d:60ms"><span class="num step-n dimn" data-mstep="1">02</span><span class="h4">Propuesta de una página</span><span class="mono eyebrow">Precio cerrado</span><span class="muted">Alcance, plazo, precio, plan de pagos por hitos y ahorro estimado.</span></li>
         <li data-reveal style="--d:120ms"><span class="num step-n dimn" data-mstep="2">03</span><span class="h4">Implantación</span><span class="mono eyebrow">Por hitos</span><span class="muted">Construimos dentro de tus herramientas, formamos a tu equipo y medimos el antes.</span></li>
         <li data-reveal style="--d:180ms"><span class="num step-n dimn" data-mstep="3">04</span><span class="h4">Modira Care</span><span class="mono eyebrow">Cada mes</span><span class="muted">Soporte, revisión periódica, ajustes y mejoras.</span></li>
@@ -199,7 +199,7 @@ const PROBLEMS: [string, string][] = [
         }
         <a class="card card--dashed sector" data-tilt href="/diagnostico" data-reveal style="--d:120ms" data-track="cta_click" data-track-cta-id="otro_sector" data-track-cta-location="home_sectores">
           <span class="mono eyebrow">Otro sector</span>
-          <h3 class="disp h3">¿Tu sector no está aquí? Hablemos.</h3>
+          <h3 class="disp h3">¿Tu sector no está aquí? Cuéntanos tu caso.</h3>
           <span class="accent more">Diagnóstico gratis <span aria-hidden="true">→</span></span>
         </a>
       </div>
@@ -268,7 +268,7 @@ const PROBLEMS: [string, string][] = [
         <div class="card price" data-tilt data-reveal>
           <span class="mono eyebrow">01 · Diagnóstico</span>
           <span class="num pr">Gratis</span>
-          <span class="muted">30 minutos. Tres procesos priorizados y una opinión honesta.</span>
+          <span class="muted">Por escrito en menos de 24 h: tres procesos priorizados y una opinión honesta.</span>
         </div>
         <div class="card price" data-tilt data-reveal style="--d:60ms">
           <span class="mono eyebrow">02 · Implantación</span>
