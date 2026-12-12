@@ -22,7 +22,8 @@
 --    log_ticket_work_time, que registra con log_work_time (mismas validaciones y
 --    la misma forma de contar para Care o garantía) y enlaza el ticket.
 --    log_work_time no cambia.
--- 6. Lecturas: list_support_assignees, get_ticket_work_time y get_support_kpis
+-- 6. Lecturas: list_support_assignees, list_support_companies, list_company_ticket_owners,
+--    get_ticket_work_time y get_support_kpis
 --    (indicadores del inicio de Soporte).
 -- Reversión: docs/qa/funciones-por-rol/reversion-279.sql (fuera del repo).
 -- =============================================================================
@@ -267,6 +268,29 @@ END;
 $$;
 REVOKE ALL ON FUNCTION public.create_support_ticket_for_company(uuid, text, text, text, uuid, uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.create_support_ticket_for_company(uuid, text, text, text, uuid, uuid) TO authenticated;
+
+-- Empresas vigentes en las que se puede abrir un ticket (Soporte no lee la tabla companies).
+CREATE OR REPLACE FUNCTION public.list_support_companies()
+RETURNS TABLE (company_id uuid, company_name text)
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+BEGIN
+    PERFORM public.require_current_worker_permission('support.create');
+    RETURN QUERY
+    SELECT c.id, COALESCE(NULLIF(c.company_name, ''), c.legal_name, 'Empresa')::text
+    FROM public.companies c
+    WHERE c.is_active AND c.superseded_at IS NULL
+      AND EXISTS (SELECT 1 FROM public.profiles pr
+                  WHERE pr.company_id = c.id AND pr.status = 'active' AND pr.erased_at IS NULL
+                    AND NOT EXISTS (SELECT 1 FROM public.workers w WHERE w.auth_user_id = pr.id))
+    ORDER BY 2;
+END;
+$$;
+REVOKE ALL ON FUNCTION public.list_support_companies() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.list_support_companies() TO authenticated;
 
 -- Usuarios de una empresa a cuyo nombre se puede abrir un ticket (para el alta del personal).
 CREATE OR REPLACE FUNCTION public.list_company_ticket_owners(p_company_id uuid)

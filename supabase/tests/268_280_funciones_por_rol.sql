@@ -71,7 +71,7 @@ BEGIN
           'set_monthly_target','list_monthly_targets','get_monthly_target_progress','get_cash_forecast','get_ai_monthly_cost',
           'set_ai_monthly_budget','list_company_iva_change_requests','get_hosting_sales_alerts','record_quotation_view',
           'get_quotation_views','get_quotation_view_status','marketing_get_lead_stages','get_lead_pipeline','assign_support_ticket',
-          'list_support_assignees','create_support_ticket_for_company','list_company_ticket_owners','log_ticket_work_time',
+          'list_support_assignees','list_support_companies','create_support_ticket_for_company','list_company_ticket_owners','log_ticket_work_time',
           'get_ticket_work_time','get_support_kpis','submit_support_ticket_feedback','get_support_satisfaction')
       AND (has_function_privilege('anon', p.oid, 'EXECUTE') OR NOT p.prosecdef
            OR NOT EXISTS (SELECT 1 FROM unnest(p.proconfig) c WHERE c LIKE 'search_path=%'));
@@ -764,6 +764,18 @@ BEGIN
         END;
     END LOOP;
 
+    PERFORM pg_temp.claims('u_support');
+    SET LOCAL ROLE authenticated;
+    SELECT count(*) INTO v_n FROM list_support_companies() WHERE company_id = pg_temp.k('company_a');
+    RESET ROLE;
+    PERFORM pg_temp.ok('279 Soporte lista las empresas donde abrir un ticket', v_n = 1);
+    PERFORM pg_temp.claims('u_developer');
+    SET LOCAL ROLE authenticated;
+    BEGIN
+        PERFORM list_support_companies();
+        RESET ROLE; PERFORM pg_temp.ok('279 Desarrollo no lista empresas para abrir tickets', false, 'permitido');
+    EXCEPTION WHEN OTHERS THEN RESET ROLE; PERFORM pg_temp.ok('279 Desarrollo no lista empresas para abrir tickets', (SQLSTATE = '42501' OR SQLERRM LIKE 'Acceso denegado%'), SQLERRM);
+    END;
     -- Tiempo por ticket (cobertura de la empresa del ticket).
     SELECT id INTO v_cov FROM service_coverages WHERE company_id = pg_temp.k('company_a') LIMIT 1;
     PERFORM pg_temp.claims('u_support');
