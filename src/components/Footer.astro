@@ -1,6 +1,6 @@
 ---
 import Logo from "./Logo.astro";
-import { CLIENT_PORTAL_URL, LEGAL, SECTORS, SERVICES, SITE, profileLabel, telHref } from "../data/site";
+import { AUTOMATION_SERVICES, CARE_NAV, CLIENT_PORTAL_URL, LEGAL, SECTORS, SITE, profileLabel, telHref } from "../data/site";
 const year = new Date().getFullYear();
 ---
 
@@ -15,7 +15,9 @@ const year = new Date().getFullYear();
       </div>
       <nav aria-label="Servicios" class="col">
         <span class="mono eyebrow">Servicios</span>
-        {SERVICES.map((s) => <a class="flink" href={`/servicios/${s.slug}`}>{s.area}</a>)}
+        {AUTOMATION_SERVICES.map((s) => <a class="flink" href={`/servicios/${s.slug}`}>{s.area}</a>)}
+        <span class="mono eyebrow sub-eyebrow">{CARE_NAV.eyebrow}</span>
+        <a class="flink" href={CARE_NAV.href}>{CARE_NAV.label}</a>
       </nav>
       <nav aria-label="Sectores" class="col">
         <span class="mono eyebrow">Sectores</span>
@@ -67,6 +69,7 @@ const year = new Date().getFullYear();
   .mail { font-size: 15px; font-weight: 600; align-self: flex-start; }
   .col { display: flex; flex-direction: column; gap: 4px; }
   .col .eyebrow { margin-bottom: 8px; }
+  .col .sub-eyebrow { margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(var(--lnA), 0.08); }
   .flink { color: var(--fg2b); text-decoration: none; font-size: 15px; font-weight: 500; padding: 6px 0; align-self: flex-start; }
   .flink:hover { color: var(--hi); text-decoration: underline; }
   .flink.sm { font-size: 13px; }

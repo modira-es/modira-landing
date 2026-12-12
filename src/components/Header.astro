@@ -1,16 +1,21 @@
 ---
 import Logo from "./Logo.astro";
-import { CLIENT_PORTAL_URL, NAV, RESOURCES, SECTORS, SERVICES, type NavItem } from "../data/site";
+import { AUTOMATION_SERVICES, CARE_NAV, CLIENT_PORTAL_URL, NAV, RESOURCES, SECTORS, type NavItem } from "../data/site";
 
 const path = Astro.url.pathname.replace(/\.html$/, "").replace(/\/index$/, "").replace(/\/$/, "") || "/";
 const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
 
 type MenuLink = { href: string; label: string; line?: string };
-/** Hijos de cada elemento con panel: salen de los mismos datos que /servicios/[slug] y /sectores/[slug]. */
-const menuOf = (item: NavItem): { links: MenuLink[]; extra: MenuLink[]; all: string } | null => {
+type CareLink = MenuLink & { eyebrow: string };
+/**
+ * Hijos de cada elemento con panel: salen de los mismos datos que /servicios/[slug] y /sectores/[slug].
+ * En «Servicios», Modira Care va aparte (`care`), debajo de los cinco servicios y separado.
+ */
+const menuOf = (item: NavItem): { links: MenuLink[]; care?: CareLink; extra: MenuLink[]; all: string } | null => {
   if (item.menu === "services")
     return {
-      links: SERVICES.map((s) => ({ href: `/servicios/${s.slug}`, label: s.area, line: s.promise })),
+      links: AUTOMATION_SERVICES.map((s) => ({ href: `/servicios/${s.slug}`, label: s.area, line: s.promise })),
+      care: { ...CARE_NAV },
       extra: RESOURCES.map((r) => ({ href: r.href, label: r.label, line: r.line })),
       all: "Ver todos los servicios",
     };
@@ -52,6 +57,15 @@ const menus = NAV.map((item) => ({ item, menu: menuOf(item), id: `menu-${item.hr
                         </li>
                       ))}
                     </ul>
+                    {menu.care && (
+                      <div class="dd-care">
+                        <a class="dd-link dd-care-link" href={menu.care.href} aria-current={path === menu.care.href ? "page" : undefined} data-track="nav_click" data-track-item={menu.care.label} data-track-location="header">
+                          <span class="mono dd-care-eyebrow">{menu.care.eyebrow}</span>
+                          <span class="dd-name">{menu.care.label}</span>
+                          <span class="dd-line">{menu.care.line}</span>
+                        </a>
+                      </div>
+                    )}
                     {menu.extra.length > 0 && (
                       <ul class="dd-list dd-extra" role="list">
                         {menu.extra.map((l) => (
@@ -109,8 +123,21 @@ const menus = NAV.map((item) => ({ item, menu: menuOf(item), id: `menu-${item.hr
               <svg class="dd-chev" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
             </button>
             <ul class="mm-sub" id={`mm-${id}`} role="list" hidden>
-              {[...menu.links, ...menu.extra].map((l) => (
+              {menu.links.map((l) => (
                 <li>
+                  <a class="mm-sublink" href={l.href} aria-current={path === l.href ? "page" : undefined} data-track="nav_click" data-track-item={l.label} data-track-location="mobile_menu">{l.label}</a>
+                </li>
+              ))}
+              {menu.care && (
+                <li class="mm-care">
+                  <a class="mm-sublink mm-care-link" href={menu.care.href} aria-current={path === menu.care.href ? "page" : undefined} data-track="nav_click" data-track-item={menu.care.label} data-track-location="mobile_menu">
+                    <span class="mono mm-care-eyebrow">{menu.care.eyebrow}</span>
+                    <span>{menu.care.label}</span>
+                  </a>
+                </li>
+              )}
+              {menu.extra.map((l, j) => (
+                <li class={j === 0 ? "mm-sep" : undefined}>
                   <a class="mm-sublink" href={l.href} aria-current={path === l.href ? "page" : undefined} data-track="nav_click" data-track-item={l.label} data-track-location="mobile_menu">{l.label}</a>
                 </li>
               ))}
@@ -176,6 +203,11 @@ const menus = NAV.map((item) => ({ item, menu: menuOf(item), id: `menu-${item.hr
   @keyframes ddIn { from { opacity: 0; transform: translate(-50%, -6px); } }
   .dd-list { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
   .dd-extra { margin-top: var(--s2); padding-top: var(--s2); border-top: 1px solid rgba(var(--lnA), 0.08); }
+  /* Modira Care, aparte de los servicios: separador y fondo propio. */
+  .dd-care { margin-top: var(--s2); padding-top: var(--s2); border-top: 1px solid rgba(var(--lnA), 0.08); }
+  .dd-care-link { background: rgba(var(--accA), 0.06); gap: 4px; }
+  .dd-care-link:hover { background: rgba(var(--accA), 0.1); }
+  .dd-care-eyebrow { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--acc-t); }
   .dd-link {
     display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: var(--r-sm);
     color: var(--fg); text-decoration: none; min-block-size: 44px; justify-content: center;
@@ -236,6 +268,9 @@ const menus = NAV.map((item) => ({ item, menu: menuOf(item), id: `menu-${item.hr
   }
   .mm-sublink[aria-current="page"] { color: var(--acc-t); }
   .mm-all { color: var(--acc-t); font-weight: 600; }
+  .mm-care, .mm-sep { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(var(--lnA), 0.08); }
+  .mm-care-link { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; }
+  .mm-care-eyebrow { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--acc-t); }
   .mm-foot { display: flex; flex-direction: column; gap: 12px; padding-bottom: 32px; }
   @media (prefers-reduced-motion: no-preference) {
     .mobile-menu:not([hidden]) .mm-link { animation: mmIn 0.32s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 35ms); }

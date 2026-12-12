@@ -59,7 +59,7 @@ export const CLIENT_PORTAL_URL: string =
 
 /**
  * `menu` indica que el elemento abre un panel con sus páginas hijas, leídas de
- * SERVICES o SECTORS (nunca escritas a mano). Sin JS, el elemento es un enlace
+ * AUTOMATION_SERVICES (+ CARE_NAV aparte) o SECTORS (nunca escritas a mano). Sin JS, el elemento es un enlace
  * a la página índice.
  */
 export type NavItem = { href: string; label: string; menu?: "services" | "sectors" };
@@ -152,7 +152,7 @@ export const SERVICES: Service[] = [
     sectors: ["asesorias-y-despachos", "mantenimiento-e-instalaciones"],
     tier: 1,
     runs: true,
-    updated: "2026-12-09",
+    updated: "2026-12-12",
   },
   {
     slug: "automatizacion-comercial-y-atencion",
@@ -194,13 +194,13 @@ export const SERVICES: Service[] = [
     ],
     faqs: [
       { q: "¿Un cliente puede hablar con una persona?", a: "Siempre. Las automatizaciones responden lo repetitivo y derivan a tu equipo lo que necesita criterio o es delicado." },
-      { q: "¿Funciona con WhatsApp Business?", a: "Sí, con la API oficial de WhatsApp Business. Su coste va aparte: en la propuesta te indicamos quién lo contrata y quién paga el consumo, sin sobrecoste por nuestra parte." },
+      { q: "¿Funciona con WhatsApp Business?", a: "Sí, con la API oficial de WhatsApp Business. La cuenta va a tu nombre y su consumo lo pagas tú directamente; nosotros la configuramos con el acceso que nos des, sin sobrecoste por nuestra parte." },
       { q: "¿Necesito un CRM concreto?", a: "No. Trabajamos con el que ya usas. Si no tienes ninguno, te ayudamos a elegir e implantar uno que tu equipo use de verdad." },
     ],
     sectors: ["mantenimiento-e-instalaciones", "asesorias-y-despachos"],
     tier: 1,
     runs: true,
-    updated: "2026-12-09",
+    updated: "2026-12-12",
   },
   {
     slug: "integracion-de-herramientas",
@@ -247,7 +247,7 @@ export const SERVICES: Service[] = [
     sectors: ["mantenimiento-e-instalaciones", "asesorias-y-despachos"],
     tier: 1,
     runs: true,
-    updated: "2026-12-09",
+    updated: "2026-12-12",
   },
   {
     slug: "modira-care",
@@ -294,7 +294,7 @@ export const SERVICES: Service[] = [
     ],
     sectors: ["mantenimiento-e-instalaciones", "asesorias-y-despachos"],
     tier: 1,
-    updated: "2026-12-09",
+    updated: "2026-12-12",
   },
   {
     slug: "agentes-de-ia",
@@ -339,7 +339,7 @@ export const SERVICES: Service[] = [
     sectors: ["asesorias-y-despachos", "mantenimiento-e-instalaciones"],
     tier: 2,
     runs: true,
-    updated: "2026-12-09",
+    updated: "2026-12-12",
   },
   {
     slug: "desarrollo-a-medida",
@@ -384,11 +384,27 @@ export const SERVICES: Service[] = [
     ],
     sectors: ["mantenimiento-e-instalaciones", "asesorias-y-despachos"],
     tier: 2,
-    updated: "2026-12-08",
+    updated: "2026-12-12",
   },
 ];
 
 export const serviceBySlug = (slug: string) => SERVICES.find((s) => s.slug === slug);
+
+/**
+ * Modira Care no es un servicio de automatización más: es el mantenimiento que acompaña a los
+ * proyectos (con hosting y horas). Decisión del titular, 2026-12-12: en el menú, /servicios, el pie,
+ * llms.txt y el JSON-LD va aparte de los cinco servicios. Su página sigue en /servicios/modira-care.
+ */
+export const CARE_SLUG = "modira-care";
+export const AUTOMATION_SERVICES = SERVICES.filter((s) => s.slug !== CARE_SLUG);
+export const CARE_SERVICE = SERVICES.find((s) => s.slug === CARE_SLUG)!;
+/** Bloque de Modira Care en el menú «Servicios» (escritorio y móvil). */
+export const CARE_NAV = {
+  href: `/servicios/${CARE_SLUG}`,
+  label: "Modira Care",
+  eyebrow: "Mantenimiento",
+  line: "Tu automatización no termina cuando se pone en producción. Hosting incluido, desde 149 €/mes.",
+} as const;
 
 /* ------------------------------------------------------------------ */
 /* Sectores (lanzamiento: 2)                                            */
@@ -449,7 +465,7 @@ export const SECTORS: Sector[] = [
       { q: "¿Mis técnicos tienen que aprender un programa nuevo?", a: "Lo mínimo. Siempre que podemos, el técnico sigue usando el móvil como hasta ahora (WhatsApp, formulario sencillo) y lo demás ocurre detrás." },
       { q: "¿Sirve si ya tengo un programa de gestión?", a: "Sí. Conectamos con él en lugar de sustituirlo, si tiene forma de integrarse." },
     ],
-    updated: "2026-12-08",
+    updated: "2026-12-12",
   },
   {
     slug: "asesorias-y-despachos",
@@ -482,7 +498,7 @@ export const SECTORS: Sector[] = [
       { q: "¿Qué pasa con la confidencialidad de los documentos?", a: "Definimos por escrito qué datos se tratan, dónde y con qué proveedor. La IA solo procesa lo necesario y una persona revisa lo importante." },
       { q: "¿Funciona con mi programa de gestión de despacho?", a: "Lo revisamos en el diagnóstico. Si tiene forma de conectarse, trabajamos sobre él." },
     ],
-    updated: "2026-12-08",
+    updated: "2026-12-12",
   },
 ];
 
