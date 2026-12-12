@@ -17,6 +17,8 @@
 --   (privacy_information_at_least): el tratamiento no empieza antes de informar.
 -- - Oposición: una solicitud de derechos de tipo «objection» del usuario borra
 --   sus aperturas y deja de registrarlas.
+-- - register_data_subject_request_by_worker: Dirección registra a nombre del
+--   cliente una solicitud de derechos recibida por correo (la oposición incluida).
 -- Privacidad: ver la información de privacidad 3.3 (migración 281).
 -- Reversión: docs/qa/funciones-por-rol/reversion-277.sql (fuera del repo).
 -- =============================================================================
@@ -259,5 +261,41 @@ CREATE TRIGGER data_subject_requests_quotation_views_objection
     AFTER INSERT ON public.data_subject_requests
     FOR EACH ROW WHEN (NEW.request_type = 'objection')
     EXECUTE FUNCTION public.quotation_views_on_objection();
+
+-- Solicitudes de derechos recibidas por correo (p. ej. la oposición de la información de
+-- privacidad 3.3 §4.7): Dirección las registra a nombre del usuario y las consulta.
+CREATE OR REPLACE FUNCTION public.register_data_subject_request_by_worker(p_email text, p_request_type text, p_details text)
+RETURNS public.data_subject_requests
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+    v_user uuid;
+    v public.data_subject_requests;
+BEGIN
+    IF NOT public.current_worker_is_direction() THEN
+        RAISE EXCEPTION 'Acceso denegado: solo Dirección registra solicitudes de derechos' USING ERRCODE = '42501';
+    END IF;
+    IF p_request_type NOT IN ('access', 'rectification', 'erasure', 'restriction', 'portability', 'objection') THEN
+        RAISE EXCEPTION 'Tipo de solicitud no válido';
+    END IF;
+    IF char_length(COALESCE(btrim(p_details), '')) > 4000 THEN RAISE EXCEPTION 'El detalle no puede superar 4.000 caracteres'; END IF;
+    SELECT u.id INTO v_user FROM auth.users u WHERE lower(u.email) = lower(btrim(p_email));
+    IF v_user IS NULL OR NOT EXISTS (SELECT 1 FROM public.profiles pr WHERE pr.id = v_user)
+       OR EXISTS (SELECT 1 FROM public.workers w WHERE w.auth_user_id = v_user) THEN
+        RAISE EXCEPTION 'No hay ningún cliente con ese correo';
+    END IF;
+    INSERT INTO public.data_subject_requests (user_id, company_id, request_type, details, handled_by)
+    VALUES (v_user, (SELECT company_id FROM public.profiles WHERE id = v_user), p_request_type,
+            nullif(btrim(p_details), ''), auth.uid())
+    RETURNING * INTO v;
+    PERFORM public.log_activity('data_subject_request_registered', 'data_subject_request', v.id,
+        'Solicitud de derechos registrada por Dirección', jsonb_build_object('request_type', p_request_type));
+    RETURN v;
+END;
+$$;
+REVOKE ALL ON FUNCTION public.register_data_subject_request_by_worker(text, text, text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.register_data_subject_request_by_worker(text, text, text) TO authenticated;
 
 COMMIT;

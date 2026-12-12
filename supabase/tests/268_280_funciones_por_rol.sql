@@ -71,7 +71,7 @@ BEGIN
           'set_monthly_target','list_monthly_targets','get_monthly_target_progress','get_cash_forecast','get_ai_monthly_cost',
           'set_ai_monthly_budget','list_company_iva_change_requests','get_hosting_sales_alerts','record_quotation_view',
           'get_quotation_views','get_quotation_view_status','marketing_get_lead_stages','get_lead_pipeline','assign_support_ticket',
-          'list_support_assignees','list_support_companies','create_support_ticket_for_company','list_company_ticket_owners','log_ticket_work_time',
+          'list_support_assignees','list_support_companies','register_data_subject_request_by_worker','create_support_ticket_for_company','list_company_ticket_owners','log_ticket_work_time',
           'get_ticket_work_time','get_support_kpis','submit_support_ticket_feedback','get_support_satisfaction')
       AND (has_function_privilege('anon', p.oid, 'EXECUTE') OR NOT p.prosecdef
            OR NOT EXISTS (SELECT 1 FROM unnest(p.proconfig) c WHERE c LIKE 'search_path=%'));
@@ -588,7 +588,37 @@ BEGIN
     SET LOCAL ROLE authenticated;
     PERFORM record_quotation_view(v_q, v_v, 'detail');
     RESET ROLE;
+    -- Oposición recibida por correo: Dirección la registra; Comercial y el cliente no pueden.
+    FOREACH v_k IN ARRAY ARRAY['u_commercial', 'u_support', 'u_client_a'] LOOP
+        PERFORM pg_temp.claims(v_k);
+        SET LOCAL ROLE authenticated;
+        BEGIN
+            PERFORM register_data_subject_request_by_worker('t280-client_a@example.invalid', 'objection', 'Por correo');
+            RESET ROLE; PERFORM pg_temp.ok('277 ' || v_k || ' no registra solicitudes de derechos', false, 'permitido');
+        EXCEPTION WHEN OTHERS THEN RESET ROLE; PERFORM pg_temp.ok('277 ' || v_k || ' no registra solicitudes de derechos', (SQLSTATE = '42501' OR SQLERRM LIKE 'Acceso denegado%'), SQLERRM);
+        END;
+    END LOOP;
+    PERFORM pg_temp.claims('u_direction');
+    SET LOCAL ROLE authenticated;
+    BEGIN
+        PERFORM register_data_subject_request_by_worker('t280-commercial@example.invalid', 'objection', 'x');
+        RESET ROLE; PERFORM pg_temp.ok('277 no se registra a nombre del personal', false, 'permitido');
+    EXCEPTION WHEN OTHERS THEN RESET ROLE; PERFORM pg_temp.ok('277 no se registra a nombre del personal', SQLERRM LIKE 'No hay ningún cliente%', SQLERRM);
+    END;
+    PERFORM pg_temp.claims('u_direction');
+    SET LOCAL ROLE authenticated;
+    PERFORM register_data_subject_request_by_worker('T280-Client_A@example.invalid', 'objection', 'Oposición recibida por correo');
+    RESET ROLE;
+    PERFORM pg_temp.ok('277 oposición registrada por Dirección: aperturas borradas, a nombre del cliente y con quién la registró',
+        NOT EXISTS (SELECT 1 FROM quotation_views WHERE user_id = pg_temp.k('u_client_a'))
+        AND EXISTS (SELECT 1 FROM data_subject_requests WHERE user_id = pg_temp.k('u_client_a') AND request_type = 'objection'
+                    AND handled_by = pg_temp.k('u_direction') AND status = 'received'));
+    DELETE FROM data_subject_requests WHERE user_id = pg_temp.k('u_client_a');
     -- Supresión de la cuenta: se borran sus aperturas.
+    PERFORM pg_temp.claims('u_client_a');
+    SET LOCAL ROLE authenticated;
+    PERFORM record_quotation_view(v_q, v_v, 'detail');
+    RESET ROLE;
     UPDATE profiles SET erased_at = now() WHERE id = pg_temp.k('u_client_a');
     PERFORM pg_temp.ok('277 supresión de la cuenta: aperturas borradas', NOT EXISTS (SELECT 1 FROM quotation_views WHERE user_id = pg_temp.k('u_client_a')));
     UPDATE profiles SET erased_at = NULL WHERE id = pg_temp.k('u_client_a');
